@@ -111,5 +111,5 @@ if __name__ == '__main__':
         syms = []
         for p in lst:
             body = build_block(lib, p, od); syms.append(body.replace(f'"{lib}:', '"', 1))
-        open(f'{OUT}/{lib}/{lib}.kicad_sym', 'w').write('(kicad_symbol_lib (version 20260101) (generator "kicad_symbol_editor") (generator_version "10.0")\n' + '\n'.join(syms) + '\n)\n')
+        open(f'{OUT}/{lib}/{lib}.kicad_sym', 'w').write('(kicad_symbol_lib (version 20251024) (generator "kicad_symbol_editor") (generator_version "10.0")\n' + '\n'.join(syms) + '\n)\n')
         print(lib, [x['name'] for x in lst])
