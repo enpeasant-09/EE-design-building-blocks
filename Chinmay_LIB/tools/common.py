@@ -76,6 +76,7 @@ def r_fields(o):
     elif o < 1e6: yc = ('%g' % (o / 1e3)).replace('.', 'K') if '.' in '%g' % (o / 1e3) else '%gK' % (o / 1e3)
     else: yc = ('%g' % (o / 1e6)).replace('.', 'M') if '.' in '%g' % (o / 1e6) else '%gM' % (o / 1e6)
     if o < 10: pc = ('%.2f' % o).replace('.', 'R')
+    elif o < 100: pc = ('%.1f' % o).replace('.', 'R')   # Panasonic ERJ code for 10-99.9 ohm, e.g. 27R0, 49R9
     else:
         e = 0; mant = o
         while mant >= 1000: mant /= 10; e += 1
