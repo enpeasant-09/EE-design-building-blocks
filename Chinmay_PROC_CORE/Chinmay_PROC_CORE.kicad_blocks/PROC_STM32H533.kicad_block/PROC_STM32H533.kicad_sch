@@ -1,0 +1,3154 @@
+(kicad_sch (version 20260101) (generator "eeschema") (generator_version "10.0")
+  (uuid "89c7c6fd-f538-4691-8265-a91f9b494b80")
+  (paper "A2")
+  (title_block (title "PROC_STM32H533") (company "Chinmay"))
+  (lib_symbols
+(symbol "MCU_ST_STM32H5:STM32H533CETx"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at -22.86 41.91 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "STM32H533CETx"
+			(at 7.62 41.91 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_QFP:LQFP-48_7x7mm_P0.5mm"
+			(at -22.86 -38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/stm32h533ce.pdf"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "STMicroelectronics Arm Cortex-M33 MCU, 512KB flash, 272KB RAM, 35 GPIO, LQFP48"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Arm Cortex-M33 STM32H5 STM32H5x3"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "LQFP*7x7mm*P0.5mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "STM32H533CETx_0_1"
+			(rectangle
+				(start -22.86 -38.1)
+				(end 22.86 40.64)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "STM32H533CETx_1_1"
+			(pin power_in line
+				(at -5.08 43.18 270)
+				(length 2.54)
+				(name "VBAT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 17.78 0)
+				(length 2.54)
+				(name "PC13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "PWR_WKUP4" bidirectional line)
+				(alternate "RTC_OUT1" bidirectional line)
+				(alternate "RTC_TS" bidirectional line)
+				(alternate "TAMP_IN1" bidirectional line)
+				(alternate "TAMP_OUT2" bidirectional line)
+				(alternate "TAMP_OUT3" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 15.24 0)
+				(length 2.54)
+				(name "PC14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RCC_OSC32_IN" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 12.7 0)
+				(length 2.54)
+				(name "PC15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_EXTI15" bidirectional line)
+				(alternate "ADC2_EXTI15" bidirectional line)
+				(alternate "RCC_OSC32_OUT" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 25.4 0)
+				(length 2.54)
+				(name "PH0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RCC_OSC_IN" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 22.86 0)
+				(length 2.54)
+				(name "PH1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "RCC_OSC_OUT" bidirectional line)
+			)
+			(pin input line
+				(at -25.4 35.56 0)
+				(length 2.54)
+				(name "NRST"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -40.64 90)
+				(length 2.54)
+				(name "VSSA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 43.18 270)
+				(length 2.54)
+				(name "VDDA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 35.56 180)
+				(length 2.54)
+				(name "PA0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_INN1" bidirectional line)
+				(alternate "ADC1_INP0" bidirectional line)
+				(alternate "ADC2_INN1" bidirectional line)
+				(alternate "ADC2_INP0" bidirectional line)
+				(alternate "FDCAN2_RX" bidirectional line)
+				(alternate "PWR_WKUP1" bidirectional line)
+				(alternate "SPI3_RDY" bidirectional line)
+				(alternate "SPI4_SCK" bidirectional line)
+				(alternate "TAMP_IN2" bidirectional line)
+				(alternate "TAMP_OUT1" bidirectional line)
+				(alternate "TIM15_BKIN" bidirectional line)
+				(alternate "TIM2_CH1" bidirectional line)
+				(alternate "TIM2_ETR" bidirectional line)
+				(alternate "TIM5_CH1" bidirectional line)
+				(alternate "TIM8_ETR" bidirectional line)
+				(alternate "UART4_TX" bidirectional line)
+				(alternate "USART2_CTS" bidirectional line)
+				(alternate "USART2_NSS" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 33.02 180)
+				(length 2.54)
+				(name "PA1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_INP1" bidirectional line)
+				(alternate "ADC2_INP1" bidirectional line)
+				(alternate "LPTIM1_IN1" bidirectional line)
+				(alternate "OCTOSPI1_DQS" bidirectional line)
+				(alternate "OCTOSPI1_IO3" bidirectional line)
+				(alternate "TAMP_IN5" bidirectional line)
+				(alternate "TAMP_OUT4" bidirectional line)
+				(alternate "TIM15_CH1N" bidirectional line)
+				(alternate "TIM2_CH2" bidirectional line)
+				(alternate "TIM5_CH2" bidirectional line)
+				(alternate "UART4_RX" bidirectional line)
+				(alternate "USART2_DE" bidirectional line)
+				(alternate "USART2_RTS" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 30.48 180)
+				(length 2.54)
+				(name "PA2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_INP14" bidirectional line)
+				(alternate "ADC2_INP14" bidirectional line)
+				(alternate "LPTIM1_IN2" bidirectional line)
+				(alternate "LPUART1_TX" bidirectional line)
+				(alternate "PWR_WKUP2" bidirectional line)
+				(alternate "TAMP_IN4" bidirectional line)
+				(alternate "TAMP_OUT3" bidirectional line)
+				(alternate "TIM15_CH1" bidirectional line)
+				(alternate "TIM2_CH3" bidirectional line)
+				(alternate "TIM5_CH3" bidirectional line)
+				(alternate "USART2_TX" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 27.94 180)
+				(length 2.54)
+				(name "PA3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_INP15" bidirectional line)
+				(alternate "ADC2_INP15" bidirectional line)
+				(alternate "I2S2_WS" bidirectional line)
+				(alternate "I2S3_SDO" bidirectional line)
+				(alternate "OCTOSPI1_CLK" bidirectional line)
+				(alternate "SPI2_NSS" bidirectional line)
+				(alternate "SPI3_MOSI" bidirectional line)
+				(alternate "TIM15_CH2" bidirectional line)
+				(alternate "TIM2_CH4" bidirectional line)
+				(alternate "TIM5_CH4" bidirectional line)
+				(alternate "USART2_RX" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 25.4 180)
+				(length 2.54)
+				(name "PA4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_INP18" bidirectional line)
+				(alternate "ADC2_INP18" bidirectional line)
+				(alternate "DAC1_OUT1" bidirectional line)
+				(alternate "I2S1_WS" bidirectional line)
+				(alternate "I2S3_SDO" bidirectional line)
+				(alternate "I2S3_WS" bidirectional line)
+				(alternate "LPTIM2_CH1" bidirectional line)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "SPI3_MOSI" bidirectional line)
+				(alternate "SPI3_NSS" bidirectional line)
+				(alternate "TIM5_ETR" bidirectional line)
+				(alternate "USART2_CK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 22.86 180)
+				(length 2.54)
+				(name "PA5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_INN18" bidirectional line)
+				(alternate "ADC1_INP19" bidirectional line)
+				(alternate "ADC2_INN18" bidirectional line)
+				(alternate "ADC2_INP19" bidirectional line)
+				(alternate "DAC1_OUT2" bidirectional line)
+				(alternate "I2S1_CK" bidirectional line)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "TIM2_CH1" bidirectional line)
+				(alternate "TIM2_ETR" bidirectional line)
+				(alternate "TIM8_CH1N" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 20.32 180)
+				(length 2.54)
+				(name "PA6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_INP3" bidirectional line)
+				(alternate "ADC2_INP3" bidirectional line)
+				(alternate "I2S1_SDI" bidirectional line)
+				(alternate "OCTOSPI1_IO3" bidirectional line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "TIM1_BKIN" bidirectional line)
+				(alternate "TIM3_CH1" bidirectional line)
+				(alternate "TIM8_BKIN" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 17.78 180)
+				(length 2.54)
+				(name "PA7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_INN3" bidirectional line)
+				(alternate "ADC1_INP7" bidirectional line)
+				(alternate "ADC2_INN3" bidirectional line)
+				(alternate "ADC2_INP7" bidirectional line)
+				(alternate "I2S1_SDO" bidirectional line)
+				(alternate "OCTOSPI1_IO2" bidirectional line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "TIM1_CH1N" bidirectional line)
+				(alternate "TIM3_CH2" bidirectional line)
+				(alternate "TIM8_CH1N" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 7.62 0)
+				(length 2.54)
+				(name "PB0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_INN5" bidirectional line)
+				(alternate "ADC1_INP9" bidirectional line)
+				(alternate "ADC2_INN5" bidirectional line)
+				(alternate "ADC2_INP9" bidirectional line)
+				(alternate "I2S3_SDI" bidirectional line)
+				(alternate "OCTOSPI1_IO1" bidirectional line)
+				(alternate "SPI3_MISO" bidirectional line)
+				(alternate "TIM1_CH2N" bidirectional line)
+				(alternate "TIM3_CH3" bidirectional line)
+				(alternate "TIM8_CH2N" bidirectional line)
+				(alternate "UART4_CTS" bidirectional line)
+				(alternate "USART2_TX" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 5.08 0)
+				(length 2.54)
+				(name "PB1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_INP5" bidirectional line)
+				(alternate "ADC2_INP5" bidirectional line)
+				(alternate "I2S2_WS" bidirectional line)
+				(alternate "OCTOSPI1_IO0" bidirectional line)
+				(alternate "SPI2_NSS" bidirectional line)
+				(alternate "SPI3_SCK" bidirectional line)
+				(alternate "TIM1_CH3N" bidirectional line)
+				(alternate "TIM3_CH4" bidirectional line)
+				(alternate "TIM8_CH3N" bidirectional line)
+				(alternate "USART3_RX" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 2.54 0)
+				(length 2.54)
+				(name "PB2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "I2S2_CK" bidirectional line)
+				(alternate "I2S3_SDO" bidirectional line)
+				(alternate "LPTIM1_CH1" bidirectional line)
+				(alternate "OCTOSPI1_CLK" bidirectional line)
+				(alternate "OCTOSPI1_DQS" bidirectional line)
+				(alternate "RCC_LSCO" bidirectional line)
+				(alternate "RTC_OUT2" bidirectional line)
+				(alternate "SPI1_RDY" bidirectional line)
+				(alternate "SPI2_SCK" bidirectional line)
+				(alternate "SPI3_MOSI" bidirectional line)
+				(alternate "TIM8_CH4N" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 -15.24 0)
+				(length 2.54)
+				(name "PB10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "I2C2_SCL" bidirectional line)
+				(alternate "I2S2_CK" bidirectional line)
+				(alternate "LPTIM2_IN1" bidirectional line)
+				(alternate "OCTOSPI1_NCS" bidirectional line)
+				(alternate "SPI2_SCK" bidirectional line)
+				(alternate "TIM2_CH3" bidirectional line)
+				(alternate "TIM8_CH1" bidirectional line)
+				(alternate "USART3_TX" bidirectional line)
+			)
+			(pin power_out line
+				(at -25.4 -30.48 0)
+				(length 2.54)
+				(name "VCAP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -40.64 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 43.18 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 -17.78 0)
+				(length 2.54)
+				(name "PB12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "FDCAN2_RX" bidirectional line)
+				(alternate "I2C2_SDA" bidirectional line)
+				(alternate "I2S2_WS" bidirectional line)
+				(alternate "OCTOSPI1_NCLK" bidirectional line)
+				(alternate "SPI2_NSS" bidirectional line)
+				(alternate "TIM1_BKIN" bidirectional line)
+				(alternate "TIM8_CH3" bidirectional line)
+				(alternate "UART5_RX" bidirectional line)
+				(alternate "UCPD1_FRSTX" bidirectional line)
+				(alternate "USART3_CK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 -20.32 0)
+				(length 2.54)
+				(name "PB13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "FDCAN2_TX" bidirectional line)
+				(alternate "I2C2_SMBA" bidirectional line)
+				(alternate "I2S2_CK" bidirectional line)
+				(alternate "LPTIM2_CH1" bidirectional line)
+				(alternate "LPUART1_RX" bidirectional line)
+				(alternate "SPI2_SCK" bidirectional line)
+				(alternate "TIM1_CH1N" bidirectional line)
+				(alternate "TIM8_CH2" bidirectional line)
+				(alternate "UART5_TX" bidirectional line)
+				(alternate "UCPD1_CC1" bidirectional line)
+				(alternate "USART3_CTS" bidirectional line)
+				(alternate "USART3_NSS" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 -22.86 0)
+				(length 2.54)
+				(name "PB14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "I2S2_SDI" bidirectional line)
+				(alternate "SPI2_MISO" bidirectional line)
+				(alternate "TIM12_CH1" bidirectional line)
+				(alternate "TIM1_CH2N" bidirectional line)
+				(alternate "TIM8_CH2N" bidirectional line)
+				(alternate "UART4_DE" bidirectional line)
+				(alternate "UART4_RTS" bidirectional line)
+				(alternate "UCPD1_CC2" bidirectional line)
+				(alternate "USART1_TX" bidirectional line)
+				(alternate "USART3_DE" bidirectional line)
+				(alternate "USART3_RTS" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 -25.4 0)
+				(length 2.54)
+				(name "PB15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_EXTI15" bidirectional line)
+				(alternate "ADC2_EXTI15" bidirectional line)
+				(alternate "I2S1_SDO" bidirectional line)
+				(alternate "I2S2_SDO" bidirectional line)
+				(alternate "OCTOSPI1_CLK" bidirectional line)
+				(alternate "PWR_PVD_IN" bidirectional line)
+				(alternate "RTC_REFIN" bidirectional line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "SPI2_MOSI" bidirectional line)
+				(alternate "TIM12_CH2" bidirectional line)
+				(alternate "TIM1_CH3N" bidirectional line)
+				(alternate "TIM8_CH3N" bidirectional line)
+				(alternate "UART4_CTS" bidirectional line)
+				(alternate "UART5_RX" bidirectional line)
+				(alternate "USART1_RX" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 15.24 180)
+				(length 2.54)
+				(name "PA8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "I2C3_SCL" bidirectional line)
+				(alternate "I3C2_SCL" bidirectional line)
+				(alternate "RCC_MCO_1" bidirectional line)
+				(alternate "SPI1_RDY" bidirectional line)
+				(alternate "SPI4_MOSI" bidirectional line)
+				(alternate "TIM1_CH1" bidirectional line)
+				(alternate "TIM8_BKIN2" bidirectional line)
+				(alternate "USART1_CK" bidirectional line)
+				(alternate "USB_SOF" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 12.7 180)
+				(length 2.54)
+				(name "PA9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DAC1_EXTI9" bidirectional line)
+				(alternate "I2C3_SMBA" bidirectional line)
+				(alternate "I2S2_CK" bidirectional line)
+				(alternate "LPUART1_TX" bidirectional line)
+				(alternate "SPI2_SCK" bidirectional line)
+				(alternate "TIM1_CH2" bidirectional line)
+				(alternate "UCPD1_DB1" bidirectional line)
+				(alternate "USART1_TX" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 10.16 180)
+				(length 2.54)
+				(name "PA10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "FDCAN2_TX" bidirectional line)
+				(alternate "LPTIM2_IN2" bidirectional line)
+				(alternate "LPUART1_RX" bidirectional line)
+				(alternate "TIM1_CH3" bidirectional line)
+				(alternate "UCPD1_FRSTX" bidirectional line)
+				(alternate "USART1_RX" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 7.62 180)
+				(length 2.54)
+				(name "PA11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_EXTI11" bidirectional line)
+				(alternate "ADC2_EXTI11" bidirectional line)
+				(alternate "FDCAN1_RX" bidirectional line)
+				(alternate "I2S2_WS" bidirectional line)
+				(alternate "LPUART1_CTS" bidirectional line)
+				(alternate "SPI2_NSS" bidirectional line)
+				(alternate "TIM1_CH4" bidirectional line)
+				(alternate "UART4_RX" bidirectional line)
+				(alternate "USART1_CTS" bidirectional line)
+				(alternate "USART1_NSS" bidirectional line)
+				(alternate "USB_DM" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 5.08 180)
+				(length 2.54)
+				(name "PA12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "FDCAN1_TX" bidirectional line)
+				(alternate "I2S2_CK" bidirectional line)
+				(alternate "LPUART1_DE" bidirectional line)
+				(alternate "LPUART1_RTS" bidirectional line)
+				(alternate "SPI2_SCK" bidirectional line)
+				(alternate "TIM1_ETR" bidirectional line)
+				(alternate "UART4_TX" bidirectional line)
+				(alternate "USART1_DE" bidirectional line)
+				(alternate "USART1_RTS" bidirectional line)
+				(alternate "USB_DP" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 2.54 180)
+				(length 2.54)
+				(name "PA13(JTMS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DEBUG_JTMS-SWDIO" bidirectional line)
+			)
+			(pin passive line
+				(at 0 -40.64 90)
+				(length 2.54)
+				(hide yes)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 43.18 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 0 180)
+				(length 2.54)
+				(name "PA14(JTCK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DEBUG_JTCK-SWCLK" bidirectional line)
+			)
+			(pin bidirectional line
+				(at 25.4 -2.54 180)
+				(length 2.54)
+				(name "PA15(JTDI)"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "ADC1_EXTI15" bidirectional line)
+				(alternate "ADC2_EXTI15" bidirectional line)
+				(alternate "CEC" bidirectional line)
+				(alternate "DEBUG_JTDI" bidirectional line)
+				(alternate "I2S1_WS" bidirectional line)
+				(alternate "I2S3_WS" bidirectional line)
+				(alternate "OCTOSPI1_NCS" bidirectional line)
+				(alternate "SPI1_NSS" bidirectional line)
+				(alternate "SPI3_NSS" bidirectional line)
+				(alternate "TIM2_CH1" bidirectional line)
+				(alternate "TIM2_ETR" bidirectional line)
+				(alternate "UART4_DE" bidirectional line)
+				(alternate "UART4_RTS" bidirectional line)
+				(alternate "USART1_TX" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 0 0)
+				(length 2.54)
+				(name "PB3(JTDO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CRS_SYNC" bidirectional line)
+				(alternate "DEBUG_JTDO-SWO" bidirectional line)
+				(alternate "FDCAN2_TX" bidirectional line)
+				(alternate "I2C2_SDA" bidirectional line)
+				(alternate "I2S1_CK" bidirectional line)
+				(alternate "I2S3_CK" bidirectional line)
+				(alternate "I3C2_SCL" bidirectional line)
+				(alternate "LPUART1_TX" bidirectional line)
+				(alternate "SPI1_SCK" bidirectional line)
+				(alternate "SPI3_SCK" bidirectional line)
+				(alternate "TIM2_CH2" bidirectional line)
+				(alternate "UART5_TX" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 -2.54 0)
+				(length 2.54)
+				(name "PB4(NJTRST)"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "DEBUG_NJTRST" bidirectional line)
+				(alternate "I2C3_SDA" bidirectional line)
+				(alternate "I2S1_SDI" bidirectional line)
+				(alternate "I2S2_WS" bidirectional line)
+				(alternate "I2S3_SDI" bidirectional line)
+				(alternate "I3C2_SDA" bidirectional line)
+				(alternate "LPTIM1_CH2" bidirectional line)
+				(alternate "OCTOSPI1_CLK" bidirectional line)
+				(alternate "SPI1_MISO" bidirectional line)
+				(alternate "SPI2_NSS" bidirectional line)
+				(alternate "SPI3_MISO" bidirectional line)
+				(alternate "TIM3_CH1" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 -5.08 0)
+				(length 2.54)
+				(name "PB5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "FDCAN2_RX" bidirectional line)
+				(alternate "I2C1_SMBA" bidirectional line)
+				(alternate "I2S1_SDO" bidirectional line)
+				(alternate "I2S3_SDO" bidirectional line)
+				(alternate "I3C2_SCL" bidirectional line)
+				(alternate "OCTOSPI1_NCLK" bidirectional line)
+				(alternate "SPI1_MOSI" bidirectional line)
+				(alternate "SPI3_MOSI" bidirectional line)
+				(alternate "TIM3_CH2" bidirectional line)
+				(alternate "UART5_RX" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 -7.62 0)
+				(length 2.54)
+				(name "PB6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "CEC" bidirectional line)
+				(alternate "FDCAN2_TX" bidirectional line)
+				(alternate "I2C1_SCL" bidirectional line)
+				(alternate "I3C1_SCL" bidirectional line)
+				(alternate "LPUART1_TX" bidirectional line)
+				(alternate "OCTOSPI1_NCS" bidirectional line)
+				(alternate "TIM4_CH1" bidirectional line)
+				(alternate "UART5_TX" bidirectional line)
+				(alternate "USART1_TX" bidirectional line)
+			)
+			(pin bidirectional line
+				(at -25.4 -10.16 0)
+				(length 2.54)
+				(name "PB7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "FDCAN1_TX" bidirectional line)
+				(alternate "I2C1_SDA" bidirectional line)
+				(alternate "I3C1_SDA" bidirectional line)
+				(alternate "LPUART1_RX" bidirectional line)
+				(alternate "PWR_WKUP5" bidirectional line)
+				(alternate "SPI4_MISO" bidirectional line)
+				(alternate "TIM4_CH2" bidirectional line)
+				(alternate "USART1_RX" bidirectional line)
+			)
+			(pin input line
+				(at -25.4 30.48 0)
+				(length 2.54)
+				(name "BOOT0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 -12.7 0)
+				(length 2.54)
+				(name "PB8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(alternate "FDCAN1_RX" bidirectional line)
+				(alternate "I2C1_SCL" bidirectional line)
+				(alternate "I2S3_WS" bidirectional line)
+				(alternate "I3C1_SCL" bidirectional line)
+				(alternate "SPI3_NSS" bidirectional line)
+				(alternate "SPI4_RDY" bidirectional line)
+				(alternate "TIM4_CH3" bidirectional line)
+				(alternate "UART4_RX" bidirectional line)
+			)
+			(pin power_out line
+				(at -25.4 -33.02 0)
+				(length 2.54)
+				(name "VCAP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -40.64 90)
+				(length 2.54)
+				(hide yes)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 43.18 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:R_Small"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(property "Value" "R_Small"
+				(at 1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor, small symbol"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_Small_0_1"
+				(rectangle
+					(start -0.762 1.778)
+					(end 0.762 -1.778)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_Small_1_1"
+				(pin passive line
+					(at 0 2.54 270)
+					(length 0.762)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 90)
+					(length 0.762)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+(symbol "Device:C_Small"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.254 1.778 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C_Small"
+				(at 0.254 -2.032 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor, small symbol"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "capacitor cap"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_Small_0_1"
+				(polyline
+					(pts
+						(xy -1.524 0.508) (xy 1.524 0.508)
+					)
+					(stroke
+						(width 0.3048)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 -0.508) (xy 1.524 -0.508)
+					)
+					(stroke
+						(width 0.3302)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_Small_1_1"
+				(pin passive line
+					(at 0 2.54 270)
+					(length 2.032)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 90)
+					(length 2.032)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+(symbol "power:GND"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "GND"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GND_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "GND_1_1"
+				(pin power_in line
+					(at 0 0 270)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+(symbol "Switch:SW_Push"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "SW"
+			(at 1.27 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SW_Push"
+			(at 0 -1.524 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Push button switch, generic, two pins"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "switch normally-open pushbutton push-button"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "SW_Push_0_1"
+			(circle
+				(center -2.032 0)
+				(radius 0.508)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 0 3.048)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.032 0)
+				(radius 0.508)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 1.27) (xy -2.54 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:Crystal_GND24_Small"
+    		(pin_names
+    			(offset 1.016)
+    			(hide yes)
+    		)
+    		(exclude_from_sim no)
+    		(in_bom yes)
+    		(on_board yes)
+    		(in_pos_files yes)
+    		(duplicate_pin_numbers_are_jumpers no)
+    		(property "Reference" "Y"
+    			(at 1.27 4.445 0)
+    			(show_name no)
+    			(do_not_autoplace no)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    				(justify left)
+    			)
+    		)
+    		(property "Value" "Crystal_GND24_Small"
+    			(at 1.27 2.54 0)
+    			(show_name no)
+    			(do_not_autoplace no)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    				(justify left)
+    			)
+    		)
+    		(property "Footprint" ""
+    			(at 0 0 0)
+    			(show_name no)
+    			(do_not_autoplace no)
+    			(hide yes)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    		)
+    		(property "Datasheet" ""
+    			(at 0 0 0)
+    			(show_name no)
+    			(do_not_autoplace no)
+    			(hide yes)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    		)
+    		(property "Description" "Four pin crystal, GND on pins 2 and 4, small symbol"
+    			(at 0 0 0)
+    			(show_name no)
+    			(do_not_autoplace no)
+    			(hide yes)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    		)
+    		(property private "KLC_S3.3" "The rectangle is not a symbol body but a graphical element"
+    			(at 0 -10.16 0)
+    			(show_name yes)
+    			(do_not_autoplace no)
+    			(hide yes)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    		)
+    		(property private "KLC_S4.1" "Some pins are on 50mil grid to make the symbol small"
+    			(at 0 -12.7 0)
+    			(show_name yes)
+    			(do_not_autoplace no)
+    			(hide yes)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    		)
+    		(property "ki_keywords" "quartz ceramic resonator oscillator"
+    			(at 0 0 0)
+    			(show_name no)
+    			(do_not_autoplace no)
+    			(hide yes)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    		)
+    		(property "ki_fp_filters" "Crystal*"
+    			(at 0 0 0)
+    			(show_name no)
+    			(do_not_autoplace no)
+    			(hide yes)
+    			(effects
+    				(font
+    					(size 1.27 1.27)
+    				)
+    			)
+    		)
+    		(symbol "Crystal_GND24_Small_0_1"
+    			(polyline
+    				(pts
+    					(xy -1.27 1.27) (xy -1.27 1.905) (xy 1.27 1.905) (xy 1.27 1.27)
+    				)
+    				(stroke
+    					(width 0)
+    					(type default)
+    				)
+    				(fill
+    					(type none)
+    				)
+    			)
+    			(polyline
+    				(pts
+    					(xy -1.27 -0.762) (xy -1.27 0.762)
+    				)
+    				(stroke
+    					(width 0.381)
+    					(type default)
+    				)
+    				(fill
+    					(type none)
+    				)
+    			)
+    			(polyline
+    				(pts
+    					(xy -1.27 -1.27) (xy -1.27 -1.905) (xy 1.27 -1.905) (xy 1.27 -1.27)
+    				)
+    				(stroke
+    					(width 0)
+    					(type default)
+    				)
+    				(fill
+    					(type none)
+    				)
+    			)
+    			(rectangle
+    				(start -0.762 -1.524)
+    				(end 0.762 1.524)
+    				(stroke
+    					(width 0)
+    					(type default)
+    				)
+    				(fill
+    					(type none)
+    				)
+    			)
+    			(polyline
+    				(pts
+    					(xy 1.27 -0.762) (xy 1.27 0.762)
+    				)
+    				(stroke
+    					(width 0.381)
+    					(type default)
+    				)
+    				(fill
+    					(type none)
+    				)
+    			)
+    		)
+    		(symbol "Crystal_GND24_Small_1_1"
+    			(pin passive line
+    				(at -2.54 0 0)
+    				(length 1.27)
+    				(name "1"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "1"
+    					(effects
+    						(font
+    							(size 0.762 0.762)
+    						)
+    					)
+    				)
+    			)
+    			(pin passive line
+    				(at 0 -2.54 90)
+    				(length 0.635)
+    				(name "G"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "2"
+    					(effects
+    						(font
+    							(size 0.762 0.762)
+    						)
+    					)
+    				)
+    			)
+    			(pin passive line
+    				(at 2.54 0 180)
+    				(length 1.27)
+    				(name "3"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "3"
+    					(effects
+    						(font
+    							(size 0.762 0.762)
+    						)
+    					)
+    				)
+    			)
+    			(pin passive line
+    				(at 0 -2.54 90)
+    				(length 0.635)
+    				(hide yes)
+    				(name "G"
+    					(effects
+    						(font
+    							(size 1.27 1.27)
+    						)
+    					)
+    				)
+    				(number "4"
+    					(effects
+    						(font
+    							(size 0.762 0.762)
+    						)
+    					)
+    				)
+    			)
+    		)
+    		(embedded_fonts no)
+    	)
+(symbol "Connector:Conn_ARM_JTAG_SWD_10"
+		(pin_names
+			(offset 1.016)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "J"
+			(at -2.54 16.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "Conn_ARM_JTAG_SWD_10"
+			(at -2.54 13.97 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://infocenter.arm.com/help/topic/com.arm.doc.ddi0314h/DDI0314H_coresight_components_trm.pdf"
+			(at -8.89 -31.75 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Cortex Debug Connector, standard ARM Cortex-M SWD and JTAG interface"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Cortex Debug Connector ARM SWD JTAG"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "PinHeader?2x05?P1.27mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Conn_ARM_JTAG_SWD_10_0_1"
+			(rectangle
+				(start -10.16 12.7)
+				(end 10.16 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -2.794 -12.7)
+				(end -2.286 -11.684)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -0.254 12.7)
+				(end 0.254 11.684)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -0.254 -12.7)
+				(end 0.254 -11.684)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 9.144 2.286)
+				(end 10.16 2.794)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 10.16 7.874)
+				(end 9.144 7.366)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 10.16 -0.254)
+				(end 9.144 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 10.16 -2.794)
+				(end 9.144 -2.286)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Conn_ARM_JTAG_SWD_10_1_1"
+			(rectangle
+				(start 9.144 -5.334)
+				(end 10.16 -4.826)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VTref"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 12.7 0 180)
+				(length 2.54)
+				(name "SWDIO/TMS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 2.54 180)
+				(length 2.54)
+				(name "SWCLK/TCK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(name "SWO/TDO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -10.16 0 0)
+				(length 2.54)
+				(hide yes)
+				(name "KEY"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 -5.08 180)
+				(length 2.54)
+				(name "NC/TDI"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -15.24 90)
+				(length 2.54)
+				(name "GNDDetect"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 7.62 180)
+				(length 2.54)
+				(name "~{RESET}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+  )
+(symbol (lib_id "MCU_ST_STM32H5:STM32H533CETx") (at 170.00 150.00 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "169ddb63-73b4-46e4-a891-18dfd8e95192")
+  (property "Reference" "U?" (at 150.00 88.00 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "STM32H533CET6" (at 172.00 88.00 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Package_QFP:LQFP-48_7x7mm_P0.5mm" (at 170.00 150.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "https://www.st.com/resource/en/datasheet/stm32h533ce.pdf" (at 170.00 150.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "STM32H533CE Cortex-M33 250 MHz, 512 KB flash, USB FS, FDCAN, LQFP-48" (at 170.00 150.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "STMicroelectronics" (at 170.00 150.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "STM32H533CET6" (at 170.00 150.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "STMicroelectronics" (at 170.00 150.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "STM32H533CET6TR" (at 170.00 150.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=STM32H533CET6" (at 170.00 150.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=STM32H533CET6" (at 170.00 150.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 170.00 150.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "191cf32a-cb62-4a1d-88be-a946fc00ff1f"))
+  (pin "2" (uuid "5f7f6499-3fdc-469f-b608-49adbb00a005"))
+  (pin "3" (uuid "2100990c-3a7b-4593-ae21-4beaeb33b7aa"))
+  (pin "4" (uuid "27b9e038-7a2f-4774-b754-19282c18d195"))
+  (pin "5" (uuid "8308fe0e-678d-4efe-bb21-c2434059714f"))
+  (pin "6" (uuid "ba0ed0f8-d84e-47aa-8606-e3afafd29932"))
+  (pin "7" (uuid "09b68dc1-6144-475e-9e03-3591c45bc097"))
+  (pin "8" (uuid "e9d52263-ec81-496a-8855-d1ff6e0d4b68"))
+  (pin "9" (uuid "2ab09aa2-d08e-4714-85e6-74b659fe38fd"))
+  (pin "10" (uuid "d295b1eb-ffb3-4d58-8be4-ef2ac285b9b2"))
+  (pin "11" (uuid "f3f88052-f99a-4f53-af30-1e3f8f36b9cb"))
+  (pin "12" (uuid "640bfc63-6979-4650-afe5-5760053cb12c"))
+  (pin "13" (uuid "3d7eff56-709b-4622-9fe5-c0257e1e0d5e"))
+  (pin "14" (uuid "56677711-b875-4be0-9d15-1855303bde34"))
+  (pin "15" (uuid "15708899-bf45-40f3-9970-496e87e1a92e"))
+  (pin "16" (uuid "f3d5de3d-d52a-48f4-a9f4-f034c0017a69"))
+  (pin "17" (uuid "471be100-3360-4c0e-87fc-a5ed4fd8a3dc"))
+  (pin "18" (uuid "248c1442-76ac-42f2-a54c-824073a3c6bc"))
+  (pin "19" (uuid "f679872a-e066-4060-916f-6eb8ca04a8cc"))
+  (pin "20" (uuid "4d7f2b41-1eec-4599-892b-ff0d3a12d30d"))
+  (pin "21" (uuid "68b27215-34b2-421a-8d88-ec5f5539e5da"))
+  (pin "22" (uuid "6d78ae2f-20b9-4df3-94f4-7dfa1ea806e8"))
+  (pin "23" (uuid "c59c49d4-8c76-42c4-a631-0267e3b0974c"))
+  (pin "24" (uuid "c585dcd4-09aa-4ecc-9ef5-1d7518111e3e"))
+  (pin "25" (uuid "e0b06b5c-5888-4448-aa22-2188becfd181"))
+  (pin "26" (uuid "84c28a62-ac73-4e0a-b729-96ec8b3a87b8"))
+  (pin "27" (uuid "775a690a-ed01-4e14-9053-d0c9d2aea2ff"))
+  (pin "28" (uuid "5909f701-922a-4890-84af-0e47b19c4630"))
+  (pin "29" (uuid "b06adc55-386f-4069-a644-cce0338ed7d2"))
+  (pin "30" (uuid "42e4d7d6-e72a-47c4-bd09-293ebda64fdc"))
+  (pin "31" (uuid "9dc84656-a82f-47ee-b5c2-262cf0ed2c27"))
+  (pin "32" (uuid "8209298c-f142-4b86-89b9-2b928b4a1475"))
+  (pin "33" (uuid "65c14426-12a4-4795-9e96-7ff7fb55c614"))
+  (pin "34" (uuid "34a15f12-4993-4422-9715-902b19d01a70"))
+  (pin "35" (uuid "4c44cffc-bbd0-4f49-9c31-1c1293c84343"))
+  (pin "36" (uuid "6628e1a8-7644-4c97-bf6b-2b2c9a86d67a"))
+  (pin "37" (uuid "e0205a21-c86d-4e7b-b46b-ce985bd8bb3a"))
+  (pin "38" (uuid "5ce42c47-95de-4840-b871-6f76a0764686"))
+  (pin "39" (uuid "32f52a4a-9383-4872-aaff-d90c0e4f5a7c"))
+  (pin "40" (uuid "fa0a535f-7241-427d-8cd0-32824102bfe5"))
+  (pin "41" (uuid "72937974-6335-4ce0-b7a7-714f7041a19b"))
+  (pin "42" (uuid "fa290009-e64e-4abf-a51d-655fe22d0219"))
+  (pin "43" (uuid "72af661e-64f3-4ce5-89d3-8acc228ccf29"))
+  (pin "44" (uuid "8bbc4f1c-d31b-4e94-96b1-0ff3acd5d8cf"))
+  (pin "45" (uuid "3ea8d2f8-0b3c-469f-9602-03d4a7da6335"))
+  (pin "46" (uuid "2b43a0b8-8a4f-4edf-8cc1-4c79fd3ec5c9"))
+  (pin "47" (uuid "3653e8c5-ba4b-4174-9555-da04ab5313cc"))
+  (pin "48" (uuid "dd8273ac-9fae-4c7d-b851-7027d0249c17"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "U?") (unit 1))))
+)
+(label "3V3" (at 164.92 106.82 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "45098ee1-9b10-4d66-a807-c5108f7065bd"))
+(label "PC13" (at 144.60 132.22 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "00dad301-442a-408c-9406-fa9ed576cca1"))
+(label "PC14" (at 144.60 134.76 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "8ce40ed7-60d8-46aa-a541-fca1869f2c63"))
+(label "PC15" (at 144.60 137.30 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "8f9ac920-e3fe-4146-bfc1-d1a0dc7fe40d"))
+(label "OSC_IN" (at 144.60 124.60 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "4cd07b3c-64f9-4366-acbb-5a6d2a829eda"))
+(label "OSC_OUT" (at 144.60 127.14 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "cb72eee2-fc74-466f-b90b-47aad4c57694"))
+(label "NRST" (at 144.60 114.44 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "24abf33e-0a7f-4e35-8d60-c0079f3cfe40"))
+(label "VSSA" (at 172.54 190.64 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "f2d936ec-71b2-46f8-972f-705411184b7a"))
+(label "3V3" (at 175.08 106.82 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "30607a89-4738-41a1-aad2-0bca0f985750"))
+(label "PA0" (at 195.40 114.44 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "aa2cfc36-7d00-4e1a-89e7-c3055020793c"))
+(label "PA1" (at 195.40 116.98 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "1a3d4c6c-b733-4750-9efc-5eeddaba0d37"))
+(label "PA2" (at 195.40 119.52 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "1e3c9019-4c70-47a1-996d-f85965478eb0"))
+(label "PA3" (at 195.40 122.06 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "8ea03aa0-27b0-4b04-9501-5f45d72965e7"))
+(label "PA4" (at 195.40 124.60 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "e516b6c7-095d-4b9d-bac3-46c99962edf4"))
+(label "PA5" (at 195.40 127.14 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "765984a9-cf9b-4a62-a93c-930d481378b0"))
+(label "PA6" (at 195.40 129.68 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "cdb9a263-8b22-47ac-8968-34cbb41cc9ef"))
+(label "PA7" (at 195.40 132.22 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "67e25ac4-e8c7-4177-8aea-3ba9102c2c1f"))
+(label "PB0" (at 144.60 142.38 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "6149c906-a49d-4513-a2f5-61cf5d53c8b1"))
+(label "PB1" (at 144.60 144.92 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "55bd019c-b434-4100-aae9-29263d15f604"))
+(label "PB2" (at 144.60 147.46 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "6fdd07bd-86a6-465f-aeb7-0c785da869bd"))
+(label "PB10" (at 144.60 165.24 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "315bfc2d-37c3-4311-a0bb-2e2458b1de3b"))
+(label "VCAP" (at 144.60 180.48 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "ff7c6a38-fc3d-45d5-a560-19b6e637defd"))
+(label "VSS" (at 170.00 190.64 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "ee791c69-7a20-4e5e-bcb5-bd91f9d66005"))
+(label "3V3" (at 167.46 106.82 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "34c9bb1b-0c80-4cf0-ab7d-0f9db682f2b9"))
+(label "PB12" (at 144.60 167.78 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "7b36be0c-2c7b-4f2c-ad54-67bec1b80d5b"))
+(label "PB13" (at 144.60 170.32 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "ebdcc21d-3491-465e-8a4d-c69dbe76d88e"))
+(label "PB14" (at 144.60 172.86 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "d96ac76e-395d-4cc1-abde-ff289280b7b9"))
+(label "PB15" (at 144.60 175.40 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "3a2b406d-5165-4ff8-a8e1-b910ce1e5f00"))
+(label "PA8" (at 195.40 134.76 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "2a47c720-3da5-492d-b772-a9539809f5fc"))
+(label "PA9" (at 195.40 137.30 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "5b098ec7-f92f-487b-af45-d36ef96e432d"))
+(label "PA10" (at 195.40 139.84 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "3b34a5e7-4947-4415-9ecb-f0414cfc1faf"))
+(label "USB_DM" (at 195.40 142.38 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "925d9af8-6095-4fd2-9909-17358087b178"))
+(label "USB_DP" (at 195.40 144.92 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "21bdc692-7cbe-427e-b7c7-b85c76814ccd"))
+(label "SWDIO" (at 195.40 147.46 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "c7c0ac03-f0ca-4616-9279-0f51e2d9ae4a"))
+(label "3V3" (at 170.00 106.82 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "13e750b1-f7cc-4795-8ca4-fe1e3791b2e9"))
+(label "SWCLK" (at 195.40 150.00 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "97f80c16-f737-4683-8368-8cb1dbd8fdfa"))
+(label "TDI" (at 195.40 152.54 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "ffc9a611-2054-4ffb-a173-d004edc6be7c"))
+(label "SWO" (at 144.60 150.00 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "b6e4c969-712e-4e40-83cf-47569a4b4983"))
+(label "NJTRST" (at 144.60 152.54 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "577bb99a-8d31-4f2b-aef1-597fe79bb1f8"))
+(label "PB5" (at 144.60 155.08 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "97080204-2193-4951-9b9a-8692fcfae934"))
+(label "PB6" (at 144.60 157.62 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "cc5d5185-f2f8-43cd-8897-53e32fb9a6dd"))
+(label "PB7" (at 144.60 160.16 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "f10ba2d7-8224-4a44-b227-c1f8149a28bb"))
+(label "BOOT0" (at 144.60 119.52 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "2fa6d49e-6d7e-4770-8236-89e7e5c7bf36"))
+(label "PB8" (at 144.60 162.70 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "f8f5d7f3-8776-46bd-a4f1-cdc2bdc16337"))
+(label "VCAP" (at 144.60 183.02 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "e395590c-d17e-4e2f-818b-293a93bf3708"))
+(label "3V3" (at 172.54 106.82 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "219a8fa6-71a5-41f5-95c1-e7f565914e63"))
+(symbol (lib_id "Device:Crystal_GND24_Small") (at 340.36 132.08 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "1e28e698-acba-41f3-bcb5-e11877b877ae")
+  (property "Reference" "Y?" (at 337.86 127.88 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "12MHz" (at 336.86 138.58 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm" (at 340.36 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "https://abracon.com/datasheets/ABM8-272-T3.pdf" (at 340.36 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "12 MHz crystal CL 10 pF ESR 50 ohm (ABM8-272)" (at 340.36 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "XTAL-3225-12M-10P" (at 340.36 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Abracon" (at 340.36 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "ABM8-272-T3" (at 340.36 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Shenzhen SCTF" (at 340.36 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "SX3B12.000F1010F30" (at 340.36 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=ABM8-272-T3" (at 340.36 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=ABM8-272-T3" (at 340.36 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 340.36 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR3" "YIC" (at 238.76 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN3" "12M10PI/XT324-10/20" (at 238.76 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR4" "Suntsu" (at 238.76 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN4" "SXT32410AA48-12.000M" (at 238.76 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR5" "Abracon" (at 238.76 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN5" "ABM8G-106-12.000MHZ-T" (at 238.76 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR6" "ECS" (at 238.76 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN6" "ECS-120-10-33-AGM-TR" (at 238.76 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Alternates" "5 alternates, all 12 MHz / CL 10 pF / 3.2x2.5 mm, STM32 only. MPN2 SCTF, MPN3 YIC, MPN4 Suntsu (ESR 100 ohm) and MPN5 Abracon ABM8G-106 (ESR 120 ohm) are -40..85 C per DigiKey; MPN6 ECS-120-10-33-AGM-TR (ESR 100 ohm) is -20..70 C only - commercial builds. gm_crit = 4*ESR*(2*pi*f)^2*(C0+CL)^2 = 0.38-0.46 mA/V at ESR 100-120, C0 3 pF, vs 1.5 mA/V Gm_crit_max in the STM32C071, G0 and H533 datasheets. NOT for RP2350 (needs ESR <= 50 ohm: ABM8-272-T3 only). Datasheet: C0 3.0 pF max, drive 10-200 uW." (at 238.76 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "f457d32a-15aa-4f1b-a092-a0d2ea5992d7"))
+  (pin "2" (uuid "a22bd6be-9ce0-4719-88bd-b51f3698acc4"))
+  (pin "3" (uuid "cd03755c-9a66-405a-8595-d5594e614775"))
+  (pin "4" (uuid "fd1bac68-f5f4-4b52-99ae-606fc54f4124"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "Y?") (unit 1))))
+)
+(wire (pts (xy 337.82 132.08) (xy 330.20 132.08)) (stroke (width 0) (type default)) (uuid "fa35e6ea-718c-4fc5-997c-5716742f0d0f"))
+(wire (pts (xy 342.90 132.08) (xy 350.52 132.08)) (stroke (width 0) (type default)) (uuid "c2b37524-7ec2-478a-921b-47de38f52beb"))
+(symbol (lib_id "Device:C_Small") (at 330.20 137.16 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "7bd9304d-a4f7-4569-aa51-12586f383e79")
+  (property "Reference" "C?" (at 331.80 136.28 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "15pF" (at 331.80 138.68 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 330.20 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 330.20 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "15pF 50V C0G 0603 - load cap C1" (at 330.20 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-15P-50V-C0G" (at 330.20 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Murata" (at 330.20 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "GRM1885C1H150JA01D" (at 330.20 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Samsung" (at 330.20 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "CL10C150JB8NNNC" (at 330.20 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=GRM1885C1H150JA01D" (at 330.20 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=GRM1885C1H150JA01D" (at 330.20 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 330.20 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "4ef9646a-5999-4373-8c8b-ccaf20aa0ecb"))
+  (pin "2" (uuid "eb7b276e-3244-4544-ad70-d6f02bc1570b"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(wire (pts (xy 330.20 132.08) (xy 330.20 134.62)) (stroke (width 0) (type default)) (uuid "6bb1d319-cc9b-42fe-9f0c-ff979f8517bc"))
+(symbol (lib_id "power:GND") (at 330.20 139.70 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "f0957909-6d6c-4cb6-98ac-80d7dcc65628")
+  (property "Reference" "#PWR?" (at 330.20 145.70 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 328.20 143.90 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 330.20 139.70 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 330.20 139.70 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 330.20 139.70 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "dd70098a-7b6a-4863-9f09-b5507dbda660"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:C_Small") (at 350.52 137.16 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "034edb68-6197-4888-9cff-b64c69ab1265")
+  (property "Reference" "C?" (at 352.12 136.28 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "15pF" (at 352.12 138.68 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 350.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 350.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "15pF 50V C0G 0603 - load cap C2" (at 350.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-15P-50V-C0G" (at 350.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Murata" (at 350.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "GRM1885C1H150JA01D" (at 350.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Samsung" (at 350.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "CL10C150JB8NNNC" (at 350.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=GRM1885C1H150JA01D" (at 350.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=GRM1885C1H150JA01D" (at 350.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 350.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "df7714b7-b72c-4cf3-b23c-32528c225915"))
+  (pin "2" (uuid "42135f33-144f-446a-8a99-df84f748f2fc"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(wire (pts (xy 350.52 132.08) (xy 350.52 134.62)) (stroke (width 0) (type default)) (uuid "b1bf7700-3021-4da0-ad94-20cdc3dac76e"))
+(symbol (lib_id "power:GND") (at 350.52 139.70 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "fa003deb-c3bd-4ef7-9b39-9ced651b7255")
+  (property "Reference" "#PWR?" (at 350.52 145.70 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 348.52 143.90 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 350.52 139.70 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 350.52 139.70 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 350.52 139.70 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "15ecccaf-ed5d-41e9-8ab2-2dba037f4b0e"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(wire (pts (xy 340.36 134.62) (xy 340.36 139.70)) (stroke (width 0) (type default)) (uuid "0a0bebcf-11f1-40ae-9176-000824de7385"))
+(symbol (lib_id "power:GND") (at 340.36 139.70 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "8a16e6d0-01f3-4a7e-ba1b-37beb8a5c972")
+  (property "Reference" "#PWR?" (at 340.36 145.70 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 338.36 143.90 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 340.36 139.70 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 340.36 139.70 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 340.36 139.70 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "f7b9429f-9838-4aa6-bcb5-c1e2b290349c"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:R_Small") (at 358.14 132.08 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "caf265d5-eebb-43fc-8cb2-4bd9a0eec2fd")
+  (property "Reference" "R?" (at 356.12 128.88 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "0R" (at 356.12 135.08 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 358.14 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 358.14 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "0R jumper - Rext drive limiter (populate value if drive level exceeded)" (at 358.14 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "RES-0603-0R-JUMPER" (at 358.14 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Yageo" (at 358.14 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "RC0603JR-070RL" (at 358.14 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Panasonic" (at 358.14 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "ERJ-3GEY0R00V" (at 358.14 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=RC0603JR-070RL" (at 358.14 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=RC0603JR-070RL" (at 358.14 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 358.14 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "c1a7ba19-a22b-4081-831e-db38311552b8"))
+  (pin "2" (uuid "d880236a-38db-425f-bc08-c1f880998f11"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "R?") (unit 1))))
+)
+(wire (pts (xy 350.52 132.08) (xy 355.60 132.08)) (stroke (width 0) (type default)) (uuid "4121e3d1-f7fe-4593-8604-ddde7c7b9c33"))
+(wire (pts (xy 360.68 132.08) (xy 365.76 132.08)) (stroke (width 0) (type default)) (uuid "010b66d2-eb0f-4cf5-aa9b-f82f7ef966b7"))
+(label "OSC_OUT" (at 365.76 132.08 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "0e303d58-7122-4407-8bc8-110ff8428fa5"))
+(wire (pts (xy 330.20 132.08) (xy 322.58 132.08)) (stroke (width 0) (type default)) (uuid "fd977e7e-de5d-4bc0-910a-a2044ea87421"))
+(label "OSC_IN" (at 322.58 132.08 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "e672b90e-9cda-4b84-a9ec-307ecfa7bd98"))
+(junction (at 330.20 132.08) (diameter 0) (color 0 0 0 0) (uuid "c6bfaac6-c1b1-47f3-b32c-1f79c96b2f83"))
+(junction (at 350.52 132.08) (diameter 0) (color 0 0 0 0) (uuid "70ea453b-e310-4949-a369-5452c668edc3"))
+(symbol (lib_id "Device:R_Small") (at 340.36 124.46 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp yes) (uuid "24236243-a119-4261-9ccc-f757fcad42c1")
+  (property "Reference" "R?" (at 338.36 121.48 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "1M" (at 343.56 121.48 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 340.36 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 340.36 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "1M Rf feedback - DNP unless the oscillator has no internal feedback resistor" (at 340.36 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "RES-0603-1M-1%" (at 340.36 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Yageo" (at 340.36 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "RC0603FR-071ML" (at 340.36 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Panasonic" (at 340.36 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "ERJ-3EKF1004V" (at 340.36 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=RC0603FR-071ML" (at 340.36 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=RC0603FR-071ML" (at 340.36 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 340.36 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "d9dff966-bb93-462f-9da7-cb2f7af45545"))
+  (pin "2" (uuid "ec1e92ea-57b6-48de-a258-a1396532283c"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "R?") (unit 1))))
+)
+(wire (pts (xy 337.82 124.46) (xy 330.20 124.46)) (stroke (width 0) (type default)) (uuid "6f870836-dd50-484a-bd21-ef19c664a403"))
+(wire (pts (xy 330.20 124.46) (xy 330.20 132.08)) (stroke (width 0) (type default)) (uuid "55474580-e91e-4575-b10b-0e955dadc8a0"))
+(wire (pts (xy 342.90 124.46) (xy 360.68 124.46)) (stroke (width 0) (type default)) (uuid "65ad2980-a67f-4659-94c2-b833c81f137e"))
+(wire (pts (xy 360.68 124.46) (xy 360.68 132.08)) (stroke (width 0) (type default)) (uuid "dbc0a135-dd2f-46f4-9f56-5d9cba29da6d"))
+(junction (at 360.68 132.08) (diameter 0) (color 0 0 0 0) (uuid "5d947951-58bf-4110-8ea5-1ae3d753a81f"))
+(text "Reused design block: XTAL_12MHz_ABM8272" (exclude_from_sim no) (at 240.00 49.00 0) (effects (font (size 1.5 1.5) (bold yes)) (justify left top)) (uuid "939c95c2-bd61-4e8f-a780-0ad9b7fdafe6"))
+(symbol (lib_id "Connector:Conn_ARM_JTAG_SWD_10") (at 248.92 182.88 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "56847067-8664-44fd-87f3-dbeba16c2a8a")
+  (property "Reference" "J?" (at 238.92 168.88 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "TC2050-IDC-NL" (at 250.92 168.88 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Connector:Tag-Connect_TC2050-IDC-NL_2x05_P1.27mm_Vertical" (at 248.92 182.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "https://www.tag-connect.com/product/tc2050-idc-nl-10-pin-no-legs-cable-with-ribbon-connector" (at 248.92 182.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "Tag-Connect TC2050-IDC-NL 10-pin footprint (ARM Cortex debug pinout): SWD + JTAG; BOM part is the cable" (at 248.92 182.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Tag-Connect" (at 248.92 182.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "TC2050-IDC-NL" (at 248.92 182.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Tag-Connect" (at 248.92 182.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "TC2050-IDC" (at 248.92 182.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=TC2050-IDC-NL" (at 248.92 182.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=TC2050-IDC-NL" (at 248.92 182.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 248.92 182.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "221d84e9-907a-4a54-8ba9-144b40643ac0"))
+  (pin "2" (uuid "346f3f41-37c1-4978-9ffa-47df6981c40d"))
+  (pin "3" (uuid "9d66da50-00d9-42f2-a845-79eb3a0301b8"))
+  (pin "4" (uuid "324aa0fc-e5db-41d0-bb31-c5bfe1be97fa"))
+  (pin "5" (uuid "256af7d8-8b19-42b6-90ea-39e7ce1218d3"))
+  (pin "6" (uuid "165f12f6-6105-406d-b019-ad47f7167482"))
+  (pin "7" (uuid "8bcd6446-bb71-49b3-b6ac-20ff30875e66"))
+  (pin "8" (uuid "1e173b3a-f08f-41fb-a18b-65eebe9db8ed"))
+  (pin "9" (uuid "c50fbea0-11df-4d33-9d72-7f5f9ae92a93"))
+  (pin "10" (uuid "e71efb0d-9f22-4239-9211-c21c2eecb1d9"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "J?") (unit 1))))
+)
+(label "3V3" (at 248.92 167.64 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "16d035fd-2407-42c4-857d-b77602aa7e9d"))
+(label "SWDIO" (at 261.62 182.88 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "c8b4dce7-5fd5-4547-a0e3-830084e015f8"))
+(symbol (lib_id "power:GND") (at 248.92 198.12 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "9638a89d-b8c8-4714-87d8-62619c696de4")
+  (property "Reference" "#PWR?" (at 248.92 204.12 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 246.92 202.32 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 248.92 198.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 248.92 198.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 248.92 198.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "d32134c1-9a0c-435d-bfe3-ca6282b16568"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(label "SWCLK" (at 261.62 180.34 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "15cf8dbf-8e83-4bbc-a419-2bd26dbae222"))
+(symbol (lib_id "power:GND") (at 248.92 198.12 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "8489b314-2456-4889-960f-530c2e6c02c5")
+  (property "Reference" "#PWR?" (at 248.92 204.12 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 246.92 202.32 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 248.92 198.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 248.92 198.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 248.92 198.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "6fb52480-cee4-4149-9917-18e757cfac27"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(label "SWO" (at 261.62 185.42 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "216b0da8-43f5-48b2-98f2-cfa8762d445a"))
+(no_connect (at 238.76 182.88) (uuid "67ff80a4-619a-4b65-8be0-4e4f11da1802"))
+(label "TDI" (at 261.62 187.96 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "b8097c1d-a40a-4f5d-b3ad-50c436657932"))
+(symbol (lib_id "power:GND") (at 246.38 198.12 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "90f2372e-2374-454d-823d-54a7a0bc4781")
+  (property "Reference" "#PWR?" (at 246.38 204.12 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 244.38 202.32 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 246.38 198.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 246.38 198.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 246.38 198.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "5ca31481-1e2c-4b01-8daa-48cf861782cc"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(label "NRST" (at 261.62 175.26 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "788da779-1f01-45e0-ba01-5f95412117ea"))
+(text "Reused design block: PROC_DEBUG_TC2050" (exclude_from_sim no) (at 240.00 160.82 0) (effects (font (size 1.5 1.5) (bold yes)) (justify left top)) (uuid "1467d54b-8673-4e9c-8783-6e664e9f0cac"))
+(symbol (lib_id "Device:C_Small") (at 60.96 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "df1faf00-033f-4a65-8fd1-cb1696bda2f6")
+  (property "Reference" "C?" (at 62.96 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "100nF" (at 62.96 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 60.96 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 60.96 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "100nF 50V X7R 0603 - VDD 100 nF at pins 24 / 36 / 48" (at 60.96 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-100N-50V-X7R" (at 60.96 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Samsung" (at 60.96 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "CL10B104KB8NNNC" (at 60.96 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Murata" (at 60.96 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "GRM188R71H104KA93D" (at 60.96 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=CL10B104KB8NNNC" (at 60.96 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=CL10B104KB8NNNC" (at 60.96 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 60.96 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "d4738fc1-8a72-41f4-9f45-4d15fe9670e6"))
+  (pin "2" (uuid "8ab85790-b590-4f53-912d-90dc7e8d9321"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(label "3V3" (at 60.96 246.38 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "3456c4fd-1cd2-481c-9d4c-38ee92cdd794"))
+(symbol (lib_id "power:GND") (at 60.96 251.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "fa8f8156-0f4c-4fef-a472-c61187178594")
+  (property "Reference" "#PWR?" (at 60.96 257.46 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 58.96 255.66 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 60.96 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 60.96 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 60.96 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "694cd736-8795-4a2f-8b74-a1dc769fd819"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:C_Small") (at 81.28 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "0e6c8ba4-fcbe-43d5-890c-ff12e200d202")
+  (property "Reference" "C?" (at 83.28 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "100nF" (at 83.28 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 81.28 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 81.28 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "100nF 50V X7R 0603 - VDD 100 nF at pins 24 / 36 / 48" (at 81.28 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-100N-50V-X7R" (at 81.28 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Samsung" (at 81.28 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "CL10B104KB8NNNC" (at 81.28 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Murata" (at 81.28 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "GRM188R71H104KA93D" (at 81.28 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=CL10B104KB8NNNC" (at 81.28 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=CL10B104KB8NNNC" (at 81.28 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 81.28 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "d5b2fb71-79e5-453c-8a91-f46915674ff4"))
+  (pin "2" (uuid "24219a5f-68e4-43e1-8ff9-2325cf8d61f3"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(label "3V3" (at 81.28 246.38 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "a9b88f90-7c6a-4169-86f8-3bb047697ca7"))
+(symbol (lib_id "power:GND") (at 81.28 251.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "0dbf15a8-f9dc-4aba-ad75-f9106f98aa30")
+  (property "Reference" "#PWR?" (at 81.28 257.46 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 79.28 255.66 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 81.28 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 81.28 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 81.28 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "4727ecab-34cb-4006-8b6e-7b2327588c2a"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:C_Small") (at 101.60 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "841baa14-afdb-4b43-b9bf-6315f8e4535d")
+  (property "Reference" "C?" (at 103.60 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "100nF" (at 103.60 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 101.60 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 101.60 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "100nF 50V X7R 0603 - VDD 100 nF at pins 24 / 36 / 48" (at 101.60 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-100N-50V-X7R" (at 101.60 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Samsung" (at 101.60 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "CL10B104KB8NNNC" (at 101.60 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Murata" (at 101.60 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "GRM188R71H104KA93D" (at 101.60 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=CL10B104KB8NNNC" (at 101.60 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=CL10B104KB8NNNC" (at 101.60 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 101.60 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "d46d7b8c-52d3-4c6a-8df1-4de30e7ce48f"))
+  (pin "2" (uuid "35dd18f3-5336-4e4c-9922-d2853c119b2f"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(label "3V3" (at 101.60 246.38 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "671c0175-3e9b-40a6-b782-818040bb83d1"))
+(symbol (lib_id "power:GND") (at 101.60 251.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "06f2a772-6e2d-4142-8cf3-55c8ec675e61")
+  (property "Reference" "#PWR?" (at 101.60 257.46 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 99.60 255.66 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 101.60 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 101.60 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 101.60 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "1b06c253-f8a0-48fe-bfd8-f082f8f6d6f6"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:C_Small") (at 121.92 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "b3af9396-5a21-4c10-b724-3b0e977ac592")
+  (property "Reference" "C?" (at 123.92 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "4.7uF" (at 123.92 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 121.92 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 121.92 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "4.7uF 10V X5R 0603 - VDD 4.7 uF bulk (ST AN5711)" (at 121.92 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-4U7-10V-X5R" (at 121.92 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Murata" (at 121.92 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "GRM188R61A475KE15D" (at 121.92 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Samsung" (at 121.92 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "CL10A475KP8NNNC" (at 121.92 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=GRM188R61A475KE15D" (at 121.92 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=GRM188R61A475KE15D" (at 121.92 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 121.92 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "acee7879-5395-45e7-9638-7cdf98a917a8"))
+  (pin "2" (uuid "e05846ff-960a-4851-ac7e-94f5d1bcc1c0"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(label "3V3" (at 121.92 246.38 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "94b4420d-e96f-4af5-88b3-6d311fc053e2"))
+(symbol (lib_id "power:GND") (at 121.92 251.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "e8a5c3f5-0b2f-4bc3-adf4-164ed64cac0e")
+  (property "Reference" "#PWR?" (at 121.92 257.46 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 119.92 255.66 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 121.92 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 121.92 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 121.92 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "e759aea2-55b7-402e-9ab2-0d44beabeb09"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:C_Small") (at 142.24 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "b9a49497-2f67-448d-bc56-65682ff0f745")
+  (property "Reference" "C?" (at 144.24 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "100nF" (at 144.24 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 142.24 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 142.24 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "100nF 50V X7R 0603 - VBAT 100 nF (VBAT tied to VDD)" (at 142.24 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-100N-50V-X7R" (at 142.24 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Samsung" (at 142.24 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "CL10B104KB8NNNC" (at 142.24 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Murata" (at 142.24 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "GRM188R71H104KA93D" (at 142.24 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=CL10B104KB8NNNC" (at 142.24 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=CL10B104KB8NNNC" (at 142.24 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 142.24 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "384ec2f1-b9e4-4fa7-8153-3d90feb53dae"))
+  (pin "2" (uuid "66d2b788-5512-4e47-bff0-93109e59ce0f"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(label "3V3" (at 142.24 246.38 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "8c7a5961-3753-4eae-98b3-e583388daf83"))
+(symbol (lib_id "power:GND") (at 142.24 251.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "73778ac5-0a03-4abd-b5d1-da67c85c2420")
+  (property "Reference" "#PWR?" (at 142.24 257.46 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 140.24 255.66 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 142.24 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 142.24 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 142.24 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "49ff6488-1100-4c30-b67b-230a2add5774"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:C_Small") (at 162.56 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "e7d79c41-024f-4713-b937-b54e25386d43")
+  (property "Reference" "C?" (at 164.56 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "1uF" (at 164.56 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 162.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 162.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "1uF 16V X7R 0603 - VDDA 1 uF (pin 9)" (at 162.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-1U-16V-X7R" (at 162.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Murata" (at 162.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "GRM188R71C105KA12D" (at 162.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Samsung" (at 162.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "CL10B105KO8NNNC" (at 162.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=GRM188R71C105KA12D" (at 162.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=GRM188R71C105KA12D" (at 162.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 162.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "c1930032-6b6a-45fc-b535-cf2709226760"))
+  (pin "2" (uuid "ef123d94-095d-4233-b45f-c82553ac66a2"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(label "3V3" (at 162.56 246.38 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "1a4b3630-db4b-4da6-a1d3-5bdbb1dc2cca"))
+(symbol (lib_id "power:GND") (at 162.56 251.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "3fdae391-e93c-4265-9ccf-25f060b87342")
+  (property "Reference" "#PWR?" (at 162.56 257.46 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 160.56 255.66 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 162.56 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 162.56 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 162.56 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "71ab897e-42e4-42ef-a889-4e5e4e5948c9"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:C_Small") (at 182.88 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "13924431-2233-4f54-a12d-de6c35010e4a")
+  (property "Reference" "C?" (at 184.88 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "100nF" (at 184.88 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "100nF 50V X7R 0603 - VDDA 100 nF (pin 9)" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-100N-50V-X7R" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Samsung" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "CL10B104KB8NNNC" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Murata" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "GRM188R71H104KA93D" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=CL10B104KB8NNNC" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=CL10B104KB8NNNC" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "dfb3b0b4-f6a6-4251-89fb-2739644799ca"))
+  (pin "2" (uuid "5dd07014-2eb1-40e0-89d2-27a300d76824"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(label "3V3" (at 182.88 246.38 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "863bad1b-6af8-4be4-a289-599198b6e83d"))
+(symbol (lib_id "power:GND") (at 182.88 251.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "80ba1ded-0d4c-4a91-bad8-12a2f80d088c")
+  (property "Reference" "#PWR?" (at 182.88 257.46 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 180.88 255.66 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 182.88 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 182.88 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 182.88 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "60e1d66c-2d2a-4e31-8499-dd26d4508dcc"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:C_Small") (at 203.20 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "3b4665d9-9689-4899-9b76-93e430edb4c1")
+  (property "Reference" "C?" (at 205.20 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "2.2uF" (at 205.20 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 203.20 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 203.20 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "2.2uF 10V X7R 0603 - VCAP pin 22 2.2 uF (ST AN5711)" (at 203.20 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-2U2-10V-X7R" (at 203.20 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Murata" (at 203.20 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "GRM188R71A225KE15D" (at 203.20 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Samsung" (at 203.20 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "CL10B225KP8NNNC" (at 203.20 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=GRM188R71A225KE15D" (at 203.20 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=GRM188R71A225KE15D" (at 203.20 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 203.20 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "1da0b2eb-123c-4413-8229-1781e7701cc1"))
+  (pin "2" (uuid "b8957436-22e1-4e03-a615-c8ace3d57d64"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(label "VCAP" (at 203.20 246.38 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "d0d48bd6-fbbf-41a5-a741-bfd2602bdc05"))
+(symbol (lib_id "power:GND") (at 203.20 251.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "93beb2bc-d6ea-48a4-8d27-e43c9d701309")
+  (property "Reference" "#PWR?" (at 203.20 257.46 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 201.20 255.66 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 203.20 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 203.20 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 203.20 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "b9a5241a-3529-4a62-a3d7-2e163b4228a7"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:C_Small") (at 223.52 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "dd2ba570-fa1f-4653-996e-e2a72eb93f85")
+  (property "Reference" "C?" (at 225.52 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "2.2uF" (at 225.52 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 223.52 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 223.52 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "2.2uF 10V X7R 0603 - VCAP pin 46 2.2 uF (ST AN5711)" (at 223.52 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-2U2-10V-X7R" (at 223.52 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Murata" (at 223.52 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "GRM188R71A225KE15D" (at 223.52 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Samsung" (at 223.52 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "CL10B225KP8NNNC" (at 223.52 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=GRM188R71A225KE15D" (at 223.52 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=GRM188R71A225KE15D" (at 223.52 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 223.52 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "33942ade-ff80-4990-b0db-9db17d9a46b4"))
+  (pin "2" (uuid "e110b8dc-910f-4007-a543-47a9b12d1cc8"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(label "VCAP" (at 223.52 246.38 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "0d812751-d1e8-4b9e-bdfb-fef876804d27"))
+(symbol (lib_id "power:GND") (at 223.52 251.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "6847a9cb-6134-45de-885d-689f5571c53c")
+  (property "Reference" "#PWR?" (at 223.52 257.46 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 221.52 255.66 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 223.52 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 223.52 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 223.52 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "fc09d611-6b98-48d3-8bf5-f5388aa219ab"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:R_Small") (at 243.84 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "f53a740e-2158-434c-a564-aa5560d9d0a2")
+  (property "Reference" "R?" (at 245.84 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "10k" (at 245.84 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 243.84 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 243.84 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "10k 1% 0603 thick film - BOOT0 pull-down (ST AN5711 reference uses 10k)" (at 243.84 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "RES-0603-10k-1%" (at 243.84 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Yageo" (at 243.84 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "RC0603FR-0710KL" (at 243.84 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Panasonic" (at 243.84 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "ERJ-3EKF1002V" (at 243.84 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=RC0603FR-0710KL" (at 243.84 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=RC0603FR-0710KL" (at 243.84 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 243.84 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "ea40bafa-02e2-48b8-97a4-1f69ca8ca63a"))
+  (pin "2" (uuid "39150ee5-0242-41af-a1c5-0d099bb34f1c"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "R?") (unit 1))))
+)
+(label "BOOT0" (at 243.84 246.38 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "c13cff42-2a82-4936-9e27-24b661116a31"))
+(symbol (lib_id "power:GND") (at 243.84 251.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "cc97ee6e-9629-477d-8d6a-5adac207506f")
+  (property "Reference" "#PWR?" (at 243.84 257.46 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 241.84 255.66 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 243.84 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 243.84 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 243.84 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "a87bd0b1-3eed-4985-ab57-76875f19566c"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Device:C_Small") (at 264.16 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "a94ad7f6-7f4e-46c3-9703-8e63d0f573a7")
+  (property "Reference" "C?" (at 266.16 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "100nF" (at 266.16 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 264.16 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 264.16 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "100nF 50V X7R 0603 - NRST 100 nF" (at 264.16 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "IPN" "CAP-0603-100N-50V-X7R" (at 264.16 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "Samsung" (at 264.16 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "CL10B104KB8NNNC" (at 264.16 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "Murata" (at 264.16 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "GRM188R71H104KA93D" (at 264.16 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=CL10B104KB8NNNC" (at 264.16 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=CL10B104KB8NNNC" (at 264.16 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 264.16 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "2814ac58-d8a6-4869-be21-b463487f775e"))
+  (pin "2" (uuid "6c81ce2c-ab9b-4eac-8364-e17a515f8dbc"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "C?") (unit 1))))
+)
+(label "NRST" (at 264.16 246.38 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "5ec0315f-7f06-4980-8be1-87d9162b8563"))
+(symbol (lib_id "power:GND") (at 264.16 251.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "a78f609f-b307-4f27-8a9c-ee48959de706")
+  (property "Reference" "#PWR?" (at 264.16 257.46 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 262.16 255.66 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 264.16 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 264.16 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 264.16 251.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "b68a7ca9-cca1-45cf-abaf-474b24a3350a"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Switch:SW_Push") (at 284.48 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "d0238a81-755d-43d4-a8d1-a7476b03bcf5")
+  (property "Reference" "SW?" (at 287.48 247.42 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "RESET" (at 287.48 249.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Button_Switch_SMD:SW_Tactile_SPST_NO_Straight_CK_PTS636Sx25SMTRLFS" (at 284.48 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 284.48 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "Tactile switch - NRST push-button" (at 284.48 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "C&K" (at 284.48 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "PTS636SM25SMTRLFS" (at 284.48 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "C&K" (at 284.48 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "PTS636SL25SMTRLFS" (at 284.48 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=PTS636SM25SMTRLFS" (at 284.48 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=PTS636SM25SMTRLFS" (at 284.48 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 284.48 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "438f2de2-b40c-4ff3-8d44-d057a8bbced1"))
+  (pin "2" (uuid "312bc013-8cea-4caf-86c8-26863cce36fc"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "SW?") (unit 1))))
+)
+(label "NRST" (at 279.40 248.92 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "32471572-d1be-4435-9cfe-f83dda68d274"))
+(symbol (lib_id "power:GND") (at 289.56 248.92 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "ed80e2b1-1315-4726-96c8-e2d5de8fd4c7")
+  (property "Reference" "#PWR?" (at 289.56 254.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "GND" (at 287.56 253.12 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Footprint" "" (at 289.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 289.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "" (at 289.56 248.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "06f46c6b-9676-4c0b-8d82-6e809b88e323"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "#PWR?") (unit 1))))
+)
+(symbol (lib_id "Switch:SW_Push") (at 60.96 274.32 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "d0d61c29-3058-41e1-9dea-dc3b9559afc8")
+  (property "Reference" "SW?" (at 63.96 272.82 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (property "Value" "BOOT" (at 63.96 275.32 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Button_Switch_SMD:SW_Tactile_SPST_NO_Straight_CK_PTS636Sx25SMTRLFS" (at 60.96 274.32 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Datasheet" "" (at 60.96 274.32 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Description" "Tactile switch - BOOT0 to 3V3: tie BOOT0 label to 3V3 to enter system bootloader" (at 60.96 274.32 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Manufacturer" "C&K" (at 60.96 274.32 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN1" "PTS636SM25SMTRLFS" (at 60.96 274.32 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MFR2" "C&K" (at 60.96 274.32 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN2" "PTS636SL25SMTRLFS" (at 60.96 274.32 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement" "https://www.digikey.in/en/products/result?keywords=PTS636SM25SMTRLFS" (at 60.96 274.32 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Procurement2" "https://www.mouser.in/c/?q=PTS636SM25SMTRLFS" (at 60.96 274.32 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Cost" "TBD" (at 60.96 274.32 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "7ca48813-42a4-40c0-8eca-7d6e153df8c9"))
+  (pin "2" (uuid "f436a6a4-a9e7-4d64-88ed-e0f0d0a87d2b"))
+  (instances (project "block" (path "/89c7c6fd-f538-4691-8265-a91f9b494b80" (reference "SW?") (unit 1))))
+)
+(label "BOOT0" (at 55.88 274.32 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "27757b7f-8ceb-4aab-a382-34ad263c1600"))
+(label "3V3" (at 66.04 274.32 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "70417168-6d69-4bee-ba9d-a615d1e9e64b"))
+(text "PROC_STM32H533 - STM32H533CET6 (LQFP-48, Cortex-M33 250 MHz with TrustZone, 512 KB flash, 272 KB RAM, USB FS, FDCAN). Supply 3V3 (1.71-3.6 V, no SMPS on this part).\nST AN5711 (LQFP48/64): 100 nF per VDD/VSS pair + >= 4.7 uF ceramic; VDDA 1 uF + 100 nF (VREF+ bonded to VDDA internally); VCAP x2 2.2 uF each (two pins, tie together); VBAT tied to VDD with 100 nF; VDDUSB is internally tied to VDD.\nBOOT0 (pin 44): 10k pull-down (AN5711 reference) + switch to 3V3. NRST: 100 nF. SWD on PA13/PA14; JTAG also on PA15 (TDI), PB3 (TDO/SWO), PB4 (NJTRST - not on the 10-pin port).\nUSB FS: PA11 = USB_DM (pin 32), PA12 = USB_DP (pin 33); crystal-less (HSI48 + CRS). Fan out to the connector block (ESD at the connector).\nCrystal: reused design block XTAL_12MHz_ABM8272 (12 MHz ABM8-272-T3, CL 10 pF, ESR 50 ohm, 2 x 15 pF C0G, Rext, Rf DNP) embedded unchanged. H533 HSE is 4-50 MHz; needed gm_crit is 0.19-0.46 mA/V with the shared crystal. the ST H533 datasheet gives Gmcritmax 1.5 mA/V - OK.\nDebug: Tag-Connect TC2050-IDC-NL with full JTAG (TDI wired). Reused block PROC_DEBUG_TC2050.\nLongevity: ST 10-year commitment, STM32H5 (H533: available up to Jan 2035, renewed annually). Stock: DigiKey ~1,200-1,340 STM32H533CET6 (active). VERIFY: VCAP/VDD counts vs the full datasheet." (exclude_from_sim no) (at 25.40 22.86 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "69416b34-9a5c-4152-aec4-653358e05ae2"))
+  (sheet_instances (path "/" (page "1")))
+)
