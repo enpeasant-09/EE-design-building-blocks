@@ -7,6 +7,7 @@ F, B = pcbnew.F_Cu, pcbnew.B_Cu
 OX, OY = 100.0, 100.0                       # block origin on the sheet
 
 class Layout:
+    novip = False
     CLR = 0.2
     def __init__(self, netxml, box, step=0.1, prefix='MPPT_'):
         self.prefix = prefix
@@ -33,7 +34,7 @@ class Layout:
         f = pcbnew.FootprintLoad(f'{fpdir}/{lib}.pretty', name); assert f, name
         f.SetFPID(pcbnew.LIB_ID(lib, name))
         f.SetReference(ref); f.SetValue(c.find('value').text)
-        f.SetPath(pcbnew.KIID_PATH('/' + c.find('tstamps').text))
+        f.SetPath(pcbnew.KIID_PATH('/' + c.find('tstamps').text.split()[0]))
         for fl in c.find('fields') if c.find('fields') is not None else []:
             if fl.get('name') not in ('Footprint', 'Datasheet', 'Description') and fl.text:
                 f.SetField(fl.get('name'), fl.text); f.GetField(fl.get('name')).SetVisible(False)
@@ -113,6 +114,13 @@ class Layout:
         """a,b: points (x,y) on layers la/lb. Pours of other nets are obstacles."""
         nm = self.n(net).GetNetname(); zones = [z for z in self.b.Zones() if z.GetNetname() != 'GND' and not z.GetIsRuleArea()]
         T, VV = self._maps(w, vd, zones); s, W, H = self.s, self.W, self.H
+        own = set()                                          # no via inside a pad of the same net
+        for f in self.fp.values():
+            for p in f.Pads():
+                if self.novip and p.GetNetname() == nm:
+                    c, r = p.GetBoundingBox(), vd / 2 + 0.05; x1, x2, y1, y2 = [pcbnew.ToMM(k) for k in (c.GetLeft(), c.GetRight(), c.GetTop(), c.GetBottom())]
+                    for j in range(int((y1 - r - OY - self.y0) / s), int((y2 + r - OY - self.y0) / s) + 2):
+                        for i in range(int((x1 - r - OX - self.x0) / s), int((x2 + r - OX - self.x0) / s) + 2): own.add((i, j))
         cell = lambda p: (int(round((p[0] - self.x0) / s)), int(round((p[1] - self.y0) / s)))
         ca, cb = cell(a), cell(b)
         st, go = (ca[0], ca[1], la), (cb[0], cb[1], lb)
@@ -134,7 +142,7 @@ class Layout:
                 if ng < dist.get((q, d), 1e18):
                     dist[(q, d)] = ng; prev[(q, d)] = (n, d0); heapq.heappush(pq, (ng + h(q[0], q[1]), ng, q, d))
             q = (i, j, B if L == F else F)
-            if VV.get(j * W + i, nm) == nm and okT(*q):
+            if VV.get(j * W + i, nm) == nm and okT(*q) and (i, j) not in own:
                 ng = g + viacost * 10
                 if ng < dist.get((q, -1), 1e18):
                     dist[(q, -1)] = ng; prev[(q, -1)] = (n, d0); heapq.heappush(pq, (ng + h(i, j), ng, q, -1))
