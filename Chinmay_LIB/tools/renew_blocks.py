@@ -48,7 +48,7 @@ PARTS = {
  'BSS84': P('BSS84', SOT23, 'onsemi', 'BSS84LT1G', 'Nexperia', 'BSS84,215', 'P-MOSFET -50V 130mA SOT-23'),
  'ZS16': P('16V', 'Diode_SMD:D_SOD-323', 'Diodes Inc', 'BZT52C16S-7-F', 'Nexperia', 'BZX384-C16,115', '16V zener SOD-323, store clamp'),
  'ZS9': P('9.1V', 'Diode_SMD:D_SOD-323', 'Diodes Inc', 'BZT52C9V1S-7-F', 'Nexperia', 'BZX384-C9V1,115', '9.1V zener SOD-323, start threshold'),
- 'L1M': P('1mH', 'Inductor_SMD:L_Wuerth_WE-PD-Typ-7345', 'Bourns', 'SRR0745A-102M', 'Wurth Elektronik', '7447773102', '1 mH shielded 7.3x7.3x4.7 mm, 4.1 ohm, 200 mA'),
+ 'L1M': P('1mH', 'Chinmay_Footprints:L_1mH_7.3x7.3mm_SRR0745HA_WE-PD-7345', 'Bourns', 'SRR0745HA-102M', 'Wurth Elektronik', '7447773102', '1 mH shielded 7.3x7.3x4.5 mm, 4.1 ohm max, 200 mA. The Wurth part is rated 120 V across the winding'),
  'D5A': P('B560C', 'Diode_SMD:D_SMC', 'Diodes Inc', 'B560C-13-F', 'Taiwan Semiconductor', 'SK56C', '60V 5A Schottky SMC (DO-214AB), sold by many makers as SK56, SS56 or B560C'),
  'NFET60': P('N-FET 60V 9m', 'Package_TO_SOT_SMD:TO-252-2', 'Infineon', 'IPD50N06S409ATMA2', 'Vishay', 'SQD50N06-09L_GE3', 'N-MOSFET 60V, 9 mOhm max at 10 V, DPAK. Any 60 V DPAK part under 15 mOhm fits'),
  'BC846': P('BC846B', SOT23, 'Nexperia', 'BC846B,215', 'onsemi', 'BC846BLT1G', 'NPN 65V 100mA SOT-23'),
@@ -89,7 +89,7 @@ PARTS = {
  'BAV23S': P('BAV23S', SOT23, 'Nexperia', 'BAV23S,215', 'onsemi', 'BAS21SLT1G', 'Dual series diode 250V, 225 mA, SOT-23. Pin 1 anode, 2 cathode, 3 common', ds='https://assets.nexperia.com/documents/data-sheet/BAV23_SER.pdf'),
  'PNPHV': P('MMBTA92', SOT23, 'onsemi', 'MMBTA92LT1G', 'Nexperia', 'PMBTA92,215', 'PNP 300V SOT-23', ds='https://assets.nexperia.com/documents/data-sheet/PMBTA92.pdf'),
  'NPNHV': P('MMBTA42', SOT23, 'onsemi', 'MMBTA42LT1G', 'Nexperia', 'PMBTA42,215', 'NPN 300V SOT-23', ds='https://www.onsemi.com/pdf/datasheet/mmbta42lt1-d.pdf'),
- 'ZHV75': P('75V', 'Diode_SMD:D_SOD-123', 'onsemi', 'MMSZ5267BT1G', 'Vishay', 'MMSZ5267B-E3-08', '75V zener SOD-123, sets the firing voltage'),
+ 'ZHV51': P('51V', 'Diode_SMD:D_SOD-123', 'onsemi', 'MMSZ5262BT1G', 'Vishay', 'MMSZ5262B-E3-08', '51V zener SOD-123, sets the firing voltage'),
  'C1NHV': P('1nF 630V', 'Capacitor_SMD:C_1206_3216Metric', 'TDK', 'C3216C0G2J102J085AA', 'Murata', 'GRM31A5C2J102JW01D', '1nF 630V C0G 1206'),
 }
 
@@ -493,7 +493,7 @@ def teng_latch(annotate):
     assert q['1'] == (116.84, yb) and q['2'] == (109.22, 50.8) and q['3'] == (109.22, 60.96), q
     s.wire([(109.22, by), q['2']]); s.wire([q['3'], (109.22, yn)]); s.bus(yb, [116.84, 127.0, 144.78]); s.label(N + 'PB', 134.62, yb)
     s.wire([(127.0, by), (127.0, 46.99)]); R(127.0, 50.8, 2.2e6); s.wire([(127.0, 54.61), (127.0, yb)])
-    dz = lambda y: s.part('Device:D_Zener', 'D', 127.0, y, PARTS['ZHV75'], a=270, **ra(130.81, y - 1.27, 'left', 90))
+    dz = lambda y: s.part('Device:D_Zener', 'D', 127.0, y, PARTS['ZHV51'], a=270, **ra(130.81, y - 1.27, 'left', 90))
     dz(60.96); s.wire([(127.0, yb), (127.0, 57.15)]); s.wire([(127.0, 64.77), (127.0, 66.04), (127.0, 67.31)]); dz(71.12); s.wire([(127.0, 74.93), (127.0, yn)])
     s.junction(127.0, 66.04); s.wire([(127.0, 66.04), (119.38, 66.04), (119.38, 67.31)]); R(119.38, 71.12, 0, dnp=True, ref_at=(116.84, 69.85, 0, 'right'), val_at=(116.84, 72.39, 0, 'right')); s.wire([(119.38, 74.93), (119.38, yn)])
     s.bus(yn, [109.22, 119.38, 127.0, 137.16]); s.label(N + 'NB', 129.54, yn)
@@ -508,7 +508,7 @@ def teng_latch(annotate):
     s.wire([(200.66, by), (200.66, 48.26)]); s.part('Device:D_Zener', 'D', 200.66, 52.07, PARTS['ZL56'], a=270, ref_at=(198.12, 50.8, 90, 'right'), val_at=(198.12, 53.34, 90, 'right')); s.gnd(200.66, 55.88)
     for x, c in ((215.9, 'CAP-1210-100U-6V3-X5R'), (228.6, 'CAP-1210-100U-6V3-X5R'), (243.84, 'CAP-0603-100N-50V-X7R')): s.drop(x, by, c)
     store_switch(s, N, 'TENG_STORE', 'TENG_OUT')
-    for tx, x, yy in (('250 V BRIDGE', 45.72, 38.1), ('SELF-TRIGGERING LATCH, FIRES AT ABOUT 150 V', 101.6, 38.1), ('STORE AND CLAMP', 187.96, 38.1), ('ON ABOVE ABOUT 3.6 V', 50.8, 109.22), ('OFF BELOW 2.93 V', 45.72, 167.64), ('OUTPUT SWITCH', 157.48, 109.22)): s.text(tx, x, yy, 1.8)
+    for tx, x, yy in (('250 V BRIDGE', 45.72, 38.1), ('SELF-TRIGGERING LATCH, FIRES AT ABOUT 105 V', 101.6, 38.1), ('STORE AND CLAMP', 187.96, 38.1), ('ON ABOVE ABOUT 3.6 V', 50.8, 109.22), ('OFF BELOW 2.93 V', 45.72, 167.64), ('OUTPUT SWITCH', 157.48, 109.22)): s.text(tx, x, yy, 1.8)
     s.text(NOTES['TENG_LATCH'], 40.64, 195.58); s.text(NOTES['TENG_LATCH2'], 236.22, 195.58); return s
 
 def PR(k):
@@ -634,19 +634,19 @@ INFO['GATEDRV_OPTO3120'] = {'description': 'Isolated gate driver for one IGBT or
         'fields': {'MPN1': 'FOD3120SDV', 'Manufacturer': 'onsemi', 'Package': 'SMDIP-8'}}
 NOTES['TENG_LATCH'] = w('''TENG_LATCH - triboelectric (contact and friction) harvester front end. Experimental. Built from parts that several makers sell.
 
-HOW IT WORKS: a triboelectric generator is a few hundred picofarads charged to hundreds of volts, so almost nothing flows into a 3 V store directly. Here it charges C1 through the bridge first. At about 150 V D3 and D4 fire the latch Q1/Q2, C1 empties through L1 into the store, and the latch lets go when the current ends. No supply is needed: it starts from an empty store.
-SIMULATED, NOT BUILT, 300 V peak and 300 pF generator: about 137 uW at 10 Hz against 11 uW for a plain bridge, 19 uW at 2 Hz, about 1 mW at 100 Hz. Real generators and leakage give less.
-GENERATOR: open-circuit peak above about 170 V. Below that the latch never fires. Fit R2 (0 R) for sources from about 85 V: it fires at about 75 V.
-LEAKAGE decides everything at slow motion: 1 uA at 150 V stops it at 2 Hz. Clean the board, coat the HV area.
-HIGH VOLTAGE: up to about 170 V on HV, PB, NB, SW, A and B. The stored energy is tiny, but it stings and it kills probes and logic pins.''', 118)
+HOW IT WORKS: a triboelectric generator is a few hundred picofarads charged to hundreds of volts, so almost nothing flows into a 3 V store directly. Here it charges C1 through the bridge first. At about 105 V D3 and D4 fire the latch Q1/Q2, C1 empties through L1 into the store, and the latch lets go when the current ends. No supply is needed: it starts from an empty store.
+SIMULATED, NOT BUILT, 300 V peak and 300 pF generator: about 98 uW at 10 Hz against 11 uW for a plain bridge, 18 uW at 2 Hz, about 1 mW at 100 Hz. Real generators and leakage give less.
+GENERATOR: open-circuit peak above about 120 V. Below that the latch may never fire. Fit R2 (0 R) for sources from about 70 V: it fires at about 55 V.
+LEAKAGE decides everything at slow motion: 1 uA at 105 V stops it at 2 Hz. Clean the board, coat the HV area.
+HIGH VOLTAGE: up to about 115 V on HV, PB, NB, SW, A and B with zeners at +5 %. Do not raise D3 and D4: the Wurth L1 is rated 120 V, and it sees HV minus the store. The stored energy is tiny, but it stings and it kills probes and logic pins.''', 118)
 NOTES['TENG_LATCH2'] = w('''BURST: about 0.24 mJ per switch-on, because C3 and C4 keep only about 55 uF each at 3.6 V. Add a capacitor on TENG_STORE for longer bursts. Keep the capacitance on TENG_OUT below a tenth of the store.
-CURRENT: short pulses of about 0.17 A in Q1, Q2 and L1. The Nexperia transistors allow 0.2 A for 1 ms: use the onsemi ones for generators above 1 nF.
+CURRENT: short pulses of about 0.11 A in Q1, Q2 and L1, 0.2 A with a 3 nF generator. The Nexperia transistors allow 0.2 A for 1 ms: use the onsemi ones for generators above 1 nF.
 CLAMP: D6 holds the store near 5.6 V when nothing draws power. It is specified at 50 uA; an ordinary 5.6 V zener leaks too much here.
 SWITCH-ON POINT: U1 is a second 2.93 V detector behind the two diodes of D7, so it moves about -4 mV per degree C.
 GATE RC: Q3, Q4 and Q5 each have a series resistor and capacitor.
 MEASURING: a 10 Mohm probe on HV loads it with 15 uA and stops it. Measure at TENG_STORE.
 POWER NETS: TENG_STORE, TENG_OUT and GND are global. Rename them per instance.''', 100)
-INFO['TENG_LATCH'] = {'description': 'Triboelectric harvester front end (experimental): 250 V bridge, self-triggering 150 V transistor latch and inductor into a 5.6 V clamped store, output switch on at about 3.6 V, off at 2.93 V. No single-source IC. '
+INFO['TENG_LATCH'] = {'description': 'Triboelectric harvester front end (experimental): 250 V bridge, self-triggering 105 V transistor latch and inductor into a 5.6 V clamped store, output switch on at about 3.6 V, off at 2.93 V. No single-source IC. '
         'Power ports TENG_STORE, TENG_OUT, GND are global: rename them per instance. Reuses the output switch of TEG_JFET.', 'keywords': 'triboelectric TENG energy harvesting high voltage latch MMBTA42 MMBTA92 discrete multi-source renewable',
         'fields': {'MPN1': 'MMBTA42LT1G', 'Manufacturer': 'onsemi', 'Package': 'SOT-23'}}
 BLOCKS = {'TENG_LATCH': teng_latch, 'GATEDRV_OPTO3120': gate_opto, 'BOOST_FC_UC3843': boost_fc, 'TEG_JFET': teg_jfet, 'IDEAL_PFET': ideal_pfet, 'PIEZO_SSHI': piezo_sshi, 'RECT3_DUMP': rect3_dump, 'BAL_TL431_4S': bal_tl431, 'CHG_TL494': chg_tl494}

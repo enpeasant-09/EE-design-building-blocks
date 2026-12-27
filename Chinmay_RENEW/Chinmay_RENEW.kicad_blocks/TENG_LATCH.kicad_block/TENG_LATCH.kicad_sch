@@ -3366,7 +3366,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Value" "75V"
+		(property "Value" "51V"
 			(at 130.81 62.23 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3386,7 +3386,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "75V zener SOD-123, sets the firing voltage"
+		(property "Description" "51V zener SOD-123, sets the firing voltage"
 			(at 127 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3400,7 +3400,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN1" "MMSZ5267BT1G"
+		(property "MPN1" "MMSZ5262BT1G"
 			(at 127 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3414,7 +3414,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN2" "MMSZ5267B-E3-08"
+		(property "MPN2" "MMSZ5262B-E3-08"
 			(at 127 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3471,7 +3471,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Value" "75V"
+		(property "Value" "51V"
 			(at 130.81 72.39 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3491,7 +3491,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "75V zener SOD-123, sets the firing voltage"
+		(property "Description" "51V zener SOD-123, sets the firing voltage"
 			(at 127 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3505,7 +3505,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN1" "MMSZ5267BT1G"
+		(property "MPN1" "MMSZ5262BT1G"
 			(at 127 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3519,7 +3519,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN2" "MMSZ5267B-E3-08"
+		(property "MPN2" "MMSZ5262B-E3-08"
 			(at 127 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4220,7 +4220,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Inductor_SMD:L_Wuerth_WE-PD-Typ-7345"
+		(property "Footprint" "Chinmay_Footprints:L_1mH_7.3x7.3mm_SRR0745HA_WE-PD-7345"
 			(at 173.99 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4234,7 +4234,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "1 mH shielded 7.3x7.3x4.7 mm, 4.1 ohm, 200 mA"
+		(property "Description" "1 mH shielded 7.3x7.3x4.5 mm, 4.1 ohm max, 200 mA. The Wurth part is rated 120 V across the winding"
 			(at 173.99 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4248,7 +4248,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN1" "SRR0745A-102M"
+		(property "MPN1" "SRR0745HA-102M"
 			(at 173.99 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7492,7 +7492,7 @@
 		(effects (font (size 1.8 1.8)) (justify left top))
 		(uuid "3d58daaf-5a77-5b4e-9b47-5129b938771d")
 	)
-	(text "SELF-TRIGGERING LATCH, FIRES AT ABOUT 150 V"
+	(text "SELF-TRIGGERING LATCH, FIRES AT ABOUT 105 V"
 		(exclude_from_sim no)
 		(at 101.6 38.1 0)
 		(effects (font (size 1.8 1.8)) (justify left top))
@@ -7522,13 +7522,13 @@
 		(effects (font (size 1.8 1.8)) (justify left top))
 		(uuid "a42d050e-ca9c-5f09-a4c3-c7f426788018")
 	)
-	(text "TENG_LATCH - triboelectric (contact and friction) harvester front end. Experimental. Built from parts that several\nmakers sell.\n\nHOW IT WORKS: a triboelectric generator is a few hundred picofarads charged to hundreds of volts, so almost nothing\nflows into a 3 V store directly. Here it charges C1 through the bridge first. At about 150 V D3 and D4 fire the latch\nQ1/Q2, C1 empties through L1 into the store, and the latch lets go when the current ends. No supply is needed: it\nstarts from an empty store.\nSIMULATED, NOT BUILT, 300 V peak and 300 pF generator: about 137 uW at 10 Hz against 11 uW for a plain bridge, 19 uW\nat 2 Hz, about 1 mW at 100 Hz. Real generators and leakage give less.\nGENERATOR: open-circuit peak above about 170 V. Below that the latch never fires. Fit R2 (0 R) for sources from about\n85 V: it fires at about 75 V.\nLEAKAGE decides everything at slow motion: 1 uA at 150 V stops it at 2 Hz. Clean the board, coat the HV area.\nHIGH VOLTAGE: up to about 170 V on HV, PB, NB, SW, A and B. The stored energy is tiny, but it stings and it kills\nprobes and logic pins."
+	(text "TENG_LATCH - triboelectric (contact and friction) harvester front end. Experimental. Built from parts that several\nmakers sell.\n\nHOW IT WORKS: a triboelectric generator is a few hundred picofarads charged to hundreds of volts, so almost nothing\nflows into a 3 V store directly. Here it charges C1 through the bridge first. At about 105 V D3 and D4 fire the latch\nQ1/Q2, C1 empties through L1 into the store, and the latch lets go when the current ends. No supply is needed: it\nstarts from an empty store.\nSIMULATED, NOT BUILT, 300 V peak and 300 pF generator: about 98 uW at 10 Hz against 11 uW for a plain bridge, 18 uW at\n2 Hz, about 1 mW at 100 Hz. Real generators and leakage give less.\nGENERATOR: open-circuit peak above about 120 V. Below that the latch may never fire. Fit R2 (0 R) for sources from\nabout 70 V: it fires at about 55 V.\nLEAKAGE decides everything at slow motion: 1 uA at 105 V stops it at 2 Hz. Clean the board, coat the HV area.\nHIGH VOLTAGE: up to about 115 V on HV, PB, NB, SW, A and B with zeners at +5 %. Do not raise D3 and D4: the Wurth L1\nis rated 120 V, and it sees HV minus the store. The stored energy is tiny, but it stings and it kills probes and logic\npins."
 		(exclude_from_sim no)
 		(at 40.64 195.58 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
 		(uuid "32d99979-1b72-59df-9489-32fd1dc94b84")
 	)
-	(text "BURST: about 0.24 mJ per switch-on, because C3 and C4 keep only about 55 uF each at 3.6 V. Add a\ncapacitor on TENG_STORE for longer bursts. Keep the capacitance on TENG_OUT below a tenth of the\nstore.\nCURRENT: short pulses of about 0.17 A in Q1, Q2 and L1. The Nexperia transistors allow 0.2 A for 1\nms: use the onsemi ones for generators above 1 nF.\nCLAMP: D6 holds the store near 5.6 V when nothing draws power. It is specified at 50 uA; an ordinary\n5.6 V zener leaks too much here.\nSWITCH-ON POINT: U1 is a second 2.93 V detector behind the two diodes of D7, so it moves about -4 mV\nper degree C.\nGATE RC: Q3, Q4 and Q5 each have a series resistor and capacitor.\nMEASURING: a 10 Mohm probe on HV loads it with 15 uA and stops it. Measure at TENG_STORE.\nPOWER NETS: TENG_STORE, TENG_OUT and GND are global. Rename them per instance."
+	(text "BURST: about 0.24 mJ per switch-on, because C3 and C4 keep only about 55 uF each at 3.6 V. Add a\ncapacitor on TENG_STORE for longer bursts. Keep the capacitance on TENG_OUT below a tenth of the\nstore.\nCURRENT: short pulses of about 0.11 A in Q1, Q2 and L1, 0.2 A with a 3 nF generator. The Nexperia\ntransistors allow 0.2 A for 1 ms: use the onsemi ones for generators above 1 nF.\nCLAMP: D6 holds the store near 5.6 V when nothing draws power. It is specified at 50 uA; an ordinary\n5.6 V zener leaks too much here.\nSWITCH-ON POINT: U1 is a second 2.93 V detector behind the two diodes of D7, so it moves about -4 mV\nper degree C.\nGATE RC: Q3, Q4 and Q5 each have a series resistor and capacitor.\nMEASURING: a 10 Mohm probe on HV loads it with 15 uA and stops it. Measure at TENG_STORE.\nPOWER NETS: TENG_STORE, TENG_OUT and GND are global. Rename them per instance."
 		(exclude_from_sim no)
 		(at 236.22 195.58 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
