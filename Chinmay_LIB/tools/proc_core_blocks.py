@@ -102,9 +102,10 @@ def place_ic(b, libid, symtxt, ref, val, X, Y, nets, fields, fp, ds, desc, gnd_n
         seen.add(key)
         net = nets.get(p['num'], nets.get(p['name']))
         if p['et'] == 'no_connect' or (net is None and p['name'] == 'NC'): b.noconn(px, py); continue
+        if net is None and any(p['name'].startswith(g) for g in gnd_names): net = 'GND'
         if net is None:
             m = re.match(r'(P[A-Z]\d+|GPIO\d+)', p['name']); net = m.group(1) if m else re.sub(r'[^A-Za-z0-9_+]', '_', p['name'])
-        if net == 'GND' or any(p['name'].startswith(g) for g in gnd_names) and net in (None, 'GND'): b.gnd(px, py)
+        if net == 'GND': b.gnd(px, py)
         else: b.label(net, px, py, LAB[p['ang']])
     return ps
 
