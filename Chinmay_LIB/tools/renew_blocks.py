@@ -6,6 +6,7 @@ from solar_blocks import Block, P, C, R0603, cap, res, w, ROOT, TWIN
 
 def stock(lib_id):
     """flattened stock symbol; a derived symbol gets its parent's drawing and its own fields"""
+    if lib_id == 'Chinmay_RENEW:GateDrive_Opto_3120': return opto3120()
     lib, name = lib_id.split(':'); b = S._raw(lib, name)
     m = re.search(r'\(extends "([^"]+)"\)', b)
     if m:
@@ -18,9 +19,18 @@ def stock(lib_id):
                 i = src.index(f'\n\t\t(property "{k}"'); j = src.index('\n\t\t)', i) + 4; h = b.index('\n\t\t(symbol "'); b = b[:h] + src[i:j] + b[h:]
     return b.replace(f'(symbol "{name}"', f'(symbol "{lib_id}"', 1)
 S.stock = stock
+def opto3120(q='Chinmay_RENEW:'):
+    """stock HCPL-3120 drawing; VEE is a supply input and the second output pin is passive, so the usual hook-up passes ERC"""
+    b = S._raw('Driver_FET', 'HCPL-3120')
+    for num, old, new in (('5', 'power_out', 'power_in'), ('7', 'output', 'passive')):
+        j = b.index(f'(number "{num}"'); i = b.rindex(f'(pin {old} ', 0, j); b = b[:i] + f'(pin {new} ' + b[i + len(f'(pin {old} '):]
+    b = b.replace('"HCPL-3120_', '"GateDrive_Opto_3120_').replace('(symbol "HCPL-3120"', f'(symbol "{q}GateDrive_Opto_3120"')
+    return re.sub(r'(\(property "Value" )"[^"]*"', r'\1"GateDrive_Opto_3120"', b)
 
 SOT23 = 'Package_TO_SOT_SMD:SOT-23'
 C.CAPS.setdefault('CAP-0603-470P-100V-C0G', ('470pF', '0603C', 'Murata', 'GRM1885C2A471JA01D', 'Samsung', 'CL10C471JC8NNNC', '470pF 100V C0G 0603'))
+C.CAPS.setdefault('CAP-0603-100P-50V-C0G', ('100pF', '0603C', 'Murata', 'GRM1885C1H101JA01D', 'Samsung', 'CL10C101JB8NNNC', '100pF 50V C0G 0603'))
+C.CAPS.setdefault('CAP-0603-47N-50V-X7R', ('47nF', '0603C', 'Murata', 'GRM188R71H473KA61D', 'Samsung', 'CL10B473KB8NNNC', '47nF 50V X7R 0603'))
 PARTS = {
  'PFET60': P('P-FET 60V 20m', 'Package_TO_SOT_SMD:TO-252-2', 'Vishay', 'SUD50P06-15L-E3', 'onsemi', 'NVD5117PLT4G-VF01',
              'P-MOSFET -60V, 20 to 22 mOhm max at -4.5 V, DPAK. Diodes DMPH6023SK3-13 also fits, with 40 mOhm and twice the heat', ds='https://www.vishay.com/docs/72250/sud50p06.pdf'),
@@ -49,6 +59,7 @@ PARTS = {
  'R15K4': P('15.4k 0.1%', R0603, 'Yageo', 'RT0603BRD0715K4L', 'Panasonic', 'ERA-3AEB1542V', '15.4k 0.1% 25ppm 0603'),
  'R150': P('150R', S.R1206, 'Yageo', 'RC1206FR-07150RL', 'Vishay Dale', 'CRCW1206150RFKEA', '150R 1% 0.25W 1206, balancing load'),
  'LEDB': P('BAL green', 'LED_SMD:LED_0603_1608Metric', 'Lite-On', 'LTST-C191KGKT', 'Kingbright', 'APT1608CGCK', 'Green LED 0603, 2 V'),
+ 'LM358': P('LM358', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'Texas Instruments', 'LM358DR', 'STMicroelectronics', 'LM358DT', 'Dual op amp, input range includes ground, SOIC-8. Same pinout from every maker'),
  'T100': P('1:100 7.5uH', 'Chinmay_Footprints:Transformer_1-100_6.0x6.0mm_LPR6235_WE-EHPI', 'Coilcraft', 'LPR6235-752SMRC', 'Wurth Elektronik', '74488540070', '1:100 step-up transformer, 7.5 uH primary, 6x6 mm. Only two makers. Turn the Wurth part 90 degrees counter-clockwise on this land', ds=''),
  'JFET': P('MMBFJ110', SOT23, 'onsemi', 'MMBFJ110', 'InterFET', 'SMPJ110', 'N-JFET 25V, 18 ohm, pinch-off 0.5 to 4 V, SOT-23. Drain and source may be swapped', ds='https://www.onsemi.com/pdf/datasheet/mmbfj110-d.pdf'),
  'SUP293': P('2.93V reset', SOT23, 'onsemi', 'MAX809STRG', 'Texas Instruments', 'TLV809EA29DBZR', '2.93 V voltage detector, push-pull, low when below, under 1 uA, SOT-23. Same pinout from both makers', ds='https://www.ti.com/lit/ds/symlink/tlv809e.pdf'),
@@ -56,6 +67,23 @@ PARTS = {
  'BSS138': P('BSS138', SOT23, 'onsemi', 'BSS138LT1G', 'Diodes Inc', 'BSS138-7-F', 'N-MOSFET 50V 200mA, logic level, SOT-23'),
  'PFET20': P('P-FET 20V', SOT23, 'Vishay', 'SI2301CDS-T1-GE3', 'Diodes Inc', 'DMG2305UX-7', 'P-MOSFET -20V, threshold 1 V max, under 0.15 ohm at -2.5 V, SOT-23, sold by many makers'),
  'ZL56': P('5.6V 50uA', 'Diode_SMD:D_SOD-123', 'onsemi', 'MMSZ4690T1G', 'Vishay', 'MMSZ4690-E3-08', '5.6V zener specified at 50 uA, SOD-123. A normal 5.6 V zener leaks too much here'),
+ 'UC3843': P('UC3843', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'STMicroelectronics', 'UC3843BD1013TR', 'Texas Instruments', 'UC3843D8TR', 'Current-mode PWM controller, starts at 8.4 V, SOIC-8. Same pinout from every maker', ds='https://www.ti.com/lit/ds/symlink/uc3843.pdf'),
+ 'L33U': P('33uH', 'Inductor_SMD:L_Bourns_SRP1245A', 'Bourns', 'SRP1265A-330M', 'Vishay', 'IHLP5050FDER330M5A', '33 uH shielded 13.5x12.5x6.5 mm, 58 mOhm max, over 6 A'),
+ 'R50M': P('50mR', 'Resistor_SMD:R_2512_6332Metric', 'Stackpole', 'CSRN2512FK50L0', 'Bourns', 'CRM2512-FX-R050ELF', '50 mOhm 1% 2W current sense 2512'),
+ 'BCP56': P('BCP56-16', 'Package_TO_SOT_SMD:SOT-223', 'onsemi', 'BCP56-16T1G', 'Nexperia', 'BCP56-16,115', 'NPN 80V 1A SOT-223, supply follower'),
+ 'BAT54C': P('BAT54C', SOT23, 'Nexperia', 'BAT54C,215', 'onsemi', 'BAT54CLT1G', 'Dual common-cathode Schottky 30V 200mA, SOT-23'),
+ 'BAT54': P('BAT54', SOT23, 'Nexperia', 'BAT54,215', 'onsemi', 'BAT54LT1G', 'Schottky 30V 200mA, SOT-23. Anode pin 1, cathode pin 3'),
+ 'OPTO3120': P('FOD3120', 'Package_DIP:SMDIP-8_W9.53mm_Clearance8mm', 'onsemi', 'FOD3120SDV', 'Vishay', 'VO3120-X019T', '2.5 A gate drive optocoupler, 5 kV RMS, SMD-8. Same pinout from every maker of a 3120', ds='https://www.onsemi.com/download/data-sheet/pdf/fod3120-d.pdf'),
+ 'ISO1212': P('12V to 24V 1W iso', 'Converter_DCDC:Converter_DCDC_TRACO_TMV-051xD_121xD_Dual_THT', 'Traco Power', 'TMV 1212D', 'RECOM', 'RP-1212D', 'Isolated 1 W converter, +-12 V used as 24 V, 3 kV, SIP-7. Murata NMV1212SC has the same function', ds='https://tracopower.com/tmv-datasheet'),
+ 'ZS15': P('15V', 'Diode_SMD:D_SOD-323', 'Diodes Inc', 'BZT52C15S-7-F', 'Nexperia', 'BZX384-C15,115', '15V zener SOD-323, sets the on-level'),
+ 'ZS18': P('18V', 'Diode_SMD:D_SOD-323', 'Diodes Inc', 'BZT52C18S-7-F', 'Nexperia', 'BZX384-C18,115', '18V zener SOD-323, gate clamp'),
+ 'R820L': P('820R', S.R1206, 'Yageo', 'RC1206FR-07820RL', 'Vishay Dale', 'CRCW1206820RFKEA', '820R 1% 0.25W 1206, LED current'),
+ 'R10G': P('10R', S.R1206, 'Yageo', 'RC1206FR-0710RL', 'Vishay Dale', 'CRCW120610R0FKEA', '10R 1% 0.25W 1206, gate resistor'),
+ 'BAV23S': P('BAV23S', SOT23, 'Nexperia', 'BAV23S,215', 'onsemi', 'BAS21SLT1G', 'Dual series diode 250V, 225 mA, SOT-23. Pin 1 anode, 2 cathode, 3 common', ds='https://assets.nexperia.com/documents/data-sheet/BAV23_SER.pdf'),
+ 'PNPHV': P('MMBTA92', SOT23, 'onsemi', 'MMBTA92LT1G', 'Nexperia', 'PMBTA92,215', 'PNP 300V SOT-23', ds='https://assets.nexperia.com/documents/data-sheet/PMBTA92.pdf'),
+ 'NPNHV': P('MMBTA42', SOT23, 'onsemi', 'MMBTA42LT1G', 'Nexperia', 'PMBTA42,215', 'NPN 300V SOT-23', ds='https://www.onsemi.com/pdf/datasheet/mmbta42lt1-d.pdf'),
+ 'ZHV75': P('75V', 'Diode_SMD:D_SOD-123', 'onsemi', 'MMSZ5267BT1G', 'Vishay', 'MMSZ5267B-E3-08', '75V zener SOD-123, sets the firing voltage'),
+ 'C1NHV': P('1nF 630V', 'Capacitor_SMD:C_1206_3216Metric', 'TDK', 'C3216C0G2J102J085AA', 'Murata', 'GRM31A5C2J102JW01D', '1nF 630V C0G 1206'),
 }
 
 class RBlock(Block):
@@ -237,6 +265,26 @@ def bal_tl431(annotate):
         x = lo[-1]; s.wire([(x, yb), (x, yb + 2.54)]); R(x, yb + 6.35, 1000); s.wire([(x, yb + 10.16), (x, yb + 12.7)]); s.part('Device:LED', 'D', x, yb + 16.51, PARTS['LEDB'], a=90, ref_at=(x + 3.81, yb + 15.24, 90, 'right'), val_at=(x + 3.81, yb + 17.78, 90, 'right')); s.wire([(x, yb + 20.32), (x, y2)])
     s.text(NOTES['BAL_TL431_4S'], 40.64, 210.82); s.text(NOTES['BAL_TL431_4S2'], 220.98, 210.82); return s
 
+def store_switch(s, N, ST, OUT):
+    """3.6 V on / 2.93 V off output switch of a harvester store; shared by TEG_JFET and TENG_LATCH"""
+    ra = lambda x, y, j='left', g=0: dict(ref_at=(x, y, g, j), val_at=(x, y + 2.54, g, j))
+    R = lambda x, y, o, **k: s.part('Device:R', 'R', x, y, res(o), **k); Cp = lambda x, y, c, **k: s.part('Device:C', 'C', x, y, cap(c), **k)
+    # ---- thresholds: U2 is 2.93 V, U1 is the same part behind two diode drops
+    y = 121.92; s.power(ST, 50.8, y); s.wire([(50.8, y), (55.88, y)]); d = s.place('Device:D_Dual_Series_AKC', 63.5, y, s.ref('D'), 'BAV99', PR('BAV99'), fp=SOT23, descr=PARTS['BAV99']['desc'], ref_at=(63.5, 114.3, 0, None), val_at=(63.5, 116.84, 0, None)); s.nc(*d['3'])
+    s.bus(y, [71.12, 81.28, 96.52]); s.label(N + 'VHI', 72.39, y); s.cgnd(96.52, y, cap('CAP-0603-10N-50V-X7R')); s.wire([(81.28, y), (81.28, 127.0)])
+    u = s.part('Power_Supervisor:LM809', 'U', 81.28, 137.16, PARTS['SUP293'], **ra(90.17, 142.24)); assert u['2'] == (88.9, 137.16) and u['3'] == (81.28, 127.0), u; s.gnd(*u['1'])
+    d = s.part('Diode:BAV70', 'D', 114.3, 137.16, PARTS['BAV70'], ref_at=(114.3, 129.54, 0, None), val_at=(114.3, 132.08, 0, None)); s.wire([u['2'], d['1']]); s.label(N + 'HI', 91.44, 137.16); s.wire([d['2'], (127.0, 137.16), (127.0, 132.08)]); s.power(OUT, 127.0, 132.08)
+    y = 147.32; s.wire([d['3'], (114.3, y), (118.11, y)]); R(121.92, y, 1000, a=90); s.bus(y, [125.73, 132.08, 144.78, 154.94]); s.cgnd(132.08, y, cap('CAP-0603-100N-50V-X7R')); R(144.78, y + 3.81, 4.7e6); s.gnd(144.78, y + 7.62)
+    q3 = s.part('Transistor_FET:BSS138', 'Q', 160.02, y, PARTS['BSS138'], **ra(165.1, y - 1.27)); assert q3['1'] == (154.94, y), q3
+    y = 170.18; u = s.part('Power_Supervisor:LM809', 'U', 81.28, y, PARTS['SUP293'], **ra(90.17, y + 5.08)); s.gnd(*u['1']); s.power(ST, 81.28, 157.48); s.wire([(81.28, 157.48), u['3']]); s.wire([u['2'], (118.11, y)]); s.label(N + 'LO', 91.44, y)
+    R(121.92, y, 1000, a=90); s.bus(y, [125.73, 132.08, 154.94]); s.cgnd(132.08, y, cap('CAP-0603-1N-50V-C0G')); q4 = s.part('Transistor_FET:BSS138', 'Q', 160.02, y, PARTS['BSS138'], **ra(165.1, y - 1.27)); s.wire([q3['2'], q4['3']]); s.gnd(*q4['2'])
+    # ---- output switch with gate RC
+    yr = 114.3; yg = 132.08; s.bus(yr, [162.56, 185.42, 200.66]); s.power(ST, 185.42, yr - 5.08); s.wire([(185.42, yr - 5.08), (185.42, yr)])
+    s.wire([(162.56, yr), (162.56, 116.84)]); R(162.56, 120.65, 1e6); s.wire([(162.56, 124.46), (162.56, yg), q3['3']]); s.junction(162.56, yg); s.wire([(162.56, yg), (170.18, yg)]); R(173.99, yg, 100e3, a=90, ref_at=(173.99, yg + 3.81, 90, None), val_at=(173.99, yg + 6.35, 90, None))
+    s.wire([(177.8, yg), (185.42, yg), (193.04, yg)]); s.junction(185.42, yg); s.wire([(185.42, yr), (185.42, 118.11)]); Cp(185.42, 121.92, 'CAP-0603-2N2-50V-X7R'); s.wire([(185.42, 125.73), (185.42, yg)])
+    q = s.place('Transistor_FET:AO3401A', 198.12, yg, s.ref('Q'), PARTS['PFET20']['value'], PR('PFET20'), mirror='x', fp=SOT23, descr=PARTS['PFET20']['desc'], **ra(203.2, 130.81)); assert q['1'] == (193.04, yg) and q['2'] == (200.66, 127.0), q
+    s.wire([(200.66, yr), q['2']]); s.wire([q['3'], (200.66, 142.24)]); s.bus(142.24, [200.66, 215.9, 231.14]); s.drop(215.9, 142.24, 'CAP-0603-1U-16V-X7R'); s.power(OUT, 231.14, 142.24)
+
 def teg_jfet(annotate):
     s = RBlock('TEG_JFET', 'A3', annotate); N = 'TEGH_'; by = 50.8; ra = lambda x, y, j='left', g=0: dict(ref_at=(x, y, g, j), val_at=(x, y + 2.54, g, j))
     R = lambda x, y, o, **k: s.part('Device:R', 'R', x, y, res(o), **k); Cp = lambda x, y, c, **k: s.part('Device:C', 'C', x, y, cap(c), **k)
@@ -258,23 +306,141 @@ def teg_jfet(annotate):
     yt = 40.64; s.gnd(*d['1']); s.wire([d['2'], (154.94, yt)]); s.bus(yt, [154.94, 180.34, 195.58, 208.28, 223.52, 236.22]); s.power('TEG_STORE', 236.22, yt)
     s.wire([(180.34, yt), (180.34, 43.18)]); s.part('Device:D_Zener', 'D', 180.34, 46.99, PARTS['ZL56'], a=270, ref_at=(177.8, 45.72, 90, 'right'), val_at=(177.8, 48.26, 90, 'right')); s.gnd(180.34, by)
     for x, c in ((195.58, 'CAP-1210-100U-6V3-X5R'), (208.28, 'CAP-1210-100U-6V3-X5R'), (223.52, 'CAP-0603-100N-50V-X7R')): s.drop(x, yt, c)
-    # ---- thresholds: U2 is 2.93 V, U1 is the same part behind two diode drops
-    y = 121.92; s.power('TEG_STORE', 50.8, y); s.wire([(50.8, y), (55.88, y)]); d = s.place('Device:D_Dual_Series_AKC', 63.5, y, s.ref('D'), 'BAV99', PR('BAV99'), fp=SOT23, descr=PARTS['BAV99']['desc'], ref_at=(63.5, 114.3, 0, None), val_at=(63.5, 116.84, 0, None)); s.nc(*d['3'])
-    s.bus(y, [71.12, 81.28, 96.52]); s.label(N + 'VHI', 72.39, y); s.cgnd(96.52, y, cap('CAP-0603-10N-50V-X7R')); s.wire([(81.28, y), (81.28, 127.0)])
-    u = s.part('Power_Supervisor:LM809', 'U', 81.28, 137.16, PARTS['SUP293'], **ra(90.17, 142.24)); assert u['2'] == (88.9, 137.16) and u['3'] == (81.28, 127.0), u; s.gnd(*u['1'])
-    d = s.part('Diode:BAV70', 'D', 114.3, 137.16, PARTS['BAV70'], ref_at=(114.3, 129.54, 0, None), val_at=(114.3, 132.08, 0, None)); s.wire([u['2'], d['1']]); s.label(N + 'HI', 91.44, 137.16); s.wire([d['2'], (127.0, 137.16), (127.0, 132.08)]); s.power('TEG_OUT', 127.0, 132.08)
-    y = 147.32; s.wire([d['3'], (114.3, y), (118.11, y)]); R(121.92, y, 1000, a=90); s.bus(y, [125.73, 132.08, 144.78, 154.94]); s.cgnd(132.08, y, cap('CAP-0603-100N-50V-X7R')); R(144.78, y + 3.81, 4.7e6); s.gnd(144.78, y + 7.62)
-    q3 = s.part('Transistor_FET:BSS138', 'Q', 160.02, y, PARTS['BSS138'], **ra(165.1, y - 1.27)); assert q3['1'] == (154.94, y), q3
-    y = 170.18; u = s.part('Power_Supervisor:LM809', 'U', 81.28, y, PARTS['SUP293'], **ra(90.17, y + 5.08)); s.gnd(*u['1']); s.power('TEG_STORE', 81.28, 157.48); s.wire([(81.28, 157.48), u['3']]); s.wire([u['2'], (118.11, y)]); s.label(N + 'LO', 91.44, y)
-    R(121.92, y, 1000, a=90); s.bus(y, [125.73, 132.08, 154.94]); s.cgnd(132.08, y, cap('CAP-0603-1N-50V-C0G')); q4 = s.part('Transistor_FET:BSS138', 'Q', 160.02, y, PARTS['BSS138'], **ra(165.1, y - 1.27)); s.wire([q3['2'], q4['3']]); s.gnd(*q4['2'])
-    # ---- output switch with gate RC
-    yr = 114.3; yg = 132.08; s.bus(yr, [162.56, 185.42, 200.66]); s.power('TEG_STORE', 185.42, yr - 5.08); s.wire([(185.42, yr - 5.08), (185.42, yr)])
-    s.wire([(162.56, yr), (162.56, 116.84)]); R(162.56, 120.65, 1e6); s.wire([(162.56, 124.46), (162.56, yg), q3['3']]); s.junction(162.56, yg); s.wire([(162.56, yg), (170.18, yg)]); R(173.99, yg, 100e3, a=90, ref_at=(173.99, yg + 3.81, 90, None), val_at=(173.99, yg + 6.35, 90, None))
-    s.wire([(177.8, yg), (185.42, yg), (193.04, yg)]); s.junction(185.42, yg); s.wire([(185.42, yr), (185.42, 118.11)]); Cp(185.42, 121.92, 'CAP-0603-2N2-50V-X7R'); s.wire([(185.42, 125.73), (185.42, yg)])
-    q = s.place('Transistor_FET:AO3401A', 198.12, yg, s.ref('Q'), PARTS['PFET20']['value'], PR('PFET20'), mirror='x', fp=SOT23, descr=PARTS['PFET20']['desc'], **ra(203.2, 130.81)); assert q['1'] == (193.04, yg) and q['2'] == (200.66, 127.0), q
-    s.wire([(200.66, yr), q['2']]); s.wire([q['3'], (200.66, 142.24)]); s.bus(142.24, [200.66, 215.9, 231.14]); s.drop(215.9, 142.24, 'CAP-0603-1U-16V-X7R'); s.power('TEG_OUT', 231.14, 142.24)
+    store_switch(s, N, 'TEG_STORE', 'TEG_OUT')
     for tx, x, yy in (('MILLIVOLT OSCILLATOR', 40.64, 38.1), ('DOUBLER, STORE AND CLAMP', 154.94, 33.02), ('ON ABOVE ABOUT 3.6 V', 50.8, 109.22), ('OFF BELOW 2.93 V', 45.72, 167.64), ('OUTPUT SWITCH', 157.48, 104.14)): s.text(tx, x, yy, 1.8)
     s.text(NOTES['TEG_JFET'], 40.64, 195.58); s.text(NOTES['TEG_JFET2'], 236.22, 195.58); return s
+
+def boost_fc(annotate):
+    s = RBlock('BOOST_FC_UC3843', 'A3', annotate); N = 'FCB_'; ra = lambda x, y, j='left', g=0: dict(ref_at=(x, y, g, j), val_at=(x, y + 2.54, g, j))
+    R = lambda x, y, o, **k: s.part('Device:R', 'R', x, y, o if isinstance(o, dict) else res(o), **k); Cp = lambda x, y, c, **k: s.part('Device:C', 'C', x, y, cap(c), **k)
+    top = lambda n, x, y: s.label(N + n, x, y); C1N, C100N = 'CAP-0603-1N-50V-C0G', 'CAP-0603-100N-50V-X7R'
+    lab = lambda n, x, y, x2, a=0: (s.wire([(x, y), (x2, y)]), s.label(N + n, x2, y, a))
+    # ---- input disconnect: P-FET with gate RC, slow turn-on
+    by = 45.72; s.bus(by, [40.64, 53.34, 68.58, 81.28, 93.98]); s.power('FC_IN', 40.64, by); s.drop(53.34, by, 'CAP-1210-10U-50V-X7R')
+    ux = 99.06; q = s.place('Transistor_FET:SUD50P06-15', ux, by + 2.54, s.ref('Q'), PARTS['PFET60']['value'], PR('PFET60'), a=90, mirror='y', fp=PARTS['PFET60']['fp'], ds=PARTS['PFET60']['ds'], descr=PARTS['PFET60']['desc'], ref_at=(ux, 38.1, 90, None), val_at=(ux, 40.64, 90, None))
+    assert q['3'] == (93.98, by) and q['2'] == (104.14, by) and q['1'] == (ux, 53.34), q
+    yg = 63.5; s.wire([(68.58, by), (68.58, 50.8)]); R(68.58, 54.61, 100e3, **ra(66.04, 53.34, 'right')); s.wire([(81.28, by), (81.28, 50.8)]); Cp(81.28, 54.61, 'CAP-0603-470N-25V-X7R', **ra(83.82, 53.34))
+    s.wire([(68.58, 58.42), (68.58, yg)]); s.wire([(81.28, 58.42), (81.28, yg)]); s.bus(yg, [68.58, 81.28, ux, 104.14]); s.wire([(ux, yg), q['1']])
+    Cp(107.95, yg, 'CAP-0603-47N-50V-X7R', a=90); s.wire([(111.76, yg), (116.84, yg), (116.84, by)])
+    s.wire([(ux, yg), (ux, 66.04)]); R(ux, 69.85, 47e3, **ra(101.6, 68.58)); en = s.part('Transistor_FET:BSS138', 'Q', 96.52, 81.28, PARTS['BSS138'], **ra(101.6, 80.01)); assert en['3'] == (ux, 76.2) and en['1'] == (91.44, 81.28), en
+    s.wire([(ux, 73.66), en['3']]); s.gnd(*en['2'])
+    # enable: VREF through 100k into 2.2 uF; emptied by the cut-off and when VREF is lost
+    y = 81.28; s.bus(y, [55.88, 60.96, 76.2, 91.44]); s.wire([(48.26, y), (43.18, y)]); s.label(N + 'VREF', 43.18, y, 180); R(52.07, y, 100e3, a=90); s.cgnd(76.2, y, cap('CAP-0603-2U2-10V-X7R')); s.wire([(60.96, y), (60.96, 88.9), (66.04, 88.9)]); s.label(N + 'EN', 66.04, 88.9)
+    # ---- boost
+    s.bus(by, [104.14, 116.84, 129.54, 147.32, 160.02, 170.18]); s.label(N + 'VIN', 120.65, by); s.wire([(129.54, by), (129.54, 48.26)]); s.part('Device:C_Polarized', 'C', 129.54, 52.07, PARTS['C220'], **ra(132.08, 49.53)); s.gnd(129.54, 55.88)
+    for x in (147.32, 160.02): s.drop(x, by, 'CAP-1210-10U-50V-X7R')
+    s.part('Device:L', 'L', 173.99, by, PARTS['L33U'], a=90, ref_at=(173.99, 40.64, 90, None), val_at=(173.99, 43.18, 90, None)); s.bus(by, [177.8, 187.96, 198.12]); s.label(N + 'SW', 179.07, by)
+    d = s.part('Device:D_Schottky', 'D', 201.93, by, PARTS['D5A'], a=180, ref_at=(201.93, 40.64, 0, None), val_at=(201.93, 43.18, 0, None)); assert d['2'] == (198.12, by), d
+    m = s.part('Transistor_FET:Q_NMOS_GDS', 'Q', 185.42, 60.96, PARTS['NFET60'], **ra(190.5, 59.69)); assert m['2'] == (187.96, 55.88) and m['3'] == (187.96, 66.04), m
+    s.wire([(187.96, by), m['2']]); s.wire([m['3'], (187.96, 71.12), (187.96, 73.66)]); s.junction(187.96, 71.12); lab('CS', 187.96, 71.12, 193.04); R(187.96, 77.47, PARTS['R50M'], **ra(190.5, 76.2)); s.gnd(187.96, 81.28)
+    s.wire([(147.32, 73.66), (149.86, 73.66)]); s.label(N + 'OUT', 147.32, 73.66, 180); R(153.67, 73.66, 10, a=90, ref_at=(153.67, 67.31, 90, None), val_at=(153.67, 69.85, 90, None)); s.wire([(157.48, 73.66), (167.64, 73.66), (175.26, 73.66), (175.26, 60.96), m['1']]); s.junction(167.64, 73.66); s.cgnd(167.64, 73.66, cap(C1N)); s.label(N + 'GATE', 168.91, 73.66)
+    s.bus(by, [205.74, 213.36, 231.14, 243.84, 256.54, 269.24]); s.power('FC_OUT', 269.24, by); s.wire([(213.36, by), (213.36, 48.26)]); s.part('Device:C_Polarized', 'C', 213.36, 52.07, PARTS['C220'], **ra(215.9, 49.53)); s.gnd(213.36, 55.88)
+    for x in (231.14, 243.84, 256.54): s.drop(x, by, 'CAP-1210-10U-50V-X7R')
+    # ---- controller supply: stack directly, output through a 12 V follower
+    y = 45.72; s.power('FC_OUT', 303.53, y); s.wire([(303.53, y), (303.53, 48.26), (303.53, 50.8)]); s.junction(303.53, 48.26); R(303.53, 54.61, 4700, **ra(300.99, 53.34, 'right')); s.wire([(303.53, 58.42), (303.53, 60.96), (303.53, 63.5)]); s.junction(303.53, 60.96)
+    s.part('Device:D_Zener', 'D', 303.53, 67.31, PARTS['ZG12'], a=270, ref_at=(300.99, 66.04, 90, 'right'), val_at=(300.99, 68.58, 90, 'right')); s.gnd(303.53, 71.12)
+    b = s.part('Transistor_BJT:BCP56', 'Q', 318.77, 60.96, PARTS['BCP56'], **ra(327.66, 59.69)); assert b['2'] == (321.31, 55.88) and b['1'] == (313.69, 60.96), b; s.wire([(303.53, 60.96), b['1']]); s.wire([(303.53, 48.26), (321.31, 48.26), b['2']])
+    if b['4'] != b['2']: s.wire([b['4'], (b['4'][0], 48.26), (321.31, 48.26)]); s.junction(321.31, 48.26)
+    d = s.part('Diode:BAT54C', 'D', 345.44, 73.66, PARTS['BAT54C'], ref_at=(345.44, 66.04, 0, None), val_at=(345.44, 68.58, 0, None)); assert d['3'] == (345.44, 78.74), d
+    s.wire([b['3'], (321.31, 73.66), d['1']]); s.wire([d['2'], (355.6, 73.66), (355.6, 71.12)]); s.power('FC_IN', 355.6, 71.12)
+    y = 88.9; s.wire([d['3'], (345.44, y), (349.25, y)]); R(353.06, y, 10, a=90); s.bus(y, [356.87, 363.22, 375.92, 386.08]); s.label(N + 'VCC', 386.08, y); s.cgnd(363.22, y, cap(C100N)); s.cgnd(375.92, y, cap('CAP-1210-22U-25V-X7R'))
+    # ---- PWM controller
+    cx, cy = 231.14, 114.3; u = s.part('Regulator_Controller:UC3843_SOIC8', 'U', cx, cy, PARTS['UC3843'], **ra(cx + 2.54, cy - 13.97)); top('VCC', cx, cy - 17.78); s.wire([(cx, cy - 17.78), u['7']]); s.gnd(*u['5'])
+    assert u['1'] == (218.44, 109.22) and u['3'] == (243.84, 119.38), u; lab('COMP', *u['1'], 213.36, 180); lab('FB', *u['2'], 213.36, 180); lab('OUT', *u['6'], 248.92)
+    s.wire([u['8'], (205.74, 116.84), (190.5, 116.84)]); s.label(N + 'VREF', 190.5, 116.84, 180); s.junction(205.74, 116.84); s.junction(195.58, 116.84); s.cgnd(195.58, 116.84, cap('CAP-0603-1U-16V-X7R')); s.wire([(205.74, 116.84), (205.74, 119.38)]); R(205.74, 123.19, 18e3, **ra(208.28, 124.46))
+    s.wire([(205.74, 127.0), (205.74, 132.08), (213.36, 132.08), (213.36, 119.38), u['4']]); s.junction(205.74, 132.08); s.label(N + 'CT', 205.74, 129.54, 180); s.cgnd(205.74, 132.08, cap(C1N))
+    # sense: filter, slope compensation, offset
+    y = 119.38; s.bus(y, [243.84, 256.54, 269.24, 281.94]); s.cgnd(256.54, y, cap('CAP-0603-100P-50V-C0G')); R(285.75, y, 1000, a=90); lab('CS', 289.56, y, 294.64)
+    s.wire([(269.24, y), (269.24, 116.84)]); R(269.24, 113.03, 15e3); top('VREF', 269.24, 104.14); s.wire([(269.24, 104.14), (269.24, 109.22)])
+    s.wire([(281.94, y), (281.94, 124.46)]); s.junction(281.94, y); R(281.94, 128.27, 3900)
+    t = s.place('Transistor_BJT:BC847', 279.4, 137.16, s.ref('Q'), 'BC847B', PR('BC847'), mirror='x', fp=SOT23, descr=PARTS['BC847']['desc'], **ra(284.48, 137.16)); assert t['2'] == (281.94, 132.08), t
+    s.wire([t['1'], (269.24, 137.16)]); s.label(N + 'CT', 269.24, 137.16, 180); s.wire([t['3'], (281.94, 144.78), (287.02, 144.78)]); s.label(N + 'VREF', 287.02, 144.78)
+    # ---- output voltage divider and loop network
+    y = 116.84; s.power('FC_OUT', 50.8, 104.14); s.wire([(50.8, 104.14), (50.8, 106.68)]); R(50.8, 110.49, 86.6e3); s.wire([(50.8, 114.3), (50.8, y), (50.8, 119.38)]); R(50.8, 123.19, 10e3); s.gnd(50.8, 127.0)
+    s.junction(50.8, y); s.bus(y, [50.8, 73.66, 78.74]); s.label(N + 'FB', 58.42, y); Cp(82.55, y, 'CAP-0603-22N-50V-X7R', a=90, ref_at=(82.55, 120.65, 90, None), val_at=(82.55, 123.19, 90, None)); s.wire([(86.36, y), (91.44, y)])
+    R(95.25, y, 10e3, a=90, ref_at=(95.25, 120.65, 90, None), val_at=(95.25, 123.19, 90, None)); s.bus(y, [99.06, 104.14, 109.22]); s.label(N + 'COMP', 109.22, y); s.wire([(73.66, y), (73.66, 109.22), (85.09, 109.22)]); Cp(88.9, 109.22, 'CAP-0603-100P-50V-C0G', a=90); s.wire([(92.71, 109.22), (104.14, 109.22), (104.14, y)])
+    # ---- soft start
+    x = 139.7; top('VREF', x, 104.14); s.wire([(x, 104.14), (x, 106.68)]); R(x, 110.49, 100e3, **ra(137.16, 109.22, 'right')); s.wire([(x, 114.3), (x, y), (x, 119.38)]); s.junction(x, y); s.cgnd(x, 119.38, cap('CAP-0603-2U2-10V-X7R'))
+    p = s.place('Transistor_BJT:BC857', 162.56, y, s.ref('Q'), 'BC857B', PR('BC857'), mirror='x', fp=SOT23, descr=PARTS['BC857']['desc'], **ra(167.64, 115.57)); assert p['2'] == (165.1, 111.76), p
+    s.wire([(x, y), p['1']]); s.label(N + 'SS', 147.32, y); s.gnd(*p['3']); s.wire([p['2'], (165.1, 106.68)]); s.label(N + 'COMP', 165.1, 106.68)
+    # both timing capacitors empty when VREF is lost
+    d = s.part('Diode:BAV70', 'D', 91.44, 139.7, PARTS['BAV70'], ref_at=(91.44, 132.08, 0, None), val_at=(91.44, 134.62, 0, None)); lab('EN', *d['1'], 78.74, 180); lab('SS', *d['2'], 104.14); assert d['3'] == (91.44, 144.78), d
+    s.wire([d['3'], (91.44, 147.32), (91.44, 149.86)]); s.junction(91.44, 147.32); lab('VREF', 91.44, 147.32, 96.52); R(91.44, 153.67, 2200); s.gnd(91.44, 157.48)
+    # ---- stack voltage: hold loop and cut-off
+    s.power('FC_IN', 50.8, 162.56); s.wire([(50.8, 162.56), (50.8, 165.1)]); R(50.8, 168.91, 23.7e3); y = 175.26; s.wire([(50.8, 172.72), (50.8, y), (50.8, 177.8)]); s.junction(50.8, y); R(50.8, 181.61, 10e3); s.gnd(50.8, 185.42)
+    oa, ob, oc = s.dual('Amplifier_Operational:LM358', 'U', PARTS['LM358'], [(139.7, 177.8, 0, None, (139.7, 184.15, 0, 'left'), (139.7, 186.69, 0, 'left')), (139.7, 223.52, 0, None, (139.7, 229.87, 0, 'left'), (139.7, 232.41, 0, 'left')), (55.88, 218.44, 0, None, (58.42, 217.17, 0, 'left'), (58.42, 219.71, 0, 'left'))])
+    assert oa['3'] == (132.08, y) and oa['2'] == (132.08, 180.34) and ob['5'] == (132.08, 220.98) and oc['8'] == (53.34, 210.82), (oa, ob, oc)
+    s.bus(y, [50.8, 66.04, 132.08]); s.label(N + 'STK', 53.34, y); s.cgnd(66.04, y, cap(C1N)); y = 180.34; s.wire([(83.82, y), (88.9, y)]); s.label(N + 'VREF', 83.82, y, 180); R(92.71, y, 20e3, a=90, ref_at=(92.71, 184.15, 90, None), val_at=(92.71, 186.69, 90, None)); s.bus(y, [96.52, 106.68, 124.46, 132.08]); R(106.68, 184.15, 20e3); s.gnd(106.68, 187.96)
+    s.wire([(124.46, y), (124.46, 195.58), (127.0, 195.58)]); Cp(130.81, 195.58, 'CAP-0603-4N7-50V-X7R', a=90, ref_at=(130.81, 199.39, 90, None), val_at=(130.81, 201.93, 90, None)); s.wire([(134.62, 195.58), (139.7, 195.58)]); R(143.51, 195.58, 10e3, a=90, ref_at=(143.51, 199.39, 90, None), val_at=(143.51, 201.93, 90, None)); s.wire([(147.32, 195.58), (154.94, 195.58), (154.94, 177.8)])
+    s.bus(177.8, [147.32, 154.94, 160.02]); d = s.part('Diode:BAT54W', 'D', 163.83, 177.8, PARTS['BAT54'], ref_at=(163.83, 171.45, 0, None), val_at=(163.83, 173.99, 0, None)); assert d['3'] == (160.02, 177.8), d; lab('COMP', *d['1'], 172.72)
+    y = 220.98; x = 114.3; s.label(N + 'VREF', x, 208.28, 180); s.wire([(x, 208.28), (x, 210.82)]); R(x, 214.63, 24.9e3, **ra(111.76, 213.36, 'right')); s.wire([(x, 218.44), (x, y), (x, 223.52)]); R(x, 227.33, 21.5e3, **ra(111.76, 226.06, 'right')); s.gnd(x, 231.14); s.bus(y, [x, 121.92, 132.08]); s.junction(x, y)
+    s.wire([(121.92, y), (121.92, 208.28), (134.62, 208.28)]); R(138.43, 208.28, 100e3, a=90, ref_at=(138.43, 212.09, 90, None), val_at=(138.43, 214.63, 90, None)); s.wire([(142.24, 208.28), (154.94, 208.28), (154.94, 223.52)]); s.bus(223.52, [147.32, 154.94, 160.02])
+    yb = 243.84; s.wire([ob['6'], (127.0, 226.06), (127.0, yb)]); s.wire([(83.82, yb), (88.9, yb)]); s.label(N + 'STK', 83.82, yb, 180); R(92.71, yb, 10e3, a=90); s.bus(yb, [96.52, 104.14, 127.0]); s.cgnd(104.14, yb, cap('CAP-0603-1U-16V-X7R'))
+    R(163.83, 223.52, 47e3, a=90, ref_at=(163.83, 227.33, 90, None), val_at=(163.83, 229.87, 90, None)); s.wire([(167.64, 223.52), (172.72, 223.52)]); t = s.part('Transistor_BJT:BC847', 'Q', 177.8, 223.52, PARTS['BC847'], **ra(182.88, 222.25)); s.gnd(*t['2'])
+    s.wire([t['3'], (180.34, 213.36), (180.34, 208.28)]); s.junction(180.34, 213.36); s.label(N + 'EN', 180.34, 208.28); s.wire([(180.34, 213.36), (185.42, 213.36)]); d = s.part('Diode:1N4148WS', 'D', 189.23, 213.36, PARTS['D4148'], ref_at=(189.23, 207.01, 0, None), val_at=(189.23, 209.55, 0, None)); assert d['1'] == (185.42, 213.36), d; lab('SS', *d['2'], 198.12)
+    s.label(N + 'VCC', 53.34, 205.74); s.wire([(53.34, 205.74), (53.34, 208.28), oc['8']]); s.junction(53.34, 208.28); s.wire([(53.34, 208.28), (71.12, 208.28)]); s.cgnd(71.12, 208.28, cap(C100N)); s.gnd(*oc['4'])
+    for tt, x, yy in (('STACK DISCONNECT, SLOW TURN-ON', 40.64, 33.02), ('BOOST 95 kHz', 147.32, 33.02), ('CONTROLLER SUPPLY', 299.72, 33.02), ('OUTPUT VOLTAGE LOOP', 40.64, 96.52), ('SOFT START', 132.08, 96.52), ('PWM CONTROLLER', 190.5, 93.98), ('CURRENT SENSE AND SLOPE', 264.16, 97.79), ('TIMER RESET', 78.74, 127.0), ('STACK VOLTAGE HOLD, 8.4 V', 40.64, 154.94), ('STARVATION CUT-OFF, 7 V', 78.74, 203.2)): s.text(tt, x, yy, 1.8)
+    s.text(NOTES['BOOST_FC_UC3843'], 218.44, 160.02); return s
+
+def gate_opto(annotate):
+    s = RBlock('GATEDRV_OPTO3120', 'A4', annotate); N = 'GDI_'; ra = lambda x, y, j='left', g=0: dict(ref_at=(x, y, g, j), val_at=(x, y + 2.54, g, j)); C10 = 'CAP-1206-10U-25V-X7R'
+    R = lambda x, y, o, **k: s.part('Device:R', 'R', x, y, o if isinstance(o, dict) else res(o), **k); Cp = lambda x, y, c, **k: s.part('Device:C', 'C', x, y, cap(c), **k); ge = lambda x, y: s.power('GD_E', x, y, kind='gnd')
+    # ---- isolated supply, split into +15 V and about -9 V around the emitter
+    y = 48.26; u = s.part('Converter_DCDC_Isolated:TMV1212D', 'U', 101.6, 50.8, PARTS['ISO1212'], ref_at=(101.6, 38.1, 0, None), val_at=(101.6, 40.64, 0, None)); assert u['1'] == (91.44, y) and u['5'] == (111.76, 53.34) and u['7'] == (111.76, y), u
+    s.bus(y, [38.1, 48.26, 66.04, 91.44]); s.power('GD_12V', 38.1, y); s.drop(48.26, y, C10); s.drop(66.04, y, 'CAP-0603-100N-50V-X7R'); s.wire([u['2'], (86.36, 53.34), (86.36, 60.96)]); s.gnd(86.36, 60.96); s.nc(*u['6'])
+    ye, yn = 60.96, 73.66; s.bus(y, [111.76, 127.0, 142.24, 160.02, 175.26]); s.label(N + 'VCC', 175.26, y); s.wire([u['5'], (116.84, 53.34), (116.84, yn), (127.0, yn)]); s.bus(yn, [127.0, 142.24, 160.02, 175.26]); s.junction(127.0, yn); s.label(N + 'VEE', 175.26, yn); s.bus(ye, [127.0, 142.24, 160.02, 175.26]); ge(175.26, ye)
+    for x, c in ((142.24, C10), (160.02, 'CAP-0805-1U-50V-X7R')):
+        for a, b in ((y, ye), (ye, yn)): m = (a + b) / 2; s.wire([(x, a), (x, m - 3.81)]); Cp(x, m, c); s.wire([(x, m + 3.81), (x, b)])
+    m = (y + ye) / 2; s.wire([(127.0, y), (127.0, m - 3.81)]); s.part('Device:D_Zener', 'D', 127.0, m, PARTS['ZS15'], a=270, **ra(129.54, m - 1.27, 'left', 90)); s.wire([(127.0, m + 3.81), (127.0, ye)])
+    m = (ye + yn) / 2; s.wire([(127.0, ye), (127.0, m - 3.81)]); R(127.0, m, 3300); s.wire([(127.0, m + 3.81), (127.0, yn)])
+    # ---- LED drive
+    y = 132.08; s.label(N + 'IN', 22.86, y, 180); s.wire([(22.86, y), (25.4, y)]); R(29.21, y, 100, a=90); s.bus(y, [33.02, 38.1, 52.07, 63.5])
+    s.wire([(38.1, y), (38.1, 134.62)]); R(38.1, 138.43, 10e3); s.gnd(38.1, 142.24); s.drop(52.07, y, 'CAP-0603-100P-50V-C0G')
+    q = s.part('Transistor_FET:BSS138', 'Q', 68.58, y, PARTS['BSS138'], **ra(73.66, 130.81)); assert q['1'] == (63.5, y) and q['3'] == (71.12, 127.0), q; s.gnd(*q['2'])
+    o = s.part('Chinmay_RENEW:GateDrive_Opto_3120', 'U', 101.6, 116.84, PARTS['OPTO3120'], ref_at=(101.6, 101.6, 0, None), val_at=(101.6, 104.14, 0, None)); assert o['2'] == (91.44, 109.22) and o['5'] == (111.76, 124.46), o
+    s.power('GD_12V', 71.12, 96.52); s.wire([(71.12, 96.52), (71.12, 99.06)]); R(71.12, 102.87, PARTS['R820L']); s.wire([(71.12, 106.68), (71.12, 109.22), (83.82, 109.22), o['2']]); s.junction(83.82, 109.22); s.wire([(83.82, 109.22), (83.82, 113.03)]); R(83.82, 116.84, 470, **ra(81.28, 115.57, 'right')); s.wire([(83.82, 120.65), (83.82, 124.46)])
+    s.wire([o['3'], (83.82, 124.46), (71.12, 124.46), q['3']]); s.junction(83.82, 124.46); s.label(N + 'LEDK', 72.39, 124.46)
+    # ---- gate network
+    y = 114.3; s.wire([o['8'], (111.76, 104.14)]); s.label(N + 'VCC', 111.76, 104.14); s.wire([o['5'], (111.76, 129.54)]); s.label(N + 'VEE', 111.76, 129.54); s.wire([o['7'], (116.84, 119.38), (116.84, y)]); s.bus(y, [111.76, 116.84, 121.92]); R(125.73, y, PARTS['R10G'], a=90)
+    yb = 134.62; s.bus(y, [129.54, 139.7, 154.94, 170.18, 182.88]); s.label(N + 'GATE', 182.88, y); s.bus(yb, [139.7, 154.94, 170.18, 182.88]); ge(182.88, yb)
+    s.wire([(139.7, y), (139.7, 120.65)]); Cp(139.7, 124.46, 'CAP-0603-1N-50V-C0G'); s.wire([(139.7, 128.27), (139.7, yb)]); s.wire([(154.94, y), (154.94, 120.65)]); R(154.94, 124.46, 10e3); s.wire([(154.94, 128.27), (154.94, yb)])
+    s.wire([(170.18, y), (170.18, 115.57)]); s.part('Device:D_Zener', 'D', 170.18, 119.38, PARTS['ZS18'], a=270, **ra(172.72, 118.11, 'left', 90)); s.wire([(170.18, 123.19), (170.18, 125.73)]); s.part('Device:D_Zener', 'D', 170.18, 129.54, PARTS['ZS18'], a=90, **ra(172.72, 128.27, 'right', 90)); s.wire([(170.18, 133.35), (170.18, yb)])
+    for t, x, yy in (('ISOLATED SUPPLY', 38.1, 33.02), ('+15 V AND ABOUT -9 V', 127.0, 33.02), ('INPUT AND LED', 22.86, 91.44), ('GATE NETWORK', 127.0, 101.6)): s.text(t, x, yy, 1.8)
+    s.text(NOTES['GATEDRV_OPTO3120'], 25.4, 154.94); return s
+
+def teng_latch(annotate):
+    s = RBlock('TENG_LATCH', 'A3', annotate); N = 'TENG_'; ra = lambda x, y, j='left', g=0: dict(ref_at=(x, y, g, j), val_at=(x, y + 2.54, g, j))
+    R = lambda x, y, o, **k: s.part('Device:R', 'R', x, y, res(o), **k); Cp = lambda x, y, c, **k: s.part('Device:C', 'C', x, y, cap(c), **k); by = 45.72
+    dual = lambda x, y: s.place('Device:D_Dual_Series_AKC', x, y, s.ref('D'), 'BAV23S', PR('BAV23S'), a=90, mirror='y', fp=SOT23, descr=PARTS['BAV23S']['desc'], **ra(x + 3.81, y - 1.27, g=90))
+    # ---- 250 V bridge into a small high-voltage capacitor
+    s.bus(by, [50.8, 81.28, 95.25, 109.22, 127.0]); s.label(N + 'HV', 64.77, by)
+    for x, n in ((50.8, 'A'), (81.28, 'B')):
+        d = dual(x, 60.96); assert d['2'] == (x, 53.34) and d['3'] == (x - 5.08, 60.96), d
+        s.wire([(x, by), d['2']]); s.gnd(*d['1']); s.wire([d['3'], (x - 10.16, 60.96)]); s.label(N + n, x - 10.16, 60.96, 180)
+    s.wire([(95.25, by), (95.25, 48.26)]); s.part('Device:C', 'C', 95.25, 52.07, PARTS['C1NHV'], ref_at=(92.71, 50.8, 0, 'right'), val_at=(92.71, 53.34, 0, 'right')); s.gnd(95.25, 55.88)
+    # ---- self-triggering latch: PNP and NPN hold each other on, the zeners fire them
+    yb = 55.88; yn = 76.2; ys = 91.44
+    q = s.place('Transistor_BJT:MMBTA92', 111.76, yb, s.ref('Q'), 'MMBTA92', PR('PNPHV'), a=180, fp=SOT23, ds=PARTS['PNPHV']['ds'], descr=PARTS['PNPHV']['desc'], ref_at=(106.68, 60.96, 0, 'left'), val_at=(106.68, 63.5, 0, 'left'))
+    assert q['1'] == (116.84, yb) and q['2'] == (109.22, 50.8) and q['3'] == (109.22, 60.96), q
+    s.wire([(109.22, by), q['2']]); s.wire([q['3'], (109.22, yn)]); s.bus(yb, [116.84, 127.0, 144.78]); s.label(N + 'PB', 134.62, yb)
+    s.wire([(127.0, by), (127.0, 46.99)]); R(127.0, 50.8, 2.2e6); s.wire([(127.0, 54.61), (127.0, yb)])
+    dz = lambda y: s.part('Device:D_Zener', 'D', 127.0, y, PARTS['ZHV75'], a=270, **ra(130.81, y - 1.27, 'left', 90))
+    dz(60.96); s.wire([(127.0, yb), (127.0, 57.15)]); s.wire([(127.0, 64.77), (127.0, 66.04), (127.0, 67.31)]); dz(71.12); s.wire([(127.0, 74.93), (127.0, yn)])
+    s.junction(127.0, 66.04); s.wire([(127.0, 66.04), (119.38, 66.04), (119.38, 67.31)]); R(119.38, 71.12, 0, dnp=True, ref_at=(116.84, 69.85, 0, 'right'), val_at=(116.84, 72.39, 0, 'right')); s.wire([(119.38, 74.93), (119.38, yn)])
+    s.bus(yn, [109.22, 119.38, 127.0, 137.16]); s.label(N + 'NB', 129.54, yn)
+    q = s.part('Transistor_BJT:MMBTA42', 'Q', 142.24, yn, PARTS['NPNHV'], **ra(147.32, 77.47)); assert q['1'] == (137.16, yn) and q['3'] == (144.78, 71.12) and q['2'] == (144.78, 81.28), q
+    s.wire([(144.78, yb), q['3']]); s.wire([q['2'], (144.78, ys)])
+    s.wire([(109.22, yn), (109.22, 80.01)]); Cp(109.22, 83.82, 'CAP-0603-100P-50V-C0G'); s.wire([(109.22, 87.63), (109.22, ys)])
+    s.wire([(127.0, yn), (127.0, 80.01)]); R(127.0, 83.82, 2.2e6); s.wire([(127.0, 87.63), (127.0, ys)])
+    # ---- inductor, freewheel diode, store and clamp
+    s.bus(ys, [109.22, 127.0, 144.78, 157.48, 162.56]); s.label(N + 'SW', 149.86, ys); d = dual(167.64, ys); assert d['3'] == (162.56, ys), d
+    s.gnd(*d['1']); s.nc(*d['2']); yl = 71.12; s.wire([(157.48, ys), (157.48, yl), (170.18, yl)]); s.part('Device:L', 'L', 173.99, yl, PARTS['L1M'], a=90); s.wire([(177.8, yl), (187.96, yl), (187.96, by)])
+    s.bus(by, [187.96, 200.66, 215.9, 228.6, 243.84, 256.54]); s.power('TENG_STORE', 256.54, by)
+    s.wire([(200.66, by), (200.66, 48.26)]); s.part('Device:D_Zener', 'D', 200.66, 52.07, PARTS['ZL56'], a=270, ref_at=(198.12, 50.8, 90, 'right'), val_at=(198.12, 53.34, 90, 'right')); s.gnd(200.66, 55.88)
+    for x, c in ((215.9, 'CAP-1210-100U-6V3-X5R'), (228.6, 'CAP-1210-100U-6V3-X5R'), (243.84, 'CAP-0603-100N-50V-X7R')): s.drop(x, by, c)
+    store_switch(s, N, 'TENG_STORE', 'TENG_OUT')
+    for tx, x, yy in (('250 V BRIDGE', 45.72, 38.1), ('SELF-TRIGGERING LATCH, FIRES AT ABOUT 150 V', 101.6, 38.1), ('STORE AND CLAMP', 187.96, 38.1), ('ON ABOVE ABOUT 3.6 V', 50.8, 109.22), ('OFF BELOW 2.93 V', 45.72, 167.64), ('OUTPUT SWITCH', 157.48, 109.22)): s.text(tx, x, yy, 1.8)
+    s.text(NOTES['TENG_LATCH'], 40.64, 195.58); s.text(NOTES['TENG_LATCH2'], 236.22, 195.58); return s
 
 def PR(k):
     d = PARTS[k]; return {'Manufacturer': d['mfr'], 'MPN1': d['mpn'], 'MFR2': d['mfr2'], 'MPN2': d['mpn2'], 'IPN': d['ipn']}
@@ -355,8 +521,53 @@ POWER NETS: TEG_IN, TEG_STORE, TEG_OUT and GND are global. Rename them per insta
 INFO['TEG_JFET'] = {'description': 'Thermoelectric harvester starting from tens of millivolts: JFET oscillator with 1:100 transformer, diode doubler, and an output switch on at about 3.6 V, off at 2.93 V. Common parts except the transformer (two makers). '
         'Power ports TEG_IN, TEG_STORE, TEG_OUT and GND are global: rename them per instance.', 'keywords': 'thermoelectric TEG heat energy harvesting millivolt JFET step-up oscillator discrete renewable',
         'fields': {'MPN1': 'MMBFJ110', 'Manufacturer': 'onsemi', 'Package': 'SOT-23'}}
-BLOCKS = {'TEG_JFET': teg_jfet, 'IDEAL_PFET': ideal_pfet, 'PIEZO_SSHI': piezo_sshi, 'RECT3_DUMP': rect3_dump, 'BAL_TL431_4S': bal_tl431}
+NOTES['BOOST_FC_UC3843'] = w('''BOOST_FC_UC3843 - boost converter for a small hydrogen fuel cell stack, 24 V at about 1 A out. Sized for a 14-cell PEM stack (30 W, 8.4 V at 3.6 A, about 13 V open circuit). Built from parts that several makers sell.
+
+WHY IT IS SPECIAL: a fuel cell that is loaded harder than its gas supply allows is starved, and starved cells reverse and are damaged. Two loops watch the stack, not only the output.
+HOLD: when the stack falls to 8.4 V, half of U2 takes over the control voltage and lets the output sag instead. V = 2.5 V x (1 + R/10k), R = 23.7k.
+CUT-OFF: below 7.0 V for about 10 ms the other half of U2 stops the converter and opens the stack P-FET. It closes again above about 10 V. Set both levels from the stack maker's data: roughly 0.6 V and 0.5 V per cell.
+START: about 0.2 s. The stack must be above about 10.5 V before the load is applied. Keep a hard load off until 24 V is there.
+OUTPUT: V = 2.5 V x (1 + 86.6k/10k) = 24.1 V. Peak switch current limit is about 8 A.
+SHORTED OUTPUT: a boost cannot block current by itself. The P-FET opens and retries about every 0.1 s, and it heats by about 4 to 8 W while the short lasts. Fit a 3 A fuse or an e-fuse at FC_OUT if a lasting short is possible.
+SUPPLY: U1 and U2 run from the stack at first and from the output, through a 12 V follower, afterwards. The stack must stay below 25 V.
+GATE RC: 10 R and 1 nF at the boost FET. 47k, 470 nF and 47 nF at the P-FET, so the input capacitors charge at about 3 A.
+NOT INCLUDED: gas valve, fan, purge and hydrogen sensor. Those are safety functions of the system.
+SIMULATED, NOT BUILT: start, load steps, gas shortage and recovery, overload and short, with both extremes of the controller's supply thresholds.
+LAYOUT: boost FET, diode, output ceramics and shunt in a tight loop. Sense the shunt at its pads. Keep the CT and sense parts at U1. POWER NETS are global: rename them per instance.''', 118)
+INFO['BOOST_FC_UC3843'] = {'description': 'Fuel cell boost, 14-cell PEM stack to 24 V 1 A: UC3843 current-mode boost with stack-voltage hold loop, starvation cut-off with P-FET disconnect, soft start, LM358. No single-source IC. '
+        'Power ports FC_IN, FC_OUT, GND are global: rename them per instance.', 'keywords': 'fuel cell PEM hydrogen boost UC3843 LM358 starvation cut-off discrete multi-source renewable',
+        'fields': {'MPN1': 'UC3843BD1013TR', 'Manufacturer': 'STMicroelectronics', 'Package': 'SOIC-8'}}
+NOTES['GATEDRV_OPTO3120'] = w('''GATEDRV_OPTO3120 - isolated gate driver for one IGBT or silicon MOSFET, for high-side switches in inverters, wind rectifiers and battery converters. A 3120-type optocoupler and a 1 W SIP converter, both sold by several makers with the same pinout.
+OUTPUT: +15 V on, about -9 V off (-6 to -12 V with load and supply). D1 holds the on-level. GD_E is the emitter or source and moves with it. Peak current about 2 A. Not for 5 V or 10 V gates, nor for parts whose gate may not go to -12 V, as with many SiC types.
+GATE RC: R6 10 R and C8 1 nF at the gate. Change R6 to set the switching speed, not below 10 R.
+LIMIT: gate charge x frequency up to 13 mA, for example 600 nC at 20 kHz. R6 and the 1 W supply set this.
+INPUT: GDI_IN high turns the gate on. 3.3 or 5 V logic. An open input keeps the gate off. The LED gets about 10 mA. Allow 0.4 us delay each way and at least 1 us dead time.
+ISOLATION: the optocoupler is rated 5 kV RMS, the converter 3 kV DC for one minute. The smallest copper gap is 5.8 mm, at the converter pins. Check this against your safety standard. Put no copper on any layer in the gap.
+NOT INCLUDED: short-circuit (desaturation) detection. Do not short GATE to GD_E or the supply for more than 0.5 s.
+Simulated, not built. POWER NETS are global: rename GD_12V and GD_E for each driver.''', 135)
+INFO['GATEDRV_OPTO3120'] = {'description': 'Isolated gate driver for one IGBT or MOSFET: 3120 optocoupler, 1 W isolated SIP converter, +15 V / -9 V, gate RC and clamp. No single-source IC. '
+        'Power ports GD_12V, GD_E, GND are global: rename them per instance.', 'keywords': 'isolated gate driver optocoupler 3120 IGBT MOSFET inverter high side discrete multi-source renewable',
+        'fields': {'MPN1': 'FOD3120SDV', 'Manufacturer': 'onsemi', 'Package': 'SMDIP-8'}}
+NOTES['TENG_LATCH'] = w('''TENG_LATCH - triboelectric (contact and friction) harvester front end. Experimental. Built from parts that several makers sell.
+
+HOW IT WORKS: a triboelectric generator is a few hundred picofarads charged to hundreds of volts, so almost nothing flows into a 3 V store directly. Here it charges C1 through the bridge first. At about 150 V D3 and D4 fire the latch Q1/Q2, C1 empties through L1 into the store, and the latch lets go when the current ends. No supply is needed: it starts from an empty store.
+SIMULATED, NOT BUILT, 300 V peak and 300 pF generator: about 137 uW at 10 Hz against 11 uW for a plain bridge, 19 uW at 2 Hz, about 1 mW at 100 Hz. Real generators and leakage give less.
+GENERATOR: open-circuit peak above about 170 V. Below that the latch never fires. Fit R2 (0 R) for sources from about 85 V: it fires at about 75 V.
+LEAKAGE decides everything at slow motion: 1 uA at 150 V stops it at 2 Hz. Clean the board, coat the HV area.
+HIGH VOLTAGE: up to about 170 V on HV, PB, NB, SW, A and B. The stored energy is tiny, but it stings and it kills probes and logic pins.''', 118)
+NOTES['TENG_LATCH2'] = w('''BURST: about 0.24 mJ per switch-on, because C3 and C4 keep only about 55 uF each at 3.6 V. Add a capacitor on TENG_STORE for longer bursts. Keep the capacitance on TENG_OUT below a tenth of the store.
+CURRENT: short pulses of about 0.17 A in Q1, Q2 and L1. The Nexperia transistors allow 0.2 A for 1 ms: use the onsemi ones for generators above 1 nF.
+CLAMP: D6 holds the store near 5.6 V when nothing draws power. It is specified at 50 uA; an ordinary 5.6 V zener leaks too much here.
+SWITCH-ON POINT: U1 is a second 2.93 V detector behind the two diodes of D7, so it moves about -4 mV per degree C.
+GATE RC: Q3, Q4 and Q5 each have a series resistor and capacitor.
+MEASURING: a 10 Mohm probe on HV loads it with 15 uA and stops it. Measure at TENG_STORE.
+POWER NETS: TENG_STORE, TENG_OUT and GND are global. Rename them per instance.''', 100)
+INFO['TENG_LATCH'] = {'description': 'Triboelectric harvester front end (experimental): 250 V bridge, self-triggering 150 V transistor latch and inductor into a 5.6 V clamped store, output switch on at about 3.6 V, off at 2.93 V. No single-source IC. '
+        'Power ports TENG_STORE, TENG_OUT, GND are global: rename them per instance. Reuses the output switch of TEG_JFET.', 'keywords': 'triboelectric TENG energy harvesting high voltage latch MMBTA42 MMBTA92 discrete multi-source renewable',
+        'fields': {'MPN1': 'MMBTA42LT1G', 'Manufacturer': 'onsemi', 'Package': 'SOT-23'}}
+BLOCKS = {'TENG_LATCH': teng_latch, 'GATEDRV_OPTO3120': gate_opto, 'BOOST_FC_UC3843': boost_fc, 'TEG_JFET': teg_jfet, 'IDEAL_PFET': ideal_pfet, 'PIEZO_SSHI': piezo_sshi, 'RECT3_DUMP': rect3_dump, 'BAL_TL431_4S': bal_tl431}
 if __name__ == '__main__':
+    open(f'{ROOT}/Chinmay_RENEW/Chinmay_RENEW.kicad_sym', 'w').write('(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "kicad_symbol_editor")\n\t(generator_version "10.0")\n\t' + opto3120('').strip() + '\n)\n')
     for n, f in BLOCKS.items():
         d = f'{ROOT}/Chinmay_RENEW/Chinmay_RENEW.kicad_blocks/{n}.kicad_block'; os.makedirs(d, exist_ok=True)
         f(False).write(f'{d}/{n}.kicad_sch'); open(f'{d}/{n}.json', 'w').write(json.dumps(INFO[n], indent=2) + '\n')
