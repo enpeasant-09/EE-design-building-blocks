@@ -1,7 +1,7 @@
 # Part data for Chinmay_PCIE_CLK and Chinmay_ETH_PHY blocks.
 # pin tuple: (number, name, electrical type, side L/R/T/B, net label or 'GND')
 def P(n,name,t,s,net): return (n,name,t,s,net)
-XT25 = dict(kind='XTAL', mfr='ECS', mpn='ECS-250-8-36CKM-TR', mfr2='ECS', mpn2='ECS-250-8-36CKM-TR', value='25MHz', desc='25 MHz crystal CL 8 pF ESR 60R (house XTAL_25MHz_ECX2236)', fp='Crystal:Crystal_SMD_2520-4Pin_2.5x2.0mm')
+XT25 = dict(kind='XTAL', mfr='ECS', mpn='ECS-250-8-36B2-CKM-TR', mfr2='Abracon', mpn2='ABM10W-25.0000MHZ-8-D1X-T3', value='25MHz', desc='25 MHz crystal CL 8 pF ESR 50R max 2.5x2.0', fp='Crystal:Crystal_SMD_2520-4Pin_2.5x2.0mm')
 def xcaps(ipn): return [dict(kind='C',ipn=ipn,top='XIN',bot='GND',desc='crystal load cap C1 (at XI)'), dict(kind='C',ipn=ipn,top='XOUT',bot='GND',desc='crystal load cap C2 (at XO)')]
 def dec(net, ipn='CAP-0603-100N-50V-X7R', n=1, dnp=False, d='decoupling'):
     return [dict(kind='C',ipn=ipn,top=net,bot='GND',dnp=dnp,desc=f'{net} {d}') for _ in range(n)]
@@ -30,7 +30,7 @@ PCIE = [
       title='2-output 1.8 V PCIe Gen1-4 clock generator, integrated 100R output termination',
       desc='Renesas 9FGV0241 2-output 1.8 V PCIe Gen 1-4 clock generator, 24-VFQFPN. 25 MHz crystal, integrated Zo=100R LP-HCSL outputs (no termination parts), SMBus, per-output OE#, spread select.',
       kw='pcie clock generator 9fgv0241 renesas hcsl 100mhz gen4 refclk spread spectrum',
-      xtal=dict(XT25, mfr='FOX', mpn='603-25-150', mfr2='', mpn2='', desc='25 MHz crystal CL 8 pF ESR<=50R (datasheet reference FOX 603-25-150)', fp='Crystal:Crystal_SMD_2520-4Pin_2.5x2.0mm'), capipn='CAP-0603-12P-50V-C0G',
+      xtal=dict(XT25), capipn='CAP-0603-12P-50V-C0G',
       pas=lambda: dec('VDD18',n=5,d='decoupling at VDD pin (3,7,11,16,20)') + dec('VDD18','CAP-0603-1U-16V-X7R',1,d='bulk') ,
       notes=['9FGV0241AKILF - 2x LP-HCSL DIF pairs with integrated 100R termination: route REFCLKn_P/N directly as 100R differential, NO external termination.',
              'Supply 1.8 V on all VDD pins (VDDDIG is "dirty" digital power - keep its decoupling local). 100 nF per VDD pin placed at the pin; datasheet gives no cap values.',
@@ -47,9 +47,9 @@ PCIE = [
       pas=lambda: dec('VDD33',n=5,d='decoupling at VDD pin (3,7,11,16,20)') + dec('VDD33','CAP-0603-1U-16V-X7R',1,d='bulk'),
       notes=['9FGL0241DKILF - 3.3 V, Gen1-6, CC/SRNS/SRIS. LP-HCSL outputs with integrated termination (datasheet lists output impedance 85R): no external termination.',
              '100 nF at each of the five 3.3 V pins (XTAL, DIG, VDD, VDDA, VDD) placed at the pin; datasheet text I read gave no cap values.',
-             'Crystal assumed CL 8 pF (same as 9FGV0241): C1=C2=12 pF C0G. ESR of house crystal is 60R - check against the 9FGL02x1D crystal table before release.',
+             'Crystal assumed CL 8 pF (same as 9FGV0241): C1=C2=12 pF C0G. ESR 50R max, as the 9FGL02x1D crystal table asks.',
              'SS_EN tri-level strap selects spread; OE0_N/OE1_N map to PCIe CLKREQ#; SADR_REF selects SMBus address. EPAD to GND with vias.',
-             'VERIFY: pin numbers taken from the 9FGL0241C figure text (same as 9FGV0241 pinout); crystal CL and EPAD land pattern to be confirmed against the D datasheet.']),
+             'Pinout and crystal limits checked against the 9FGL02x1D datasheet (Dec 2024). VERIFY: EPAD land pattern (NLG24).']),
  dict(name='PCIE_CLK_PI6C557-03B', sym='PI6C557-03B', mpn='PI6C557-03BLE', mfr='Diodes Inc.', mpn2='PI6C557-03BLEX', mfr2='Diodes Inc.',
       ds='https://diodes.com/datasheet/download/PI6C557-03.pdf', fp='Package_SO:TSSOP-16_4.4x5mm_P0.65mm',
       pins=[P('4','X1/CLK','input','L','XIN'), P('5','X2','output','L','XOUT'), P('1','S0','input','L','S0'), P('2','S1','input','L','S1'),
@@ -59,7 +59,7 @@ PCIE = [
       title='2-output 3.3 V PCIe Gen3 clock generator (HCSL, external RS/RT)',
       desc='Diodes PI6C557-03B PCIe 3.0 clock generator, 2 HCSL outputs (25/100/125/200 MHz), 3.3 V, TSSOP-16. 25 MHz crystal, IREF 475R, 33R series (RS) and 49.9R (RT) per datasheet, select straps S1:S0 = 01 (100 MHz).',
       kw='pcie clock generator pi6c557-03b diodes pericom hcsl 100mhz gen3 spread spectrum tssop16',
-      xtal=dict(XT25, mfr='Diodes Inc.', mpn='FL2500047', mfr2='', mpn2='', desc='25 MHz crystal CL 18 pF +/-20 ppm 3.2x2.5 (datasheet-recommended FL2500047)', fp='Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm'), capipn='CAP-0603-20P-50V-C0G',
+      xtal=dict(XT25, mfr='Diodes Inc.', mpn='FL2500047', mfr2='Abracon', mpn2='ABM8-25.000MHZ-B2-T', desc='25 MHz crystal CL 18 pF +/-20 ppm 3.2x2.5 (datasheet-recommended FL2500047)', fp='Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm'), capipn='CAP-0603-20P-50V-C0G',
       pas=lambda: dec('VDD33','CAP-0603-10N-50V-X7R',2,d='decoupling 0.01 uF per VDD pin (datasheet)') + [
           res(475,'IREF','GND',d='RR IREF 475R 1% (50R traces, IREF 2.32 mA)'),
           res(33,'CLK0_P_DEV','REFCLK0_P',d='RS 33R series, CLK0'), res(33,'CLK0_N_DEV','REFCLK0_N',d='RS 33R series, CLK0#'),
@@ -68,28 +68,28 @@ PCIE = [
           res(49.9,'REFCLK1_P','GND',d='RT 49.9R to GND, CLK1'), res(49.9,'REFCLK1_N','GND',d='RT 49.9R to GND, CLK1#'),
           res(10e3,'S1','GND',d='S1=0 -> S1:S0=01 -> 100 MHz (S0 internal pull-up)'),
           res(10e3,'SS1','GND',dnp=True,d='SS1=0 -> -0.5% down spread (DNP = no spread; SS1:SS0=11)')],
-      notes=['PI6C557-03B (datasheet read for -03; -03B pinout assumed identical). HCSL outputs need external RS 33R and RT 49.9R to GND. RR = 475R from IREF to GND (IREF 2.32 mA).',
+      notes=['PI6C557-03B (pinout checked against the -03B datasheet, rev P-0.1). HCSL outputs need external RS 33R and RT 49.9R to GND. RR = 475R from IREF to GND (IREF 2.32 mA).',
              'Datasheet layout: L1 (driver to RS) <= 0.5 in, L2 (RS to RT/tee) <= 0.2 in, L3 <= 0.2 in, all non-coupled 50R; then 100R coupled differential L4 (2-16 in microstrip).',
              'Crystal: 25 MHz parallel, CL 18 pF; external caps = (CL - 8) x 2 = 20 pF C0G each. 0.01 uF decoupling per VDD pin, as close to the pin as possible.',
              'Selects: S1:S0 = 01 -> 100 MHz (S1 pull-down fitted, S0 internal pull-up). SS1:SS0: 11 = no spread, 01 = -0.5%, 10 = -0.75%, 00 = centre 0.25%. OE high/open = on.',
              'Lead time per DigiKey was ~35 weeks at the time of the search - check stock before committing.',
-             'VERIFY: -03B vs -03 datasheet pinout; IREF resistor placement within 0.5 in of the pin; footprint TSSOP-16 4.4x5.']),
- dict(name='PCIE_CLK_Si52112-B5', sym='Si52112-B5', mpn='Si52112-B5-GM', mfr='Skyworks', mpn2='Si52112-B5-GMR', mfr2='Skyworks',
+             'IREF resistor next to pin 9.']),
+ dict(name='PCIE_CLK_Si52112-B5', sym='Si52112-B5', mpn='Si52112-B5-GM2', mfr='Skyworks', mpn2='Si52112-B5-GM2R', mfr2='Skyworks',
       ds='https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/data-sheets/Si52112-A1-A2.pdf', fp='Package_DFN_QFN:DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm',
       pins=[P('3','XIN/CLKIN','input','L','XIN'), P('2','XOUT','output','L','XOUT'),
             P('6','DIFF1','output','R','REFCLK0_P'), P('7','DIFF1#','output','R','REFCLK0_N'), P('8','DIFF2','output','R','REFCLK1_P'), P('9','DIFF2#','output','R','REFCLK1_N'),
             P('1','VDD','power_in','T','VDD33'), P('10','VDD','power_in','T','VDD33'),
             P('4','VSS','power_in','B','GND'), P('5','VSS','power_in','B','GND'), P('11','EP','power_in','B','GND')],
       title='2-output 3.3 V PCIe Gen1-3 clock generator, no termination parts',
-      desc='Skyworks Si52112-B5 PCIe Gen 3 dual-output clock generator (Gen1/2/3, SRNS compliant), 3.3 V, TDFN-10 3x3. 25 MHz crystal or clock input, push-pull HCSL outputs, no termination resistors. B6 = 5% down-spread variant.',
+      desc='Skyworks Si52112-B5 PCIe Gen 3 dual-output clock generator (Gen1/2/3, SRNS compliant), 3.3 V, TDFN-10 3x3. 25 MHz crystal or clock input, push-pull HCSL outputs, no termination resistors. B6 = 0.5% down-spread variant.',
       kw='pcie clock generator si52112 skyworks silabs hcsl 100mhz gen3 tdfn10',
-      xtal=dict(XT25, mfr='', mpn='', mfr2='', mpn2='', value='25MHz', desc='25 MHz AT-cut parallel, CL 12 pF, ESR<50R (select per datasheet table)', fp='Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm'), capipn='CAP-0603-20P-50V-C0G',
+      xtal=dict(XT25, mfr='Abracon', mpn='ABM8AIG-25.000MHZ-12-R40-2Z-T3', mfr2='ECS', mpn2='ECS-250-12-33B2Q-JES-TR3', desc='25 MHz crystal CL 12 pF ESR 40R max (second source 50R) 3.2x2.5', fp='Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm'), capipn='CAP-0603-15P-50V-C0G',
       pas=lambda: dec('VDD33','CAP-0603-100N-50V-X7R',2,d='decoupling at VDD (1,10)') + dec('VDD33','CAP-0603-4U7-10V-X5R',1,d='bulk 4.7 uF (datasheet Fig. 11)') + [res(0,'VDD33','VDD33_FB',dnp=True,d='ferrite-bead provision (DNP, 0R)')][:0],
       notes=['Si52112-B5 - push-pull HCSL outputs, "no termination resistors required" (datasheet). Route REFCLKn_P/N as 100R differential straight to the receiver.',
              'Datasheet recommended schematic: 3.3 V with 4.7 uF + 0.1 uF on VDD. Optional ferrite: DCR 0.1-0.3 R, Z > 1000 R at 100 MHz.',
-             'Crystal: 25 MHz AT-cut parallel, CL 12-15 pF, ESR < 50R, drive level 150 uW per datasheet, trim caps one per side, equal loading, include trace/pin capacitance. 20 pF C0G placeholder - recompute with the datasheet formula for the chosen crystal.',
-             'XOUT floats when a 3.3 V 25 MHz clock drives XIN/CLKIN. Si52112-B6 adds 5% down spread.',
-             'VERIFY: pinout and polarity (DIFF1/DIFF1#, DIFF2/DIFF2#) taken from the A1/A2 and B3/B4 datasheets - confirm against the B5/B6 datasheet; EP presence/size of the TDFN-10; ordering code Si52112-B5-GM; crystal MPN not selected.'])]
+             'Crystal: 25 MHz AT-cut parallel, CL 12-15 pF, ESR < 50R, drive level 150 uW per datasheet, trim caps one per side, equal loading, include trace/pin capacitance. 15 pF C0G each: datasheet formula 2 x CL - (2.8 pF trace + 3..6 pF pin) for the CL 12 pF crystal.',
+             'XOUT floats when a 3.3 V 25 MHz clock drives XIN/CLKIN. Si52112-B6 adds 0.5% down spread.',
+             'Pinout and polarity checked against the B5/B6 datasheet Rev 1.3. Ordering code -GM2 is the 10-pin TDFN.'])]
 
 QFN24b = 'Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm'
 ETH = [
@@ -99,7 +99,7 @@ ETH = [
             P('15','nRST','input','L','PHY_RST_N'), P('16','TXEN','input','L','RMII_TX_EN'), P('17','TXD0','input','L','RMII_TXD0'), P('18','TXD1','input','L','RMII_TXD1'),
             P('2','LED2/nINTSEL','bidirectional','L','LED2'), P('3','LED1/REGOFF','bidirectional','L','LED1'),
             P('8','RXD0/MODE0','bidirectional','R','RMII_RXD0'), P('7','RXD1/MODE1','bidirectional','R','RMII_RXD1'), P('11','CRS_DV/MODE2','bidirectional','R','RMII_CRS_DV'),
-            P('10','RXER/PHYAD0','bidirectional','R','RMII_RX_ER'), P('14','nINT/REFCLKO','bidirectional','R','PHY_INT_N'),
+            P('10','RXER/PHYAD0','bidirectional','R','RMII_RX_ER'), P('14','nINT/REFCLKO','bidirectional','R','RMII_REF_CLK'),
             P('21','TXP','output','R','MDI_TXP'), P('20','TXN','output','R','MDI_TXN'), P('23','RXP','input','R','MDI_RXP'), P('22','RXN','input','R','MDI_RXN'), P('24','RBIAS','passive','R','RBIAS'),
             P('1','VDD2A','power_in','T','VDD33'), P('19','VDD1A','power_in','T','VDD33'), P('9','VDDIO','power_in','T','VDDIO'), P('6','VDDCR','power_out','T','VDDCR'),
             P('25','VSS','power_in','B','GND')],
@@ -108,13 +108,13 @@ ETH = [
       kw='ethernet phy rmii 10/100 lan8720a microchip mac to phy auto-mdix qfn24',
       xtal=dict(XT25), capipn='CAP-0603-12P-50V-C0G',
       pas=lambda: dec('VDD33',n=2,d='decoupling at VDD1A/VDD2A') + dec('VDDIO',n=1,d='decoupling at VDDIO') + dec('VDDCR','CAP-0603-1U-16V-X7R',1,d='VDDCR 1 uF (datasheet)') + dec('VDDCR','CAP-0603-470P-50V-C0G',1,d='VDDCR 470 pF (datasheet)') + [
-          res(12100,'RBIAS','GND',d='RBIAS 12.1k 1% to GND (datasheet)'), res(10e3,'PHY_INT_N','VDDIO',d='nINT pull-up to VDDIO (value house, datasheet gives none)'),
+          res(12100,'RBIAS','GND',d='RBIAS 12.1k 1% to GND (datasheet)'), res(10e3,'LED2','GND',d='LED2/nINTSEL pull-down: selects REF_CLK Out mode'),
           res(2200,'MDIO','VDDIO',d='MDIO pull-up (house 2.2k)')],
-      notes=['LAN8720A-CP: RMII PHY. 50 MHz REF_CLK from MAC or from nINT/REFCLKO (nINTSEL strap: pin 2). Connect RMII_* nets to the MAC.',
+      notes=['LAN8720A-CP: RMII PHY. with the 25 MHz crystal fitted the PHY makes the 50 MHz RMII clock, so nINTSEL (pin 2) is pulled low and pin 14 is RMII_REF_CLK (output to the MAC); nINT is not available in this mode. Wire an LED on LED2 from the pin to GND (active high). Check the MAC timing: the datasheet says REF_CLK Out mode is not fully RMII compliant.',
              'Straps sampled at nRST: MODE[2:0]=111 default (all capable, auto-neg); PHYAD0 on RXER. Pull strap highs to VDDIO, but REGOFF and nINTSEL to VDD2A (datasheet). LED pins pulled high go to VDD2A.',
              'RBIAS 12.1k 1% to GND, short, no routing under. VDDCR (1.2 V from internal regulator): 1 uF + 470 pF to GND. Exposed pad to GND plane with via array (datasheet).',
              'Crystal 25 MHz, CL 8 pF, 12 pF C0G load caps (datasheet gives no value). HP Auto-MDIX needs symmetric magnetics/termination: use the magnetics block, not included here.',
-             'VERIFY: EPAD size 2.6x2.6 vs QFN-24 4x4 land pattern; nINT pull-up value; MDIO pull-up value; magnetics termination (Fig. 3-18/3-19).']),
+             'VERIFY: EPAD size 2.6x2.6 vs QFN-24 4x4 land pattern; MDIO pull-up value; magnetics termination (Fig. 3-18/3-19).']),
  dict(name='ETH_PHY_KSZ8081RNA', sym='KSZ8081RNA', mpn='KSZ8081RNACA-TR', mfr='Microchip', mpn2='KSZ8081RNACA', mfr2='Microchip',
       ds='https://www.microchip.com/en-us/product/ksz8081', fp=QFN24b,
       pins=[P('8','XI','input','L','XIN'), P('7','XO','output','L','XOUT'), P('9','REXT','passive','L','REXT'), P('10','MDIO','bidirectional','L','MDIO'), P('11','MDC','input','L','MDC'),
@@ -170,7 +170,7 @@ ETH = [
             P('7','TD_P_C','bidirectional','R','MDI_C_P'), P('8','TD_M_C','bidirectional','R','MDI_C_N'), P('10','TD_P_D','bidirectional','R','MDI_D_P'), P('11','TD_M_D','bidirectional','R','MDI_D_N'),
             P('3','VDDA2P5','power_in','T','VDD2P5'), P('9','VDDA2P5','power_in','T','VDD2P5'),
             P('6','VDD1P0','power_in','T','VDD1P0'), P('24','VDD1P0','power_in','T','VDD1P0'), P('31','VDD1P0','power_in','T','VDD1P0'), P('42','VDD1P0','power_in','T','VDD1P0'),
-            P('13','VDDA1P8','power_in','T','VDD1P8'), P('48','VDDA1P8','power_in','T','VDD1P8'),
+            P('13','VDDA1P8','power_in','T','VDD1P8_13'), P('48','VDDA1P8','power_in','T','VDD1P8_48'),
             P('19','VDDIO','power_in','T','VDDIO'), P('30','VDDIO','power_in','T','VDDIO'), P('41','VDDIO','power_in','T','VDDIO'),
             P('49','DAP','power_in','B','GND')],
       title='10/100/1000 RGMII Ethernet PHY (MAC to PHY), DP83867, QFN-48',
@@ -180,10 +180,10 @@ ETH = [
       pas=lambda: dec('VDD2P5','CAP-0603-1U-16V-X7R',2,d='1 uF per VDDA2P5 pin (datasheet)') + dec('VDD2P5',n=2,d='0.1 uF per VDDA2P5 pin (datasheet)') +
                   dec('VDD1P0','CAP-0603-1U-16V-X7R',4,d='1 uF per VDD1P0 pin (datasheet)') + dec('VDD1P0',n=4,d='0.1 uF per VDD1P0 pin (datasheet)') +
                   dec('VDDIO','CAP-0603-1U-16V-X7R',3,d='1 uF per VDDIO pin (datasheet)') + dec('VDDIO',n=3,d='0.1 uF per VDDIO pin (datasheet)') +
-                  dec('VDD1P8','CAP-0603-1U-16V-X7R',2,dnp=True,d='1 uF VDDA1P8 - only if external 1.8 V used (DNP)') + dec('VDD1P8',n=2,dnp=True,d='0.1 uF VDDA1P8 - only if external 1.8 V used (DNP)') + [
+                  dec('VDD1P8_13','CAP-0603-1U-16V-X7R',1,dnp=True,d='1 uF VDDA1P8 - only if external 1.8 V used (DNP)') + dec('VDD1P8_48','CAP-0603-1U-16V-X7R',1,dnp=True,d='1 uF VDDA1P8 - only if external 1.8 V used (DNP)') + dec('VDD1P8_13',n=1,dnp=True,d='0.1 uF VDDA1P8 - only if external 1.8 V used (DNP)') + dec('VDD1P8_48',n=1,dnp=True,d='0.1 uF VDDA1P8 - only if external 1.8 V used (DNP)') + [
           res(11e3,'RBIAS','GND',d='RBIAS 11k 1% to GND (datasheet)'), res(1500,'MDIO','VDDIO',d='MDIO pull-up 1.5k (datasheet; 2.2k acceptable)'),
           res(2200,'PHY_INT_N','VDDIO',dnp=True,d='INT open-drain pull-up 2.2k (fit if used as interrupt)')],
-      notes=['DP83867IR RGMII (QFN-48 RGZ). Rails: VDDA2P5 2.5 V (pins 3,9), VDD1P0 1.0 V (6,24,31,42), VDDA1P8 (13,48: internal regulator, leave unconnected unless external 1.8 V), VDDIO 3.3/2.5/1.8 V (19,30,41).',
+      notes=['DP83867IR RGMII (QFN-48 RGZ). Rails: VDDA2P5 2.5 V (pins 3,9), VDD1P0 1.0 V (6,24,31,42), VDDA1P8 (13,48: made inside the chip; the two pins stay on separate nets and open, no capacitors fitted, unless you feed both from an external 1.8 V), VDDIO 3.3/2.5/1.8 V (19,30,41).',
              'Datasheet: 1 uF + 0.1 uF to GND on EACH supply pin (2.5 V, 1.0 V, VDDIO). RBIAS 11k 1%. MDIO external pull-up 1.5k (2.2k ok). INT/PWDN open drain: 2.2k to VDDIO if used as interrupt.',
              'RGMII: without PHY internal delay the PCB must add > 1.5 ns clock trace delay; otherwise enable internal delay through registers/straps. Match RGMII data to clock within the MAC spec.',
              'Straps on RX_D0-3, RX_CTRL, LED_x, GPIO_x use 4-level resistor pairs (Rhi/Rlo to VDDIO): mode 2 = 10k/2.49k, mode 3 = 5.76k/2.49k, mode 4 = 2.49k open (datasheet table). Not populated here - add per MAC configuration.',
