@@ -18,13 +18,13 @@ class Buck:
         for a, b in zip(p, p[1:]): self.L.route(net, self.xy(a), self.xy(b), w=w, **k)
     def line(self, net, *p, w=0.25): self.L.track(net, [self.xy(q) for q in p], w)
     def zone(self, net, *p, prio=3, layer=F): self.L.zone(net, [self.xy(q) for q in p], prio=prio, layer=layer)
-    def gnd(self, *pads): self.L.gnd_vias([(self.ref(r), n) for r, n in pads])
+    def gnd(self, *pads, w=0.4): self.L.gnd_vias([(self.ref(r), n) for r, n in pads], w=w)
     def vias(self, *p, net='GND'):
         for q in p: self.L.via(net, *self.xy(q)[:2], d=0.56 if len(q) > 2 else 0.6)
     def text(self, s, x, y): self.L.text(s, *self.xy((x, y)))
     def done(self, solid=(), manual={}):
         L = self.L; e = -0.8; L.zone('GND', [(self.x0 + e, self.y0 + e), (self.x1 - e, self.y0 + e), (self.x1 - e, self.y1 - e), (self.x0 + e, self.y1 - e)], layer=B, prio=0, solid=False)
-        L.refs(clear_text=True, manual={self.ref(r): self.xy(p) for r, p in manual.items()}); L.fill(); pcbnew.SaveBoard(self.out, L.b); print('saved', self.out)
+        L.refs(clear_text=True, manual={self.ref(r): (*self.xy(p[:2]), *p[2:]) for r, p in manual.items()}); L.fill(); pcbnew.SaveBoard(self.out, L.b); print('saved', self.out)
 
 def raa(netxml, out, pre, big):
     """RAA211450 (XAL7070 inductor) and RAA211630 (XAL6060): HTSSOP-16, same pinout"""

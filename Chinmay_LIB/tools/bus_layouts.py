@@ -11,9 +11,9 @@ class Bus(Buck):
         """slow net or supply that has to cross others: pad, via at v, bottom layer"""
         self.line(net, pad, v, w=w); self.vias(v, net=net); self.net(net, v, to, w=w, la=B)
 
-def chain(k, x, y, p, n, D, FL, RP, RN):
+def chain(k, x, y, p, n, D, FL, RP, RN, px=None, nx=None):
     """ESD part at x, choke and its two bypass resistors behind it. p: net of pins 1 and 2 (upper line), n: net of pins 3 and 4. Returns the x of the choke."""
-    f = x + 4.6; px, nx = p + '_X', n + '_X'
+    f = x + 4.6; px, nx = px or p + '_X', nx or n + '_X'
     k.line(px, (D, 1), (x + 1.9, y - .95), (x + 2.35, y - .5), (FL, 1)); k.line(nx, (D, 2), (x + 1.9, y + .95), (x + 2.35, y + .5), (FL, 3))
     k.line(px, (x + 2.35, y - .5), (x + 2.35, y - 1.0), (RP, 1)); k.line(nx, (x + 2.35, y + .5), (x + 2.35, y + 1.0), (RN, 1))
     k.line(p, (FL, 2), (f + 2.25, y - .5), (f + 2.25, y - 1.0), (RP, 2)); k.line(n, (FL, 4), (f + 2.25, y + .5), (f + 2.25, y + 1.0), (RN, 2))
