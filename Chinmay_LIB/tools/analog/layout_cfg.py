@@ -41,3 +41,16 @@ CFG.update({
  'ADC_ISO_AMC1306': dict(prefix='IM_', L=['VDD_ISO', 'SH_P', 'SH_N', 'GND_ISO'], R=['CLK', 'DATA', 'VDDD'], fixed=C0, names={'VDD_ISO': 'VISO', 'GND_ISO': 'GISO'}, iso=(-4.425, 4.425), keep=[(-4.425, -7, 4.425, 7)],
     pairs=dec('U1', 1, 'C3', 'C4') + dec('U1', 8, 'C5', 'C6') + _k('C1', 'U1', 2, 3) + _k('C2', 'U1', 3, 3) + _k('R1', 'U1', 6, 1.5)),
 })
+def pw(w, *n): return {k: w for k in n}
+CFG.update({
+ 'FET_LS_SWITCH': dict(gap=.95, prefix='LS_', L=['IN'], R=['VLOAD', 'OUT'], width=pw(1.0, 'LS_VLOAD', 'LS_OUT'), gvias={('Q1', '2'): 3}, pairs=_k('C1', 'Q1', 1, 2)),
+ 'FET_HS_SWITCH': dict(prefix='HS_', L=['VIN', 'EN'], R=['VOUT'], width=pw(1.0, 'HS_VIN', 'HS_VOUT'), pairs=_k('C1', 'Q1', 1, 2) + _k('C5', 'Q2', 2, 1)),
+ 'FET_BIDIR_SWITCH': dict(prefix='BD_', L=['A', 'EN'], R=['B'], width=pw(1.0, 'BD_A', 'BD_B', 'BD_S'), pairs=_k('C1', 'Q1', 1, 2)),
+ 'FET_POWER_MUX': dict(prefix='PM_', L=['VMAIN', 'VBAT'], R=['VOUT'], width=pw(1.0, 'PM_VMAIN', 'PM_VBAT', 'PM_VOUT'), pairs=_k('C1', 'Q1', 1, 2)),
+ 'FET_EFUSE': dict(prefix='EF_', L=['VIN', 'EN'], R=['VOUT'], width=pw(1.0, 'EF_VIN', 'EF_VOUT', 'Net-(Q1-S)'), pairs=_k('C5', 'Q5', 1, 2)),
+ 'FET_POWER_LATCH': dict(prefix='PL_', L=['VIN', 'HOLD', 'BTN'], R=['VOUT', 'SENSE'], width=pw(1.0, 'PL_VIN', 'PL_VOUT'), pairs=_k('C4', 'Q2', 1, 2)),
+ 'FET_I2C_SHIFT': dict(prefix='LV_', L=['VA', 'SDA_A', 'SCL_A'], R=['VB', 'SDA_B', 'SCL_B'], width=pw(.4, 'LV_VA', 'LV_VB')),
+ 'FET_GATE_DRIVER': dict(prefix='GD_', L=['VDRV', 'IN'], R=['GATE'], width=pw(.6, 'GD_VDRV', 'GD_GATE', 'Net-(Q3-E)'), gvias={('Q4', '3'): 2}, pairs=_k('C5', 'Q3', 3, 4) + _k('C1', 'Q1', 1, 2) + _k('C2', 'Q2', 1, 2) + _k('C3', 'R5', 2, 2)),
+ 'FET_HBRIDGE': dict(prefix='HB_', L=['A_HI', 'A_LO', 'OUT_A', 'VM'], R=['B_HI', 'B_LO', 'OUT_B', 'ISENSE'], width=pw(1.0, 'HB_VM', 'HB_OUT_A', 'HB_OUT_B', 'HB_ISENSE'), gvias={('R13', '2'): 3}, aspect=1, gap=.8, wide_first=1, fixed={'Q2': (-5, -4, 270), 'Q3': (-5, 3, 90), 'Q5': (5, -4, 270), 'Q6': (5, 3, 90), 'R13': (0, 8, 0)}, pairs=_k('C3', 'Q3', 1, 2) + _k('C6', 'Q6', 1, 2) + _k('C2', 'Q2', 1, 2) + _k('C5', 'Q5', 1, 2)),
+ 'FET_CC_SINK': dict(prefix='CC_', L=['SET', 'VDDA'], R=['LOAD', 'ISENSE'], width={'CC_LOAD': 1.2, 'CC_ISENSE': 1.0}, gvias={('R4', '2'): 4}, pairs=dec('U1', 5, 'C3', 'C4') + _k('R4', 'Q1', 3, 3)),
+})

@@ -101,15 +101,23 @@ class Layout:
                         o = g.get(k); g[k] = nm if o is None or o == nm else '*'
         for z in zones:
             nm = z.GetNetname(); L = z.GetFirstLayer()
-            for g, r in ((T[L], w / 2), (VV, vd / 2)):
-                ps = pcbnew.SHAPE_POLY_SET(z.Outline()); ps.Inflate(MM(self.CLR + r), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.01)); self._stamp(g, ps, nm)
-        for (x0, y0, x1, y1, L) in self.keep:
-            for j in range(int((y0 - self.y0) / self.s), int((y1 - self.y0) / self.s) + 1):
-                for i in range(int((x0 - self.x0) / self.s), int((x1 - self.x0) / self.s) + 1):
-                    k = j * self.W + i
-                    if L in (F, 'all'): T[F][k] = '*'
-                    if L in (B, 'all'): T[B][k] = '*'
-                    VV[k] = '*'
+            for tag, g, r in (('t', T[L], w / 2), ('v', VV, vd / 2)):
+                key = ('zone', z.m_Uuid.AsString(), tag, r)
+                if key not in self.cache:
+                    ps = pcbnew.SHAPE_POLY_SET(z.Outline()); ps.Inflate(MM(self.CLR + r), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.01)); q = {}; self._stamp(q, ps, nm); self.cache[key] = list(q)
+                for k in self.cache[key]:
+                    o = g.get(k); g[k] = nm if o is None or o == nm else '*'
+        key = ('keep', len(self.keep))
+        if key not in self.cache:
+            kt = {F: set(), B: set(), 'v': set()}
+            for (x0, y0, x1, y1, L) in self.keep:
+                for j in range(int((y0 - self.y0) / self.s), int((y1 - self.y0) / self.s) + 1):
+                    for i in range(int((x0 - self.x0) / self.s), int((x1 - self.x0) / self.s) + 1):
+                        k = j * self.W + i; kt['v'].add(k)
+                        if L in (F, 'all'): kt[F].add(k)
+                        if L in (B, 'all'): kt[B].add(k)
+            self.cache[key] = {n: dict.fromkeys(v, '*') for n, v in kt.items()}
+        K = self.cache[key]; T[F].update(K[F]); T[B].update(K[B]); VV.update(K['v'])
         return T, VV
     def route(self, net, a, b, w=0.25, vd=0.6, viacost=25, bcost=1.3, la=F, lb=F):
         """a,b: points (x,y) on layers la/lb. Pours of other nets are obstacles."""

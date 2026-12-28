@@ -3,6 +3,7 @@ Run under KiCad's Python: python3 autolay.py <net dir> <out dir> <BLOCK>...   Pa
 import sys, os, json, math, heapq, subprocess, pcbnew, xml.etree.ElementTree as ET
 from blocklayout import Layout, F, B, MM, V, OX, OY
 from layout_cfg import CFG
+if any(n in ' '.join(sys.argv) for n in ('RF_WIFI', 'RF_BLE', 'RF_ZIG', 'RF_LORA', 'RF_FSK', 'RF_UWB', 'RF_NFC', 'RF_GNSS', 'RF_CELL')): import wl_cfg; CFG.update(wl_cfg.CFG)
 HERE = os.path.dirname(os.path.abspath(__file__)); mm = pcbnew.ToMM
 FPX = os.environ.get('CHINMAY_FP', '')
 class L2(Layout):
@@ -104,7 +105,7 @@ def geom(xml):
     return G, L
 
 def place(G, cfg, nets, seed, iters, sub):
-    refs = list(G); idx = {r: i for i, r in enumerate(refs)}; nn = [n for n in nets if n != 'GND']; ni = {n: i for i, n in enumerate(nn)}; fx = cfg.get('fixed', {})
+    refs = [r for r in G if r not in cfg.get('late', ())]; idx = {r: i for i, r in enumerate(refs)}; nn = [n for n in nets if n != 'GND']; ni = {n: i for i, n in enumerate(nn)}; fx = cfg.get('fixed', {})
     o = [f'{seed} {iters} {cfg.get("gap", .7)} {cfg.get("aspect", .75)}', str(len(refs))]
     for r in refs:
         g = G[r]; x, y, a = fx.get(r, (0, 0, 0)); o.append(f'{int(r in fx)} {x} {y} {a // 90} {len(g["p"])}'); o += [' '.join('%.3f' % k for k in b) for b in g['b']]; o += [f'{ni.get(n, -1)} {x:.3f} {y:.3f}' for _, n, x, y in g['p']]
@@ -132,7 +133,9 @@ def build(xml, out, cfg, pl, G, order, final=False):
     if hh < need: bb[1] -= (need - hh) / 2; bb[3] += (need - hh) / 2
     sh = lambda v: math.ceil(v * (2 if c.get('fixed') and 'clr' in c else 4)) / (2 if c.get('fixed') and 'clr' in c else 4)
     dx, dy = sh(ml - bb[0]), sh(.7 - bb[1]); E = [0, 0, round(bb[2] + dx + mr, 2), round(bb[3] + dy + .7, 2)]
-    L = L2(xml, (0, 0, E[2], E[3]), prefix=pfx); full = lambda n: n if n in L.nets else '/' + (n if '/' + n in L.nets else pfx + n)
+    K = L2
+    if 'late' in c: from rflay import RF as K
+    L = K(xml, (0, 0, E[2], E[3]), prefix=pfx); full = lambda n: n if n in L.nets else '/' + (n if '/' + n in L.nets else pfx + n)
     for r, (x, y, a) in pl.items(): L.place(r, x + dx, y + dy, a)
     terms = {}
     for r in L.fp:
@@ -141,6 +144,12 @@ def build(xml, out, cfg, pl, G, order, final=False):
     iso = c.get('iso'); GI = 'GND_ISO' if iso else None
     if iso: L.keep += [(iso[0] + dx, 0, iso[1] + dx, E[3], 'all')]; terms.pop(GI, None)
     if 'hook' in c: c['hook'](L, terms, full, dx, dy, E)
+    if 'court' in c:
+        L.keep += [(0, 0, E[2], .45, 'all'), (0, E[3] - .5, E[2], E[3], 'all')]
+        for f in L.fp.values():
+            for z in f.Zones():
+                if z.GetIsRuleArea() and (z.GetDoNotAllowTracks() or z.GetDoNotAllowVias()):
+                    q = z.GetBoundingBox(); L.keep.append((max(0, mm(q.GetLeft()) - OX - c.get('kinf', .2)), max(0, mm(q.GetTop()) - OY - c.get('kinf', .2)), min(E[2], mm(q.GetRight()) - OX + c.get('kinf', .2)), min(E[3], mm(q.GetBottom()) - OY + c.get('kinf', .2)), 'all')); L.keep.append((max(0, mm(q.GetLeft()) - OX - .35), max(0, mm(q.GetTop()) - OY - .35), min(E[2], mm(q.GetRight()) - OX + .35), min(E[3], mm(q.GetBottom()) - OY + .35), 'v'))
     ends = []
     for side, S in ((0, SL), (1, SR)):
         S = [(min(terms[full(n)], key=lambda q: q[0] if side == 0 else -q[0])[1], n) for n in S]; S.sort(); lo, hi = 1.45, E[3] - .5; Y = [min(max(y, lo), hi) for y, _ in S]
@@ -151,22 +160,35 @@ def build(xml, out, cfg, pl, G, order, final=False):
             Y = [min(max(y, lo), hi) for y in Y]
         for y, (_, n) in zip(Y, S):
             y = round(y, 1); w = c.get('width', {}).get(n, c.get('pw', .4) if n in ('VDDA', 'VDDD', 'VDD_ISO') else .25); x = round(.05 + w / 2, 3); x = x if side == 0 else round(E[2] - x, 3); xi = round(ml - .1, 1) if side == 0 else round(E[2] - mr + .1, 1); ends.append((n, x, y, side)); L.track(full(n), [(x, y), (xi, y)], w); terms[full(n)].append((xi, y))
+    dup = []
+    if 'court' in c:
+        for r in L.fp:
+            if r == 'U1' or 'late' in c and r in c['late']: continue
+            k = {}
+            for p in L.fp[r].Pads():
+                if p.GetNetname() == 'GND' and p.GetNumber():
+                    k[p.GetNumber()] = k.get(p.GetNumber(), 0) + 1
+                    if k[p.GetNumber()] > 1: dup.append((p, p.GetNumber())); p.SetNumber(f'{p.GetNumber()}~{k[p.GetNumber()]}')
     gp = [(r, p.GetNumber()) for r in L.fp for p in L.fp[r].Pads() if p.GetNetname() == 'GND' and (r, p.GetNumber()) not in c.get('noviapads', ())]
     seen = set(); gp = [g for g in gp if not (g in seen or seen.add(g))]
     gi = sorted({(r, p.GetNumber()) for r in L.fp for p in L.fp[r].Pads() if p.GetNetname() == GI}) if iso else []
-    def gv(): L.gnd_vias(gp, w=c.get('pw', .4)); L.gnd_vias(gi, net='GND_ISO') if gi else None
+    def gv():
+        L.gnd_vias(gp, w=c.get('pw', .4)); L.gnd_vias(gi, net='GND_ISO') if gi else None
+        for (r, k), m in c.get('gvias', {}).items():
+            for _ in range(m - 1): L.gnd_vias([(r, k)], w=.8, reach=2.8)
     if order % 2 == 0: gv()
     hot = c.get('first', []); wd = c.get('width', {})
     def span(n): t = terms[n]; return max(p[0] for p in t) - min(p[0] for p in t) + max(p[1] for p in t) - min(p[1] for p in t)
-    ks = sorted((n for n in terms if len(terms[n]) > 1), key=lambda n: (full(hot[0]) != n if hot else 0, n in ('VDDA', 'VDDD') and order < 4, span(n) * (1 if order in (0, 1, 4) else (1 + .4 * math.sin(order * 7 + len(n))))))
+    ks = sorted((n for n in terms if len(terms[n]) > 1), key=lambda n: (full(hot[0]) != n if hot else 0, -max([wd[k] for k in wd if full(k) == n] + [0]) if c.get('wide_first') else 0, n in ('VDDA', 'VDDD') and order < 4, span(n) * (1 if order in (0, 1, 4) else (1 + .4 * math.sin(order * 7 + len(n))))))
     bad = nv = 0; ln = 0
     for n in ks:
         if n in c.get('_skip', set()): continue
-        w = next((wd[k] for k in wd if full(k) == n), c.get('pw', .4) if n in ('VDDA', 'VDDD', 'VDD_ISO') else .25); b1, v1, l1 = L.rnet(n, terms[n], w)
+        w = next((wd[k] for k in wd if full(k) == n), c.get('pw', .4) if n in ('VDDA', 'VDDD', 'VDD_ISO') else .25); b1, v1, l1 = L.rnet(n, terms[n], w, noB=bool(c.get('wide_first')) and w >= .8)
         if b1 and w > .25: pass
         bad += b1; nv += v1; ln += l1
         if b1 and final: print('  unrouted', n, b1)
     if order % 2: gv()
+    for p, k in dup: p.SetNumber(k)
     g = sum(1 for t in L.b.GetTracks() if isinstance(t, pcbnew.PCB_VIA) and t.GetNetname() in ('GND', 'GND_ISO'))
     miss = max(0, len(gp) + len(gi) - g) if not c.get('gshare') else 0
     if final:
@@ -175,15 +197,19 @@ def build(xml, out, cfg, pl, G, order, final=False):
         for n, x, y, side in ends:
             s = lab(n); L.text(s, .15 + tw(s) / 2 if side == 0 else E[2] - .15 - tw(s) / 2, y - .75, .8, .15)
         for s, x, y in c.get('text', []): L.text(s, x + dx, y + dy, 1.0, .15)
-        L.refs2(); L.fill(); pcbnew.SaveBoard(out, L.b)
+        L.refs2()
+        if 'post' in c: c['post'](L, dx, dy, E)
+        L.fill(); pcbnew.SaveBoard(out, L.b)
         json.dump(dict(w=E[2], h=E[3], vias=nv, bad=bad), open(out[:-10] + '.json', 'w'))
     return bad * 100 + miss * 60 + nv * 4 + ln, bad, nv, ln, miss
 
 def run(name, nd, od, seeds=8, iters=600000, top=3):
-    cfg = CFG[name]; L2.CLR = cfg.get('clr', .2); xml = f'{nd}/{name}.xml'; G, L0 = geom(xml); nets = list(L0.nets); sub = lambda n: n.lstrip('/')
+    cfg = CFG[name]; L2.CLR = cfg.get('clr', .2); xml = f'{nd}/{name}.xml'; G, L0 = geom(xml)
+    for r, q in cfg.get('court', {}).items(): G[r]['b'] = [list(q)] * 4
+    nets = list(L0.nets); sub = lambda n: n.lstrip('/')
     cfg = {**cfg, 'L': [n if n in nets or '/' + n in nets else cfg['prefix'] + n for n in cfg['L']], 'R': [n if n in nets or '/' + n in nets else cfg['prefix'] + n for n in cfg['R']]}
     for n in cfg['L'] + cfg['R']: assert n in nets or '/' + n in nets, (name, n, nets)
-    res = []; J = [place(G, cfg, nets, 11 * s + 1, iters, sub) for s in range(seeds)]
+    res = []; J = [place(G, cfg, nets, 11 * s + 1 + int(os.environ.get('SEED0', 0)), iters, sub) for s in range(seeds)]
     for p, i, refs in J:
         o = p.communicate(i)[0].split('\n'); c, x, ov = map(float, o[0].split())
         if ov < 1e-6: res.append((c, int(x), {r: (float(a), float(b), int(k)) for r, (a, b, k) in zip(refs, (l.split() for l in o[1:] if l))}))
@@ -193,7 +219,7 @@ def run(name, nd, od, seeds=8, iters=600000, top=3):
         for order in range(6):
             q = build(xml, None, cfg, pl, G, order); q0 = q[0] + c * .15
             if best is None or q0 < best[0]: best = (q0, q, pl, order, x)
-            if q[1] == 0 and q[4] == 0 and order >= 1: break
+            if q[1] == 0 and q[4] == 0 and (order >= 1 or cfg.get('wide_first')): break
     q0, q, pl, order, x = best; out = f'{od}/{name}.kicad_pcb'; build(xml, out, cfg, pl, G, order, True)
     print(f'{name}: unrouted {q[1]}, signal vias {q[2]}, length {q[3]:.0f} mm, missing gnd vias {q[4]}, crossings {x}', json.load(open(f'{od}/{name}.json')), flush=True)
 if __name__ == '__main__':
