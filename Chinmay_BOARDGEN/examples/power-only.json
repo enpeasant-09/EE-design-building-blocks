@@ -1,0 +1,36 @@
+{
+  "form_version": 1,
+  "project": {
+    "name": "power-only",
+    "title": "Three-rail power supply",
+    "revision": "A"
+  },
+  "environment": {
+    "ambient_max_c": 60
+  },
+  "power": {
+    "input": {
+      "type": "dc",
+      "vmin": 10,
+      "vnom": 12,
+      "vmax": 14,
+      "reverse_protection": true
+    },
+    "rails": [
+      {
+        "voltage": 5,
+        "extra_load_ma": 1000
+      },
+      {
+        "voltage": 3.3,
+        "extra_load_ma": 800
+      },
+      {
+        "voltage": 1.8,
+        "extra_load_ma": 300
+      }
+    ],
+    "optimise_for": "efficiency"
+  },
+  "functions": []
+}

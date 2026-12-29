@@ -1,0 +1,51 @@
+{
+  "form_version": 1,
+  "project": {
+    "name": "motor-driver",
+    "title": "DC motor driver",
+    "revision": "A"
+  },
+  "environment": {
+    "ambient_max_c": 60
+  },
+  "power": {
+    "input": {
+      "type": "dc",
+      "vmin": 11,
+      "vnom": 12,
+      "vmax": 12.6,
+      "reverse_protection": true
+    },
+    "rails": [
+      {
+        "voltage": 3.3,
+        "extra_load_ma": 50
+      }
+    ]
+  },
+  "functions": [
+    {
+      "id": "processor"
+    },
+    {
+      "id": "can"
+    },
+    {
+      "id": "h_bridge",
+      "where": {
+        "amps": 1.5,
+        "load_v": 12
+      }
+    },
+    {
+      "id": "voltage_input"
+    },
+    {
+      "id": "uart_header"
+    },
+    {
+      "id": "gpio_header",
+      "count": 3
+    }
+  ]
+}

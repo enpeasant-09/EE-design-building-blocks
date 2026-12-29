@@ -1,0 +1,28 @@
+{
+  "BUCK_LT8640S":   {"function": "regulator", "rank": 4, "reg": {"type": "buck", "in": "VIN", "out": "VOUT", "vin": [6.0, 42], "iout": 6,   "rhs": 0.066, "rls": 0.027, "tsw_ns": 4,  "fsw_khz": 1000, "pq": 0.04, "dcr": 0.0058, "theta": 24, "ton_ns": 50}},
+  "BUCK_LT8645S":   {"function": "regulator", "rank": 5, "reg": {"type": "buck", "in": "VIN", "out": "VOUT", "vin": [6.0, 65], "iout": 8,   "rhs": 0.036, "rls": 0.025, "tsw_ns": 4,  "fsw_khz": 500,  "pq": 0.04, "dcr": 0.0108, "theta": 17, "ton_ns": 65}},
+  "BUCK_LT8648S":   {"function": "regulator", "rank": 6, "reg": {"type": "buck", "in": "VIN", "out": "VOUT", "vin": [6.0, 42], "iout": 15,  "rhs": 0.012, "rls": 0.004, "tsw_ns": 4,  "fsw_khz": 400,  "pq": 0.04, "dcr": 0.0019, "theta": 15, "ton_ns": 40}},
+  "BUCK_MAX17503":  {"function": "regulator", "rank": 2, "reg": {"type": "buck", "in": "VIN", "out": "VOUT", "vin": [6.0, 60], "iout": 2.5, "rhs": 0.165, "rls": 0.080, "tsw_ns": 20, "fsw_khz": 500,  "pq": 0.07, "dcr": 0.0256, "theta": 33, "ton_ns": 135}},
+  "BUCK_MAX17506":  {"function": "regulator", "rank": 3, "reg": {"type": "buck", "in": "VIN", "out": "VOUT", "vin": [6.0, 60], "iout": 5,   "rhs": 0.045, "rls": 0.020, "tsw_ns": 15, "fsw_khz": 450,  "pq": 0.07, "dcr": 0.0120, "theta": 23, "ton_ns": 160}},
+  "BUCK_MAX17761":  {"function": "regulator", "rank": 1, "reg": {"type": "buck", "in": "VIN", "out": "VOUT", "vin": [6.0, 75], "iout": 1,   "rhs": 0.900, "rls": 0.275, "tsw_ns": 20, "fsw_khz": 400,  "pq": 0.07, "dcr": 0.0800, "theta": 41, "ton_ns": 110}},
+  "BUCK_MP8795H":   {"function": "regulator", "rank": 6, "reg": {"type": "buck", "in": "VIN", "out": "VOUT", "vin": [6.0, 16], "iout": 16,  "rhs": 0.0085, "rls": 0.0085, "tsw_ns": 2, "fsw_khz": 600, "pq": 0.10, "dcr": 0.0008, "theta": 12, "ton_ns": 50}},
+  "BUCK_RAA211450": {"function": "regulator", "rank": 3, "reg": {"type": "buck", "in": "VIN", "out": "VOUT", "vin": [6.0, 42], "iout": 5,   "rhs": 0.115, "rls": 0.040, "tsw_ns": 15, "fsw_khz": 400,  "pq": 0.07, "dcr": 0.0120, "theta": 35, "ton_ns": 96}},
+  "BUCK_RAA211630": {"function": "regulator", "rank": 2, "reg": {"type": "buck", "in": "VIN", "out": "VOUT", "vin": [6.0, 60], "iout": 3,   "rhs": 0.155, "rls": 0.055, "tsw_ns": 15, "fsw_khz": 400,  "pq": 0.07, "dcr": 0.0256, "theta": 35, "ton_ns": 96}},
+  "LDO_AZ1117C": {"function": "regulator", "rank": 1, "reg": {"type": "ldo", "in": "VIN", "out": "VOUT", "vin": [2.7, 18], "iout": 0.8, "dropout": 1.3, "iq_ma": 10.1, "theta": 125}},
+  "LDO_LM1084":  {"function": "regulator", "rank": 4, "reg": {"type": "ldo", "in": "VIN", "out": "VOUT", "vin": [2.7, 24], "iout": 5.0, "dropout": 1.5, "iq_ma": 10.3, "theta": 40.4}},
+  "LDO_LM1085":  {"function": "regulator", "rank": 3, "reg": {"type": "ldo", "in": "VIN", "out": "VOUT", "vin": [2.7, 24], "iout": 3.0, "dropout": 1.5, "iq_ma": 10.3, "theta": 40.6}},
+  "LDO_LM1086":  {"function": "regulator", "rank": 3, "reg": {"type": "ldo", "in": "VIN", "out": "VOUT", "vin": [2.7, 24], "iout": 1.5, "dropout": 1.5, "iq_ma": 10.3, "theta": 40.8}},
+  "LDO_LT3080":  {"function": "regulator", "rank": 3, "reg": {"type": "ldo", "in": "VIN", "out": "VOUT", "vin": [2.7, 24], "iout": 1.1, "dropout": 1.6, "iq_ma": 1.0,  "theta": 55}},
+  "LDO_NCP1117": {"function": "regulator", "rank": 1, "reg": {"type": "ldo", "in": "VIN", "out": "VOUT", "vin": [2.7, 20], "iout": 0.8, "dropout": 1.2, "iq_ma": 10.1, "theta": 160}},
+  "LDO_TLV1117": {"function": "regulator", "rank": 2, "reg": {"type": "ldo", "in": "VIN", "out": "VOUT", "vin": [2.7, 15], "iout": 0.8, "dropout": 1.3, "iq_ma": 10.1, "theta": 61.6}},
+
+  "IDEAL_PFET":    {"function": "reverse_protection", "rank": 1, "params": {"amps": 5, "volts": 28}, "protect": {"in": "IDEAL_IN", "out": "IDEAL_OUT", "vmin": 5}},
+  "IDEAL_LM74700": {"function": "reverse_protection", "rank": 2, "params": {"amps": 5, "volts": 28}, "protect": {"in": "PV_IN", "out": "PV_OUT", "vmin": 5}},
+
+  "GPU_USBC_DEV": {"function": "usb_port", "rank": 1, "usb": {"dp": "UC_DP", "dm": "UC_DM", "vbus": "UC_VBUS"},
+    "actions": ["The ready-made USB-C layout sizes VBUS for detection only. Widen the VBUS copper if the board is powered from this port."]},
+  "EMC_USB2_HS": {"function": "usb_port", "rank": 4, "usb": {"dp": "TXR_DP", "dm": "TXR_DM", "vbus": "BUS_VBUS"},
+    "field": {"title": "USB", "style": "header", "pins": [["VBUS", "BUS_VBUS"], ["D-", "BUS_DM"], ["D+", "BUS_DP"], ["GND", "GND"]]},
+    "actions": ["This USB port ends on a pin header because no USB connector block was found in the library."]},
+  "AFE_VMID": {"function": "vref_mid", "rank": 1, "supply": {"VDDA": {"min": 3.0, "max": 5.5, "nom": 3.3, "ma": 12}}, "vref": "VM_OUT"}
+}

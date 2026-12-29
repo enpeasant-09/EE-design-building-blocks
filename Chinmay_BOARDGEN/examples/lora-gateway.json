@@ -1,0 +1,50 @@
+{
+  "form_version": 1,
+  "project": {
+    "name": "lora-gateway",
+    "title": "LoRa and Ethernet gateway",
+    "revision": "A"
+  },
+  "environment": {
+    "ambient_max_c": 60
+  },
+  "power": {
+    "input": {
+      "type": "dc",
+      "vmin": 9,
+      "vnom": 12,
+      "vmax": 15,
+      "reverse_protection": true
+    },
+    "rails": [
+      {
+        "voltage": 3.3,
+        "extra_load_ma": 100
+      }
+    ],
+    "optimise_for": "efficiency"
+  },
+  "functions": [
+    {
+      "id": "processor"
+    },
+    {
+      "id": "ethernet"
+    },
+    {
+      "id": "lora"
+    },
+    {
+      "id": "gnss"
+    },
+    {
+      "id": "rtc"
+    },
+    {
+      "id": "watchdog"
+    },
+    {
+      "id": "nor_flash"
+    }
+  ]
+}

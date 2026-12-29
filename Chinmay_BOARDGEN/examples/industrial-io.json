@@ -1,0 +1,81 @@
+{
+  "form_version": 1,
+  "project": {
+    "name": "industrial-io",
+    "title": "Industrial I/O node",
+    "revision": "A"
+  },
+  "environment": {
+    "ambient_max_c": 60
+  },
+  "power": {
+    "input": {
+      "type": "dc",
+      "vmin": 18,
+      "vnom": 24,
+      "vmax": 28,
+      "reverse_protection": true
+    },
+    "rails": [
+      {
+        "voltage": 3.3,
+        "extra_load_ma": 100
+      }
+    ]
+  },
+  "functions": [
+    {
+      "id": "processor"
+    },
+    {
+      "id": "can",
+      "where": {
+        "fd": true
+      }
+    },
+    {
+      "id": "rs485"
+    },
+    {
+      "id": "ethernet"
+    },
+    {
+      "id": "usb_device"
+    },
+    {
+      "id": "eeprom",
+      "where": {
+        "kbit": 64
+      }
+    },
+    {
+      "id": "rtc"
+    },
+    {
+      "id": "watchdog"
+    },
+    {
+      "id": "voltage_input",
+      "count": 2
+    },
+    {
+      "id": "loop_4_20ma",
+      "count": 2
+    },
+    {
+      "id": "thermocouple"
+    },
+    {
+      "id": "low_side_switch",
+      "count": 2,
+      "where": {
+        "amps": 0.5,
+        "load_v": 12
+      }
+    },
+    {
+      "id": "gpio_header",
+      "count": 6
+    }
+  ]
+}
