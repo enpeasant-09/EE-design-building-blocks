@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staged board autorouter</title>
+<meta name="claude:search" content="An interactive PCB autorouter for KiCad boards. Open a .kicad_pcb file, route it stage by stage (power, high speed lanes, high speed pairs, differential, single ended), stop at any stage, route by hand, and see voltage drop, heat, impedance and crosstalk checks. A dark board view with stage list and checks beside it. Similar to Freerouting or a KiCad routing plugin.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f1f1ee);--soft:light-dark(#5b5b57,#a9a9a3);--line:light-dark(#d8d8d4,#3a3a37);--panel:light-dark(#f4f4f1,#232321);--mark:#ffe600;--bad:light-dark(#b3261e,#ff8a80);--good:light-dark(#1d6b3a,#7fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",Inter,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/300px minmax(0,1fr) 340px;grid-template-areas:"top top top" "left board right"}
+header{grid-area:top;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;line-height:1.1;margin:0 auto 0 0;overflow-wrap:anywhere}h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+h2{font-size:16px;margin:0 0 8px}
+button,.file,select,input{font:inherit;color:inherit}
+button,.file{min-height:40px;padding:6px 14px;border:1px solid var(--line);background:var(--bg);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:hover:not(:disabled),.file:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--mark);color:#111;border-color:#111;font-weight:600}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:1px}
+input[type=text],input[type=number],input[type=search],select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);width:100%}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+aside{overflow:auto;padding:16px;background:var(--panel)}
+#left{grid-area:left;border-right:1px solid var(--line)}#right{grid-area:right;border-left:1px solid var(--line)}
+main{grid-area:board;position:relative;overflow:hidden;background:#10222f}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.tools,.hand{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+.hand{top:auto;bottom:52px;background:var(--bg);padding:8px;border-radius:6px;align-items:center}
+.say{position:absolute;left:12px;right:12px;bottom:12px;color:#e8eef2;font-size:14px;pointer-events:none;text-shadow:0 1px 3px #000}
+ol{list-style:none;margin:0 0 16px;padding:0}
+ol li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center}
+ol li b{display:block;font-weight:600}ol li small{color:var(--soft);font-size:14px}
+ol i{font-style:normal;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--soft);display:grid;place-items:center;font-size:14px}
+ol li.done i{background:var(--ink);color:var(--bg);border-color:var(--ink)}ol li.now i{background:var(--mark);color:#111;border-color:#111}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}.row>button{flex:1 1 auto;justify-content:center}
+label.tick{display:flex;gap:8px;align-items:center;min-height:32px}label.tick input{width:18px;height:18px}
+label.num{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center;margin-bottom:6px}
+.tabs{display:flex;gap:4px;margin-bottom:12px}.tabs button{flex:1;justify-content:center;padding:6px}
+.list{margin:0;padding:0;list-style:none}.list li{border-top:1px solid var(--line)}
+.list button{display:block;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-radius:0}
+.list b{font-weight:600;overflow-wrap:anywhere}.list span{display:block;font-size:14px;color:var(--soft)}
+.bad b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:8px}.ok b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--good);margin-right:8px}.none b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--soft);margin-right:8px}
+.on{background:light-dark(#fff,#2f2f2c)}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600;min-height:28px}
+p{margin:0 0 10px}.soft{color:var(--soft);font-size:14px}kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 5px;background:var(--bg)}
+[hidden]{display:none!important}
+@media(max-width:1000px){body{height:auto;min-height:100%;grid-template:auto 62vh auto/minmax(0,1fr) minmax(0,1fr);grid-template-areas:"top top" "board board" "left right"}aside{overflow:visible}}
+@media(max-width:600px){body{grid-template:auto 56vh auto auto/minmax(0,1fr);grid-template-areas:"top" "board" "left" "right"}#left,#right{border:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Staged board autorouter<small id="name">Loading the example</small></h1>
+  <label class="file">Open board<input id="file" type="file" multiple accept=".kicad_pcb,.kicad_pro,.json"></label>
+  <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
+  <button id="save">Save board</button><button id="kicad" class="go" hidden>Send to KiCad</button>
+</header>
+<aside id="left">
+  <h2>Stages</h2>
+  <ol id="stages"></ol>
+  <div class="row"><button id="run" class="go">Run</button><button id="all">Run to the end</button><button id="stop" class="go" hidden>Stop</button></div>
+  <p class="soft">After each stage the router waits. Route or move what you like, then run on: your tracks stay as they are, and they are checked with the rest.</p>
+  <details open><summary>View</summary><div id="layers"></div>
+    <label class="tick"><input type="checkbox" id="vPour" checked>Pours</label><label class="tick"><input type="checkbox" id="vOpen" checked>Open connections</label>
+    <label class="num" for="vMap">Colour map<select id="vMap"><option value="">None</option><option value="heat">Heat</option><option value="amps">Current</option></select></label></details>
+  <details><summary>Rules for the checks</summary>
+    <label class="tick"><input type="checkbox" id="sPhys" checked>Use the solvers while routing</label><label class="tick"><input type="checkbox" id="sStitch" checked>Ground via at each layer change of a fast net</label>
+    <label class="num" for="lDrop">Voltage drop, mV<input type="number" id="lDrop" value="50" min="1"></label><label class="num" for="lRise">Temperature rise, K<input type="number" id="lRise" value="20" min="1"></label><label class="num" for="lVia">Current per via, A<input type="number" id="lVia" value="1.5" min="0.1" step="0.1"></label><label class="num" for="lPf">Crosstalk, pF<input type="number" id="lPf" value="0.3" min="0.01" step="0.05"></label><label class="num" for="lAir">Air temperature, °C<input type="number" id="lAir" value="25"></label></details>
+  <details id="simBox"><summary>Field solver</summary><p class="soft" id="simText">Save the case and run it with SimBench or Elmer: <code>python simbench/bridge.py case.json</code></p><div class="row"><button id="case">Save case</button><button id="sim" hidden>Run field solver</button></div><ul class="list" id="simList"></ul></details>
+</aside>
+<main>
+  <canvas id="board" tabindex="0" aria-label="Board"></canvas>
+  <div class="tools" role="toolbar" aria-label="Tools"><button data-m="pick" aria-pressed="true">Select</button><button data-m="route" aria-pressed="false">Route</button><button data-m="move" aria-pressed="false">Move part</button><button data-m="erase" aria-pressed="false">Erase</button><button id="fit">Fit</button></div>
+  <div class="hand" id="hand" hidden><span id="handNet"></span><label class="num" for="handW">Width<input type="number" id="handW" min="0.05" step="0.05"></label><button id="hVia">Via</button><button id="hAuto">Finish for me</button><button id="hEnd">End here</button><button id="hNo">Cancel</button></div>
+  <div class="say" id="say" role="status"></div>
+</main>
+<aside id="right">
+  <div class="tabs" role="tablist"><button data-t="checks" aria-pressed="true">Checks</button><button data-t="nets" aria-pressed="false">Nets</button><button data-t="net" aria-pressed="false">Selected</button></div>
+  <section id="tChecks"><p id="sum"></p><label class="tick"><input type="checkbox" id="mine">Only nets with my tracks</label><ul class="list" id="checks"></ul></section>
+  <section id="tNets" hidden><input type="search" id="find" placeholder="Find a net" aria-label="Find a net"><ul class="list" id="nets"></ul></section>
+  <section id="tNet" hidden></section>
+</aside>
+<script id="example" type="text/plain"></script>
+<script id="exampleProject" type="application/json"></script>
+<script id="exampleClasses" type="application/json">{}</script>
+<!--APP-->
+</body>
+</html>
