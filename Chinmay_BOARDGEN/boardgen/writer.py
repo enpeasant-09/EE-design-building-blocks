@@ -161,9 +161,12 @@ class Project:
         if inst.vout is not None:
             self._set_vout(tree, inst)
         self._pullups(tree, inst)
+        if inst.scale:
+            self._set_range(tree, inst)
         self._fit(tree, inst)
         self._annotate(tree, inst.name, sid, index)
-        self._finish(tree, inst.name, f'{inst.name} - {inst.block}', b.description)
+        self._finish(tree, inst.name, f'{inst.name} - {inst.block}',
+                     b.description if not inst.scale else f'Input range changed to 0-{inst.scale["full"]:.3g} {inst.scale["unit"]} for this board')
         members = [str(sx.val(e, 'uuid')) for e in tree if isinstance(e, list) and e[0] in ('symbol', 'wire', 'junction', 'no_connect', 'netclass_flag', *library.LABELS)]
         # the group links the sheet to its design block, so that KiCad can apply the ready-made layout
         group = ['group', Q(inst.name), ['uuid', Q(self.uid('group', inst.name))], ['lib_id', Q(f'{b.family}:{b.name}')], ['members'] + [Q(m) for m in members]]
@@ -311,6 +314,21 @@ class Project:
             if free:
                 out.append((name, sh['block'], free))
         return out
+
+    def _set_range(self, tree, inst):
+        """Fits the divider resistor for the input range in the form, and says so on the sheet."""
+        c, was = inst.scale, inst.entry['scale']['resistor']
+        hit = [s for s, (a, b) in self._two_pin(library.extract_nets(tree), tree) if str(sx.prop(s, 'Value')) == was and 'GND' in a.power | b.power]
+        if len(hit) != 1:
+            raise WriteError(f'{inst.block}: expected one {was} resistor to GND, found {len(hit)}')
+        v = c['resistor']
+        self._change(inst, hit[0], v, IPN=f'RES-0603-{v}-1%', Manufacturer='Yageo', MPN1=yageo(v), **panasonic(v),
+                     Description=f'{v} 1% 0603 - range 0 to {c["full"]:.3g} {c["unit"]}')
+        head = next(t for t in sx.kids(tree, 'text') if str(t[1]).startswith(inst.block) and len(t[1]) > len(inst.block))
+        a = sx.kid(head, 'at')
+        head[1] = Q('BLOCK DEFAULT, not this board: ' + str(head[1]))
+        self._insert(tree, [text(f'THIS BOARD: 0 to {c["full"]:.3g} {c["unit"]} in, 0 to {c["out"]:.2f} V out, {v} fitted for {was}, filter {c["filter_hz"]} Hz',
+                                 float(a[1]), float(a[2]) + 2.2 * (str(head[1]).count('\n') + 1) + 5.08, str(uuid.uuid5(NS, 'range')), 2, True)])
 
     def _set_vout(self, tree, inst):
         """Programs the output voltage from the table that is printed on the block itself."""

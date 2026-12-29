@@ -21,7 +21,8 @@ From a terminal in this folder:
 
 1. **Parse** (`form.py`): every field is checked. All problems are listed at once and nothing is guessed.
 2. **Choose blocks** (`planner.py`): blocks that miss a requirement drop out. The cheapest valid set wins, where the cost
-   is the block's rank in the catalogue plus 0.05 for each part. The report says why each other block was not used.
+   is the block's rank in the catalogue plus 0.05 for each part, and 2 for each supply that the set adds to the board. The
+   report says why each other block was not used, and when a whole supply is there for one block only.
 3. **Assign processor pins** (`pins.py`): each processor is tried with the real alternate functions of its pins.
    Every PWM signal gets its own timer channel.
 4. **Build the power tree** (`power.py`): every way to feed each rail from the input or another rail is compared by
