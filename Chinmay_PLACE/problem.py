@@ -14,9 +14,9 @@ def turn(x, y, deg):
 def is_rail(n): return bool(re.match(r'^(\+|VIN|VBUS|VSYS|VBAT)', n))
 
 class Board:
-    def __init__(self, prj, corner=0, fill=None):
-        """prj: what kicad_io.read_project returns. corner: room kept free at the ends of both edge strips, for the mounting holes."""
-        self.name = prj['name']; self.parts = copy.deepcopy(prj['parts']); self.macros = prj['macros']; self.blocks = prj['blocks']; self.corner = corner; self.fill = dict(FILL, **(fill or {}))
+    def __init__(self, prj, corner=0, fill=None, label=0):
+        """prj: what kicad_io.read_project returns. corner: room kept free at the ends of both edge strips, for the mounting holes. label: room for a line of text beside the connectors."""
+        self.name = prj['name']; self.parts = copy.deepcopy(prj['parts']); self.macros = prj['macros']; self.blocks = prj['blocks']; self.corner = corner; self.label = label; self.fill = dict(FILL, **(fill or {}))
         for p in self.parts.values():
             for q in p['pads']:
                 if q['net'].startswith('unconnected-'): q['net'] = ''
@@ -98,6 +98,8 @@ class Board:
         # push everything outwards so that connectors line up with the board edge
         d = {'top': max([self.corner] + [self.edge_size(e, 'top')[1] for e in self.strip_fill(order, W)[0]]), 'bottom': max([self.corner] + [self.edge_size(e, 'bottom')[1] for e in self.strip_fill(order, W)[1]])}
         t, bt = self.strip_fill(order, W)
+        if t: d['top'] = max(d['top'], max(self.edge_size(e, 'top')[1] for e in t if e[0] != 'usb') + self.label)
+        if any(e[0] != 'usb' for e in bt): d['bottom'] = max(d['bottom'], max(self.edge_size(e, 'bottom')[1] for e in bt if e[0] != 'usb') + self.label)
         for e in t + bt:
             side = 'top' if e in t else 'bottom'; sh = d[side] - self.edge_size(e, side)[1]
             for r in (self.macros[e[1]]['parts'] if e[0] == 'usb' else [e[1]]):

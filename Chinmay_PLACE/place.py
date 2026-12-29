@@ -4,10 +4,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import problem as pb
 
 def compile_placer():
-    if os.path.exists(pb.PLACER) and os.path.getmtime(pb.PLACER) >= os.path.getmtime(os.path.join(HERE, 'placer.cpp')): return
+    """placer.exe comes with the tool. Elsewhere, or after a change to placer.cpp, it is compiled here."""
+    src = os.path.join(HERE, 'placer.cpp'); there = os.path.exists(pb.PLACER)
+    if there and (os.name == 'nt' or os.path.getmtime(pb.PLACER) >= os.path.getmtime(src)): return
     cc = next((c for c in ('g++', 'clang++') if shutil.which(c)), None)
-    if not cc: sys.exit(f'{pb.PLACER} is missing and there is no C++ compiler. Install g++, or put a compiled placer there.')
-    subprocess.run([cc, '-O3', '-std=c++17', '-o', pb.PLACER, os.path.join(HERE, 'placer.cpp')], check=True)
+    if cc: subprocess.run([cc, '-O3', '-std=c++17', '-o', pb.PLACER, src], check=True)
+    elif not there: sys.exit(f'{pb.PLACER} is missing and there is no C++ compiler. Install g++, or put a compiled placer there.')
 
 def main():
     a = argparse.ArgumentParser(description='Places a project of the board generator: floorplans its blocks and keeps the routing inside each block.')
@@ -24,7 +26,7 @@ def main():
         if prj['missing'] and o.level == 'blocks': sys.exit('no usable layout for: ' + ', '.join(prj['missing']) + '. Use --level parts, or add the layouts to the library.')
         fill = o.fill or pb.FILL[o.level]; f = os.path.join(tmp, 'p.txt'); os.makedirs(os.path.dirname(out), exist_ok=True)
         while True:                                       # a board that does not fit gets 5% more room
-            b = pb.Board(prj, corner=0 if o.no_holes else 7, fill={o.level: fill})
+            b = pb.Board(prj, corner=0 if o.no_holes else 7, fill={o.level: fill}, label=1.8)
             order = pb.fit_ring(b, f, sec=max(0.4, o.seconds / 10), repeat=True)[1]
             txt, meta = b.problem(o.level, order); open(f, 'w').write(txt); st, rows = pb.run(f, o.algorithm, o.seconds, o.seed, True)
             if st['legal']: break

@@ -82,7 +82,7 @@ def read_project(folder, lib, tmp):
         box = [f(e[i] for e in edges) for i, f in enumerate((min, min, max, max))]
         if set(pos) != refs: missing.append(f'{blk} (its layout does not match the schematic: {sorted(refs - set(pos))[:4]})'); continue
         macros[inst] = dict(pcb=where[blk], parts=pos, box=box, nets={k: v.most_common(1)[0][0] for k, v in seen.items()})
-    return dict(name=name, parts=parts, blocks=blocks, macros=macros, missing=missing, fps=fps)
+    return dict(name=name, folder=folder, parts=parts, blocks=blocks, macros=macros, missing=missing, fps=fps)
 
 # -------- board
 def write_board(prj, folder, out, W, top, bottom, pos, stamp, holes):
@@ -94,6 +94,7 @@ def write_board(prj, folder, out, W, top, bottom, pos, stamp, holes):
         if n not in nets: nets[n] = pn.NETINFO_ITEM(b, n); b.Add(nets[n])
         return nets[n]
     net('GND')
+    e = pn.PCB_SHAPE(b, pn.SHAPE_T_RECT); e.SetLayer(pn.Edge_Cuts); e.SetStart(V(0, -top)); e.SetEnd(V(W, bottom)); e.SetWidth(mm(0.1)); b.Add(e)
     def load(fid): lb, fn = fid.split(':', 1); f = pn.FootprintLoad(prj['fps'][lb], fn); f.SetFPID(pn.LIB_ID(lb, fn)); return f
     for r in sorted(prj['parts'], key=lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))):
         p = prj['parts'][r]; f = load(p['fp']); x, y, a = pos[r]
@@ -107,15 +108,13 @@ def write_board(prj, folder, out, W, top, bottom, pos, stamp, holes):
         for q in f.Pads():
             if byn.get(q.GetNumber()): q.SetNet(net(byn[q.GetNumber()]))
         f.Reference().SetTextSize(pn.VECTOR2I(mm(0.8), mm(0.8))); f.Reference().SetTextThickness(mm(0.12))
+    texts(b, prj, pos, stamp, V)
     for i, (x, y) in enumerate(holes):
         f = load('MountingHole:MountingHole_3.2mm_M3'); f.SetReference(f'H{i + 1}'); f.SetAttributes(f.GetAttributes() | pn.FP_BOARD_ONLY | pn.FP_EXCLUDE_FROM_BOM | pn.FP_EXCLUDE_FROM_POS_FILES)
         f.Reference().SetVisible(False); b.Add(f); f.SetPosition(V(x, y))
     for s, x, y, a in stamp:
-        m = prj['macros'][s]; src = pn.LoadBoard(m['pcb']); cx, cy = mm((m['box'][0] + m['box'][2]) / 2), mm((m['box'][1] + m['box'][3]) / 2); o = V(x, y); turn = round(a) % 360
-        def T(q):
-            u, v = q.x - cx, q.y - cy
-            u, v = {0: (u, v), 90: (v, -u), 180: (-u, -v), 270: (-v, u)}[turn]
-            return pn.VECTOR2I(int(o.x + u), int(o.y + v))
+        m = prj['macros'][s]; src = pn.LoadBoard(m['pcb']); cx, cy = mm((m['box'][0] + m['box'][2]) / 2), mm((m['box'][1] + m['box'][3]) / 2); o = V(x, y)
+        T = lambda q: turned(q.x - cx, q.y - cy, a, o)
         for t in list(src.GetTracks()) + [z for z in src.Zones() if z.GetNetname() != 'GND']:
             n = m['nets'].get(t.GetNetname()); kind = t.GetClass()
             if not n: continue
@@ -129,12 +128,52 @@ def write_board(prj, folder, out, W, top, bottom, pos, stamp, holes):
                     k.Outline().NewOutline(); l = t.Outline().Outline(i)
                     for j in range(l.PointCount()): q = T(l.CPoint(j)); k.Outline().Append(q.x, q.y)
             k.SetNet(net(n)); b.Add(k)
-    e = pn.PCB_SHAPE(b, pn.SHAPE_T_RECT); e.SetLayer(pn.Edge_Cuts); e.SetStart(V(0, -top)); e.SetEnd(V(W, bottom)); e.SetWidth(mm(0.1)); b.Add(e)
     ground(b, pn.B_Cu); b.Save(out)
     pro = json.load(open(os.path.join(folder, prj['name'] + '.kicad_pro'), encoding='utf-8'))
     d = pro.setdefault('board', {}).setdefault('design_settings', {}); d.setdefault('rules', {}).update(RULES)
     def rules(): json.dump(pro, open(out[:-10] + '.kicad_pro', 'w', encoding='utf-8'), indent=2)
     rules(); b = pn.LoadBoard(out); pn.ZONE_FILLER(b).Fill(b.Zones()); b.Save(out); rules()      # saving a board rewrites the project file
+
+def texts(b, prj, pos, stamp, V):
+    """Reference texts go to a free spot beside their part, or are hidden when there is none. Edge connectors get their function and pin names."""
+    fps = {f.GetReference(): f for f in b.GetFootprints()}; no = []                # taken areas, mm
+    for f in fps.values():
+        no += [sides(p.GetBoundingBox()) for p in f.Pads()] + [sides(g.GetBoundingBox()) for g in f.GraphicalItems() if g.GetLayer() == pn.F_SilkS]
+    for s, x, y, a in stamp: no += [[to_mm(q.x) - .3, to_mm(q.y) - .3, to_mm(q.x) + .3, to_mm(q.y) + .3] for q in via_spots(prj, s, x, y, a, V)]
+    edge = sides(b.GetBoardEdgesBoundingBox()) if b.GetBoardEdgesBoundingBox().GetWidth() else None
+    def free(q): return (edge is None or (q[0] > edge[0] + .3 and q[1] > edge[1] + .3 and q[2] < edge[2] - .3 and q[3] < edge[3] - .3)) and not any(q[0] < t[2] + .12 and q[2] > t[0] - .12 and q[1] < t[3] + .12 and q[3] > t[1] - .12 for t in no)
+    used = set()
+    for c in json.load(open(os.path.join(prj['folder'], 'plan.json'), encoding='utf-8')).get('connectors', []):
+        names = [p[0] for p in c['pins']]; own = [r for r, p in prj['parts'].items() if p['sheet'] == 'CONNECTORS' and r not in used and [q['net'].strip('/') for q in sorted(p['pads'], key=lambda q: int(q['num'] or 0))] == [n[1].strip('/') for n in c['pins']]]
+        if not own: continue
+        used.add(own[0]); f = fps[own[0]]; q = sides(f.GetCourtyard(pn.F_CrtYd).BBox()); down = q[1] < ORIGIN; pads = {p.GetNumber(): p.GetPosition() for p in f.Pads()}   # top strip: text below the part
+        def put(t, x, y, size, turn=0):
+            k = pn.PCB_TEXT(b); k.SetText(t); k.SetLayer(pn.F_SilkS); k.SetTextSize(pn.VECTOR2I(mm(size), mm(size))); k.SetTextThickness(mm(size * .15)); k.SetTextAngleDegrees(turn)
+            for d in range(9):
+                k.SetPosition(pn.VECTOR2I(mm(x), mm(y + (d if down else -d) * .25))); u = sides(k.GetBoundingBox())
+                if free(u): no.append(u); b.Add(k); return
+        base = q[3] + .8 if down else q[1] - .8
+        for i, n in enumerate(names):
+            if str(i + 1) in pads: put(n, to_mm(pads[str(i + 1)].x), base, 0.8 if len(names) < 5 else 0.7, 0 if len(names) < 5 else 90)
+        put(c['title'], (q[0] + q[2]) / 2, base + (1.2 if down else -1.2), 1.0)
+    for r, f in sorted(fps.items(), key=lambda k: (k[0][0] not in 'JU', k[0])):
+        t = f.Reference(); t.SetTextAngleDegrees(0); b0 = f.GetCourtyard(pn.F_CrtYd).BBox(); q = sides(b0); u = sides(t.GetBoundingBox()); w, h = u[2] - u[0], u[3] - u[1]; cx, cy = (q[0] + q[2]) / 2, (q[1] + q[3]) / 2; spots = []
+        for turn, (a, c) in ((0, (w, h)), (90, (h, w))):
+            for g in (0, .4, .9):
+                for k in (0, -.5, .5, -1, 1): spots += [(turn, cx + k, q[1] - c / 2 + .1 - g), (turn, cx + k, q[3] + c / 2 - .1 + g), (turn, q[0] - a / 2 + .1 - g, cy + k), (turn, q[2] + a / 2 - .1 + g, cy + k)]
+        for turn, x, y in spots:
+            a, c = (w, h) if turn == 0 else (h, w); z = [x - a / 2, y - c / 2, x + a / 2, y + c / 2]
+            if free(z): t.SetTextAngleDegrees(turn); t.SetPosition(pn.VECTOR2I(mm(x), mm(y))); no.append(z); break
+        else: t.SetVisible(False); t.SetPosition(pn.VECTOR2I(mm(cx), mm(cy)))
+
+def via_spots(prj, s, x, y, a, V):
+    m = prj['macros'][s]; o = V(x, y); cx, cy = mm((m['box'][0] + m['box'][2]) / 2), mm((m['box'][1] + m['box'][3]) / 2); out = []
+    for t in pn.LoadBoard(m['pcb']).GetTracks():
+        if t.GetClass() == 'PCB_VIA': q = t.GetPosition(); out.append(turned(q.x - cx, q.y - cy, a, o))
+    return out
+def turned(u, v, a, o):
+    u, v = {0: (u, v), 90: (v, -u), 180: (-u, -v), 270: (-v, u)}[round(a) % 360]
+    return pn.VECTOR2I(int(o.x + u), int(o.y + v))
 
 def ground(b, layer):
     """Ground pour over the whole board on one layer."""

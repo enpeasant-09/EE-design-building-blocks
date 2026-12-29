@@ -20,7 +20,7 @@
 using namespace std;
 using V = vector<double>;
 using VI = vector<int>;
-const double INF = 1e18;
+const double INF = 1e18, PI = 3.14159265358979323846;
 
 // ---------------------------------------------------------------- problem and cost
 struct Pin { int m; double dx, dy; int net; };          // m = -1: fixed pin at dx, dy
@@ -646,9 +646,9 @@ void quadratic(double tEnd) {
 }
 
 // ---------------------------------------------------------------- 10. electrostatic analytical placement (ePlace family)
-void electro(double tEnd) {
+void electro(double tEnd, bool once = false) {
     const int M = 32; double bx = W / M, by = H / M; static double C[M][M], Sn[M][M];
-    for (int u = 0; u < M; u++) for (int i = 0; i < M; i++) C[u][i] = cos(M_PI * u * (i + .5) / M), Sn[u][i] = sin(M_PI * u * (i + .5) / M);
+    for (int u = 0; u < M; u++) for (int i = 0; i < M; i++) C[u][i] = cos(PI * u * (i + .5) / M), Sn[u][i] = sin(PI * u * (i + .5) / M);
     double A = 0; for (int i = 0; i < N; i++) A += mw[i] * mh[i];
     do {
         double target = min(1.0, max(A / (W * H) * 1.08, 0.75 + 0.25 * U())), fill = max(0.0, W * H * target - A); double fs = sqrt(A / N); int F = min(600, int(fill / fs / fs)); fs = F ? sqrt(fill / F) : 0;
@@ -674,7 +674,7 @@ void electro(double tEnd) {
             for (int u = 0; u < M; u++) for (int v = 0; v < M; v++) { double s = 0; for (int q = 0; q < M; q++) s += C[v][q] * t[u][q]; a[u][v] = s * (u ? 2. : 1.) * (v ? 2. : 1.) / (M * M); }
             auto field = [&](double (*Cu)[M], double (*Cv)[M], bool dx, double (*E)[M]) {
                 static double z[M][M];
-                for (int u = 0; u < M; u++) for (int q = 0; q < M; q++) { double s = 0; for (int v = 0; v < M; v++) { if (!u && !v) continue; double wu = M_PI * u / W, wv = M_PI * v / H; s += a[u][v] * (dx ? wu : wv) / (wu * wu + wv * wv) * Cv[v][q]; } z[u][q] = s; }
+                for (int u = 0; u < M; u++) for (int q = 0; q < M; q++) { double s = 0; for (int v = 0; v < M; v++) { if (!u && !v) continue; double wu = PI * u / W, wv = PI * v / H; s += a[u][v] * (dx ? wu : wv) / (wu * wu + wv * wv) * Cv[v][q]; } z[u][q] = s; }
                 for (int p = 0; p < M; p++) for (int q = 0; q < M; q++) { double s = 0; for (int u = 0; u < M; u++) s += Cu[u][p] * z[u][q]; E[p][q] = s; }
             };
             field(Sn, C, true, ex); field(C, Sn, false, ey);
@@ -699,22 +699,11 @@ void electro(double tEnd) {
                 double L = ax ? H : W, z = (ax ? h : w)[i] / 2; double& v = (ax ? y : x)[i]; v = 2 * z > L ? L / 2 : min(max(v, z), L - z);
             }
             if (stop) break;
-            if (!(it & 15) && now() > tEnd) break;
+            if (!once && !(it & 15) && now() > tEnd) break;
         }
         for (int i = 0; i < N; i++) P.x[i] = x[i], P.y[i] = y[i];
         finish(P);
-    } while (now() < tEnd);
-}
-
-// ---------------------------------------------------------------- 11. electrostatic starts, each judged after its own local search
-void multiStart(double T) {
-    Best top; double slice = T * 0.08;
-    while (now() < T * 0.7) {
-        best = Best(); electro(now());                   // one start
-        if (best.c < INF) direct(best.p, now() + slice, true);
-        if (best.c < top.c || top.p.x.empty()) top = best;
-    }
-    best = top;
+    } while (!once && now() < tEnd);
 }
 
 // ----------------------------------------------------------------
@@ -723,6 +712,18 @@ void sa(const string& a, double tEnd, double hot = 1) {
     if (a == "seqpair") anneal(seqInit(), seqEval, seqMove, tEnd, hot);
     if (a == "bstar") anneal(treeInit(), treeEval, treeMove, tEnd, hot);
 }
+// ---------------------------------------------------------------- 11. several starts, each judged after its own local search
+void multiStart(double T) {
+    Best top; bool few = N <= 40;                        // few big blocks: packing is the hard part, so every other start is a B*-tree
+    for (int k = 0; now() < T * 0.75; k++) {
+        best = Best();
+        if (few && k % 2 == 0) sa("bstar", now() + T * 0.15); else electro(0, true);
+        if (best.c < INF) direct(best.p, now() + T * (few ? 0.03 : 0.07), true);
+        if (best.c < top.c || top.p.x.empty()) top = best;
+    }
+    best = top;
+}
+
 int main(int argc, char** argv) {
     if (argc > 5 && !strcmp(argv[5], "repeat")) { work = 0; argc = 5; }
     if (argc < 5) { fprintf(stderr, "usage: placer PROBLEM ALGORITHM SECONDS SEED [area]\n"); return 2; }
