@@ -172,6 +172,42 @@ class DesignRules(unittest.TestCase):
         self.assertIn('HBRIDGE1', c.exception.details[0])
 
 
+class ExtraBlocks(unittest.TestCase):
+    def doc(self, **x):
+        return {'form_version': 1, 'project': {'name': 'x'}, 'power': {'input': {'type': 'dc', 'vmin': 10, 'vnom': 12, 'vmax': 14}, 'rails': [{'voltage': 3.3}]},
+                'functions': [{'id': 'processor'}], 'extra_blocks': [{'name': 'MEM', **x}]}
+
+    def test_load_and_processor_pin(self):
+        b = next(n for n, k in sorted(CAT.lib.blocks.items()) if len(set(k.supplies) - {'GND'}) == 1 and len(set(k.labels) - set(k.supplies)) > 1 and n in CAT.entries)
+        blk = CAT.lib[b]
+        s, port = next(p for p in blk.supplies if p != 'GND'), sorted(set(blk.labels) - set(blk.supplies))[0]
+        d = self.doc(block=b, connect={s: '+3V3', port: 'MCU:gpio'}, load_ma={s: 120})
+        _, check, p = run(self, d)
+        self.assertEqual(check['errors'], [])
+        net = p.plan.inst['MEM'].nets[port]
+        self.assertTrue([x for x in p.plan.pinmap if x['net'] == net and x['pin']])
+        self.assertIn(('MEM', 120), p.plan.rails['+3V3']['loads'])
+        del d['extra_blocks'][0]['load_ma']
+        d['extra_blocks'][0]['connect'][s] = '+3V3'
+        entry = CAT.entries.pop(b, None)
+        try:
+            self.assertTrue([w for w in run(self, d)[2].plan.warnings if w.startswith('MEM: The current')])
+        finally:
+            if entry:
+                CAT.entries[b] = entry
+        for bad in ({'connect': {s: 'MCU:gpio'}}, {'connect': {s: '+3V3', port: 'MCU:dac'}}, {'connect': {s: '+3V3'}, 'load_ma': {'NOPE': 1}}):
+            with self.assertRaises(form.FormError):
+                form.parse(self.doc(block=b, **bad), CAT)
+
+    def test_sheet_with_many_supply_symbols(self):
+        name = 'FPGA_ARTIX7_35T'
+        if name not in CAT.lib:
+            self.skipTest('block missing')
+        con = {s: '+3V3' if s == '+3V3' else 'F_' + s.strip('+') for s in CAT.lib[name].supplies if s != 'GND'}
+        _, check, p = run(self, self.doc(block=name, connect=con))
+        self.assertFalse([e for e in check['errors'] if 'is used' in e])
+
+
 class Optimizations(unittest.TestCase):
     GOOD = {'change': 'Use one capacitor', 'parts': [], 'blocks': [], 'saves': '1 fewer BOM line', 'gives_up': 'nothing', 'check': 'the voltage rating'}
 

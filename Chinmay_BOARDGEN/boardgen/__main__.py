@@ -59,7 +59,9 @@ def main(argv=None):
             print(f'\nPossible optimizations. {headline(a)}')
             print('\n'.join(f'  - {p["change"]}: {p["saves"]}' for p in a['proposals']) or '  none')
             if 'tokens' in a:
-                print(f'  ({a["through"]}: {a["tokens"]["input_tokens"]} tokens in, {a["tokens"]["output_tokens"]} out, {len(a["dropped"])} proposals dropped by the check)')
+                t = a['tokens']
+                print(f'  ({a["through"]}: {t["input_tokens"]} tokens in, of which {t.get("cache_write_tokens", 0)} cache writes and {t.get("cache_read_tokens", 0)} cache reads, {t["output_tokens"]} out'
+                      + (f', {t["list_price_usd"]:.3f} USD at list price' if 'list_price_usd' in t else '') + f'. {len(a["dropped"])} proposals dropped by the check)')
         print('\nResult', digest(files)[:16])
         if o.cmd == 'generate':
             folder = os.path.abspath(os.path.join(o.out, project.name))

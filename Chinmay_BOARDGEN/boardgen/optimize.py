@@ -239,7 +239,11 @@ def _ask_cli(exe, prompt):
     if not isinstance(doc, dict) or doc.get('is_error') or r.returncode:
         raise NoAnswer('Claude Code: ' + _clean(doc.get('result') or doc.get('subtype') or 'error' if isinstance(doc, dict) else 'error', 160))
     u = doc.get('usage') or {}
-    used = {'input_tokens': sum(int(u.get(k) or 0) for k in ('input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens')), 'output_tokens': int(u.get('output_tokens') or 0)}
+    n = lambda k: int(u.get(k) or 0)
+    used = {'input_tokens': n('input_tokens') + n('cache_creation_input_tokens') + n('cache_read_input_tokens'), 'output_tokens': n('output_tokens'),
+            'cache_write_tokens': n('cache_creation_input_tokens'), 'cache_read_tokens': n('cache_read_input_tokens')}
+    if isinstance(doc.get('total_cost_usd'), (int, float)):
+        used['list_price_usd'] = round(doc['total_cost_usd'], 4)       # as Claude Code reports it. A subscription is not billed by this
     return doc.get('structured_output') or _json(doc.get('result')), 'Claude Code', used
 
 

@@ -119,6 +119,10 @@ class Project:
             c = Counter(str(sx.prop(s, 'Reference')).rstrip('?0123456789') for s in sx.kids(self.cat.lib[i.block].tree, 'symbol'))
             most = max([most] + [v for k, v in c.items() if not k.startswith('#')])
         self.ref_step = 100 if most < 100 else 1000
+        # supply symbols are counted apart: a large processor or FPGA sheet has more of them than of any part
+        pwr = [sum(lib_name(s) in power_symbols(sx.kid(self.cat.lib[i.block].tree, 'lib_symbols')) for s in sx.kids(self.cat.lib[i.block].tree, 'symbol')) for i in real]
+        pwr.append(sum(n in self.global_nets for c in self.plan.connectors for _, n in c['pins']))
+        self.pwr_step = self.ref_step if max(pwr) < 90 else max(1000, self.ref_step)
         for k, i in enumerate(real, 1):
             self._block_sheet(i, k)
         self._connector_sheet(len(real) + 1)
@@ -231,7 +235,7 @@ class Project:
             if prefix.startswith('#') or lib_name(s) in ports:
                 prefix = '#FLG' if library.is_flag(s) else '#PWR'
                 count[prefix] += 1
-                ref = f'{prefix}{index * self.ref_step + count[prefix]:03d}'
+                ref = f'{prefix}{index * self.pwr_step + count[prefix]:03d}'
             else:
                 pack = next((q for q in open_units.get(group, []) if unit not in q[1]), None)
                 if pack is None:
@@ -428,7 +432,7 @@ class Project:
             pwr[0] += 1
             lib = 'power:GND' if net == 'GND' else 'power:+3V3'
             used.add(lib)
-            items.append(self._stock_symbol(lib, px, py, f'#PWR{step + pwr[0]:03d}', net, sid, uid))
+            items.append(self._stock_symbol(lib, px, py, f'#PWR{index * self.pwr_step + pwr[0]:03d}', net, sid, uid))
         for k, c in enumerate(cons, 1):
             n = len(c['pins'])
             screw = c['style'] == 'terminal' and 2 <= n <= 16
@@ -557,7 +561,7 @@ class Project:
         if not any(str(s[1]) == 'power:PWR_FLAG' for s in sx.kids(lib, 'symbol')):
             lib.append(copy.deepcopy(self.stock['power:PWR_FLAG']))
         sh['nflag'] = sh.get('nflag', 0) + 1
-        ref = f'#FLG{(list(self.sheets).index(name) + 1) * self.ref_step + 90 + sh["nflag"]:03d}'
+        ref = f'#FLG{(list(self.sheets).index(name) + 1) * self.pwr_step + 90 + sh["nflag"]:03d}'
         f = self._stock_symbol('power:PWR_FLAG', float(a[1]), float(a[2]), ref, 'PWR_FLAG', sh['uuid'], self.uid('flag', name, labels[0]))
         self._insert(sh['tree'], [f])
 

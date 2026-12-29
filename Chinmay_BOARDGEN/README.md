@@ -53,7 +53,13 @@ would list every unused processor pin.
 
 ## Add a block
 
-Any block can be placed by name in the form under "Place any other block". To let the tool choose a new block by itself,
+Any block can be placed by name in the form under "Place any other block":
+
+    {"block": "FPGA_ICE40UP5K", "name": "FPGA", "load_ma": {"+3V3": 60},
+     "connect": {"+3V3": "+3V3", "FPGA_CRESET_N": "MCU:gpio"}}
+
+`load_ma` puts its current in the power budget. A net name of `MCU:gpio`, `MCU:int`, `MCU:pwm` or `MCU:adc` takes any free
+processor pin of that kind. The tool does not check other needs of such a block, such as straps. To let the tool choose a new block by itself,
 put `<block>.boardgen.json` next to its `.kicad_sch`:
 
     {"function": "eeprom", "rank": 2, "params": {"kbit": 256},

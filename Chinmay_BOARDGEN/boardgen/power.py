@@ -143,6 +143,10 @@ def solve_tree(regs, vin, rails):
             if direct is None:
                 rs = regs.reasons(vin['vmin'], vin['vnom'], vin['vmax'], volts, round(amps, 5))
                 why.append(f'{n} at {amps:.2f} A from {vin["vmin"]:g} to {vin["vmax"]:g} V:')
+                if rs and all('VOUT table' in r['why'] for r in rs):
+                    rs = []
+                    why.append(f'no regulator block in the library can be set to {volts:g} V. Add one, or take this supply from a block that makes it')
+                    continue
                 why += [f'{r["block"]}: {r["why"]}' for r in rs] or ['no regulator block in the library']
         if not why:
             why.append(f'the input current would be above the {vin["imax_a"]:g} A limit of the input')

@@ -6,7 +6,7 @@ from collections import OrderedDict
 
 from . import pins as pinlib
 from .power import PowerError, Regulators, solve_tree
-from .form import rail_name
+from .form import PIN, rail_name
 
 
 class PlanError(Exception):
@@ -173,6 +173,8 @@ class Planner:
         signals = [(n, l) for n, _, b in picks for l in ent[b].get('analog', {}).get('out', [])]
         for n, l in signals[len(chans):]:
             req.append((f'{n}/{l}', 'adc', ('x',)))
+        for x in self.form['extra_blocks']:
+            req += [(f'extra {x["name"]}/{port}', PIN[net], ('x',)) for port, net in x['connect'].items() if net in PIN]
         return req, bus
 
     def choose(self):
@@ -474,8 +476,11 @@ class Planner:
         for x in self.form['extra_blocks']:
             name = x['name'] if x['name'].upper() not in known and not x['name'].upper().startswith('REG_') else x['name'] + '_X'
             i = self.inst[name] = Instance(name, x['block'], {})
-            i.nets.update(x['connect'])
-            i.extra = True
+            for port, net in x['connect'].items():
+                i.nets[port] = net if net not in PIN else f'{name}_{suffix(port)}'
+                if net in PIN:
+                    self.pin(f'extra {x["name"]}/{port}', 'x', i.nets[port], f'{name} {port}')
+            i.extra, i.load = True, x['load_ma']
 
     def _field(self):
         merged = OrderedDict()
@@ -546,6 +551,28 @@ class Planner:
                 else:
                     rails[net]['ma'] += ma
                     rails[net]['loads'].append((i.name, ma))
+        for i in self.inst.values():
+            if not getattr(i, 'extra', False):
+                continue
+            # the form gives the current of an extra block. Without it, the catalogue may know the block
+            known = {**{p: s['ma'] for p, s in self.cat.entries.get(i.block, {}).get('supply', {}).items()}, **i.load}
+            by, open_ = OrderedDict(), []
+            for p in sorted(set(self.cat.lib[i.block].supplies) - {'GND'}):
+                net = i.nets.get(p)
+                if net != vname and net not in rails:
+                    continue                                  # another block makes this supply
+                if p in known:
+                    by[net] = by.get(net, 0) + known[p]
+                else:
+                    open_.append(f'{p} ({net})')
+            for net, ma in by.items():
+                if net == vname:
+                    direct.append((i.name, ma))
+                else:
+                    rails[net]['ma'] += ma
+                    rails[net]['loads'].append((i.name, ma))
+            if open_:
+                self.warnings.append(f'{i.name}: The current from {", ".join(open_)} is not known, so it is not in the power budget. Give it in the form as the load of this block.')
         for c in self.connectors:
             c['pins'] = [(t, n[0].nets[n[1]] if isinstance(n, tuple) else n) for t, n in c['pins']]
         regs = Regulators(self.cat, self.avoid, self.prefer, self.form['environment']['ambient_max_c'], pw['margin_pct'], pw['optimise_for'])

@@ -32,7 +32,7 @@ function complete(f) {
     power: { ...p, input: { type: 'dc', ...o(p.input) }, rails: l(p.rails).map(o), optimise_for: p.optimise_for ?? 'balanced', margin_pct: p.margin_pct ?? 25 },
     functions: l(f.functions).map(o).map(x => ({ ...x, count: x.count ?? 1, where: { ...o(x.where) } })),
     preferences: { avoid: [...l(o(f.preferences).avoid)], prefer: [...l(o(f.preferences).prefer)] },
-    extra_blocks: l(f.extra_blocks).map(o).map(x => ({ ...x, connect: { ...o(x.connect) } })),
+    extra_blocks: l(f.extra_blocks).map(o).map(x => ({ ...x, connect: { ...o(x.connect) }, load_ma: { ...o(x.load_ma) } })),
   };
 }
 
@@ -162,12 +162,13 @@ function advanced() {
         const el = input(x.connect, p, { placeholder: ports.supplies.includes(p) ? 'net, required' : 'net' });
         el.addEventListener('input', () => { if (el.value === '') { delete x.connect[p]; changed(); } });
         return field(p, el);
-      })));
+      }),
+      ports.supplies.map(p => field(`Load on ${p}, mA`, input(x.load_ma, p, { type: 'number', placeholder: 'unknown' })))));
   });
   return h('section', {}, h('h2', {}, 'Block preferences'), h('div', { class: 'fields' },
     h('div', { class: 'wide' }, field('Never use', add('avoid')), tags('avoid')), h('div', { class: 'wide' }, field('Prefer', add('prefer')), tags('prefer'))),
-  h('h3', {}, 'Place any other block from the library and name its nets yourself.'), extras,
-  field('Add a block', h('select', { onchange: e => { form.extra_blocks.push({ block: e.target.value, connect: {} }); changed(); render(); } },
+  h('h3', {}, 'Place any other block from the library and name its nets yourself. The net MCU:gpio, MCU:int, MCU:pwm or MCU:adc means any free processor pin of that kind.'), extras,
+  field('Add a block', h('select', { onchange: e => { form.extra_blocks.push({ block: e.target.value, connect: {}, load_ma: {} }); changed(); render(); } },
     h('option', { value: '' }, 'Choose from all blocks'), Object.keys(setup.ports).sort().map(n => h('option', { value: n }, n)))));
 }
 

@@ -16,7 +16,8 @@ POWER = {'input', 'rails', 'optimise_for', 'margin_pct'}
 INPUT = {'type', 'vmin', 'vnom', 'vmax', 'imax_a', 'reverse_protection'}
 RAIL = {'name', 'voltage', 'extra_load_ma'}
 FUNC = {'id', 'count', 'where', 'use'}
-EXTRA = {'block', 'name', 'connect'}
+EXTRA = {'block', 'name', 'connect', 'load_ma'}
+PIN = {'MCU:gpio': 'gpio', 'MCU:int': 'int', 'MCU:pwm': 'pwm', 'MCU:adc': 'adc'}      # a net in extra_blocks that means "any free processor pin"
 PREF = {'avoid', 'prefer'}
 OPT = ('balanced', 'efficiency', 'parts')
 USB_INPUT = {'type': 'usb_c', 'vmin': 4.75, 'vnom': 5.0, 'vmax': 5.25}
@@ -208,14 +209,18 @@ def parse(doc, catalog):
         for port, net in con.items():
             if port not in ports:
                 p.append(f'{w}.connect: {b} has no port {port!r}. It has: ' + ', '.join(sorted(ports)))
+            elif isinstance(net, str) and net in PIN and port not in blk.supplies:
+                good[port] = net
             elif not isinstance(net, str) or not re.fullmatch(r'[+A-Za-z0-9_.~-]{1,40}', net):
-                p.append(f'{w}.connect.{port} must be a net name')
+                p.append(f'{w}.connect.{port} must be a net name, or ' + ', '.join(PIN) + ' for a free processor pin')
             else:
                 good[port] = net
         for s in blk.supplies:
             if s != 'GND' and s not in good:
                 p.append(f'{w}.connect: supply {s!r} of {b} needs a net')
-        extras.append({'block': b, 'name': nm, 'connect': dict(sorted(good.items()))})
+        load = _obj(p, f'{w}.load_ma', x.get('load_ma'), set(blk.supplies) - {'GND'})
+        load = {s: _num(p, f'{w}.load_ma', s, load, 0, 50000) for s in sorted(load) if s in blk.supplies}
+        extras.append({'block': b, 'name': nm, 'connect': dict(sorted(good.items())), 'load_ma': {s: v for s, v in load.items() if v is not None}})
     out['extra_blocks'] = sorted(extras, key=lambda x: x['name'])
     if p:
         raise FormError(p)
