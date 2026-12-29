@@ -1,0 +1,118 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_ISENSE_LO",
+ "family": "Chinmay_OPAMP",
+ "description": "Low-side current sense, 10 mOhm shunt and gain 49.9, 0.5 V per amp, one-way or two-way. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["Join ISL_RTN and GND at one point.", "Tie ISL_VREF to GND for one-way current."],
+ "model": {"supplies": {"VDDA": {"min": 3.0, "nom": 5, "max": 5.5, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ISL_LOAD", "ISL_OUT", "ISL_RTN", "ISL_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.shunt.10-mohm",
+   "title": "Sense resistor 10 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["ISL_LOAD", "ISL_RTN"]],
+    "parts": ["R 10mR (ISL_LOAD to ISL_RTN)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.0097, "nom": 0.01, "max": 0.0103, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part."}
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.zero",
+   "title": "Output without current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["No load current."],
+   "measure": {"quantity": "voltage", "nets": ["ISL_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 10, "unit": "mV"},
+   "basis": {"kind": "block-notes", "text": "10 uV offset times 50, and the lowest output level of the op amp."}
+  },
+  {
+   "id": "f.gain",
+   "title": "Output at 1.000 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pass 1.000 A from ISL_LOAD to ISL_RTN."],
+   "measure": {"quantity": "voltage", "nets": ["ISL_OUT"], "reference": "GND", "instrument": "electronic load and multimeter"},
+   "limits": {"min": 0.483, "nom": 0.499, "max": 0.515, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "0.499 V per A. Limits: 1 % shunt, 1 % resistors, meter."}
+  },
+  {
+   "id": "f.gain-high",
+   "title": "Output at 5.00 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pass 5.00 A for less than 10 s."],
+   "measure": {"quantity": "voltage", "nets": ["ISL_OUT"], "reference": "GND", "instrument": "electronic load and multimeter"},
+   "limits": {"min": 2.42, "nom": 2.495, "max": 2.57, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "0.499 V per A with 3 %."}
+  },
+  {
+   "id": "f.bandwidth",
+   "title": "Corner frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply a small sine to ISL_LOAD. Read the output at a low frequency.", "Raise the frequency until the output is 0.707 of that."],
+   "measure": {"quantity": "frequency", "nets": ["ISL_OUT"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"min": 3.29, "nom": 4.7, "max": 6.11, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "Simulated value in the notes. Drive a current of 1 A with 0.2 A of ripple."}
+  },
+  {
+   "id": "f.thermal",
+   "title": "Shunt temperature at 5 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run 5 A for 10 minutes. Subtract the room temperature."],
+   "measure": {"quantity": "temperature rise", "nets": ["ISL_LOAD"], "reference": "GND", "instrument": "thermal camera or thermocouple"},
+   "limits": {"max": 50, "unit": "K"},
+   "basis": {"kind": "rule-of-thumb", "text": "0.25 W in the shunt."},
+   "hazard": "5 A: use short, thick wires."
+  }
+ ]
+}

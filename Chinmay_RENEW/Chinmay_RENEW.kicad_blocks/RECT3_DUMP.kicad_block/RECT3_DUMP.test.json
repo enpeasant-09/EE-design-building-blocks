@@ -1,0 +1,201 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RECT3_DUMP",
+ "family": "Chinmay_RENEW",
+ "description": "Three-phase Schottky rectifier and dump-load controller for wind and pico hydro, 12 V (24 V by one resistor), 5 A, with a dump-failed alarm. LM393, TL431 and discrete parts only. Power ports GEN_DC and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["Use a bench supply first, then the generator with the dump resistor fitted."],
+ "hazards": ["Never run a turbine without a load: it overspeeds.", "The dump resistor gets very hot at full power."],
+ "model": {
+  "supplies": {
+   "GEN_DC": {"min": 9, "nom": 12.8, "max": 14.2, "limit_ma": 500},
+   "R3D_REF": {"min": 2.44, "nom": 2.495, "max": 2.55, "source": "block", "basis": "TL431 reference, 2 %."},
+   "R3D_VDD": {"source": "block"}
+  },
+  "skip": ["R3D_SENSE", "R3D_SENSE_OV", "R3D_DRV", "R3D_DUMP_SW", "R3D_FAULT_N"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.gen-dc",
+   "title": "GEN_DC is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["GEN_DC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "max": 59860, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 57.01 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.r3d-ref",
+   "title": "R3D_REF is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["R3D_REF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 739900, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 704.7 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.r3d-vdd",
+   "title": "R3D_VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["R3D_VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 735000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 700 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.r3d-drv",
+   "title": "R3D_DRV to GND: 690 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["R3D_DRV"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 345000, "nom": 690000, "max": 724500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.r3d-fault-n",
+   "title": "R3D_FAULT_N to R3D_REF: 340 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["R3D_FAULT_N"], "reference": "R3D_REF", "instrument": "multimeter"},
+   "limits": {"min": 170000, "nom": 340000, "max": 357000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.r3d-sense",
+   "title": "R3D_SENSE to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["R3D_SENSE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5005, "nom": 10010, "max": 10510, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.r3d-sense-ov",
+   "title": "R3D_SENSE_OV to GND: 9.1 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["R3D_SENSE_OV"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4550, "nom": 9100, "max": 9555, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["R3D_DUMP_SW", "R3D_FAULT_N", "R3D_GEN_A", "R3D_GEN_B", "R3D_GEN_C"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.gen-dc",
+   "title": "GEN_DC voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["GEN_DC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 9, "nom": 12.8, "max": 14.2, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.r3d-ref",
+   "title": "R3D_REF voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["R3D_REF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.44, "nom": 2.495, "max": 2.55, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "TL431 reference, 2 %."}
+  },
+  {
+   "id": "f.dump-on",
+   "title": "Dump load switches on",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["100 ohm from GEN_DC to R3D_DUMP_SW. Raise the supply slowly until R3D_DUMP_SW falls."],
+   "measure": {"quantity": "voltage", "nets": ["GEN_DC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 14.0, "nom": 14.4, "max": 14.8, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "2.495 V x (1 + R3/10.01k + R3/680k)."}
+  },
+  {
+   "id": "f.dump-off",
+   "title": "Dump load switches off",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Lower the supply until R3D_DUMP_SW rises."],
+   "measure": {"quantity": "voltage", "nets": ["GEN_DC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 13.2, "nom": 13.6, "max": 14.0, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "13.6 V."}
+  },
+  {
+   "id": "f.fault",
+   "title": "Fault output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["10 kohm from R3D_FAULT_N to 3.3 V. Raise the supply until it goes low."],
+   "measure": {"quantity": "voltage", "nets": ["GEN_DC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 14.4, "nom": 15.0, "max": 15.8, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "About 15 V."}
+  },
+  {
+   "id": "f.rectifier",
+   "title": "Drop of a diode pair at 5 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "5 A DC into R3D_GEN_A, load from GEN_DC back to R3D_GEN_B. Read R3D_GEN_A to GEN_DC, and R3D_GEN_B to GND, and add them.",
+    "Repeat with the other phases."
+   ],
+   "measure": {"quantity": "voltage", "nets": ["R3D_GEN_A"], "reference": "GEN_DC", "instrument": "multimeter"},
+   "limits": {"min": 0.5, "nom": 0.8, "max": 1.1, "unit": "V"},
+   "basis": {"kind": "rule-of-thumb", "text": "Two Schottky diodes at 5 A."},
+   "hazard": "The diodes lose about 0.9 W each."
+  }
+ ]
+}

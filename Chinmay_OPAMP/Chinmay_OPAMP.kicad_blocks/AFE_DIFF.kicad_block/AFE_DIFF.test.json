@@ -1,0 +1,142 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_DIFF",
+ "family": "Chinmay_OPAMP",
+ "description": "Difference amplifier, gain 10, 0.1 % resistors, reference input. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "VDDA": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 20},
+   "DA_VREF": {"min": 2.495, "nom": 2.5, "max": 2.505, "limit_ma": 20, "tol_pct": 0.2, "note": "Applied from outside, from a low-impedance reference."}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.da-vref",
+   "title": "DA_VREF is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["DA_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.da-in-p",
+   "title": "DA_IN_P to DA_VREF: 110 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["DA_IN_P"], "reference": "DA_VREF", "instrument": "multimeter"},
+   "limits": {"min": 55000, "nom": 110000, "max": 115500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["DA_IN_N", "DA_IN_P", "DA_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["DA_IN_P", "DA_IN_N"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.da-vref",
+   "title": "DA_VREF voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["DA_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.495, "nom": 2.5, "max": 2.505, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside, from a low-impedance reference."
+  },
+  {
+   "id": "v.node.da-in-p",
+   "title": "DA_IN_P and 1 more: pulled up, 2.5 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["DA_IN_P", "OPA333.+"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.25, "nom": 2.5, "max": 2.575, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to DA_VREF 2.5 V."}
+  },
+  {
+   "id": "f.gain",
+   "title": "Output for 100.0 mV",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 100.0 mV between DA_IN_P and DA_IN_N, with DA_IN_N at DA_VREF.", "Read DA_OUT to DA_VREF."],
+   "measure": {"quantity": "voltage", "nets": ["DA_OUT"], "reference": "DA_VREF", "instrument": "precision voltage source and multimeter"},
+   "limits": {"min": 0.98, "nom": 1.0, "max": 1.02, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "Gain 10 with 0.2 %, plus the offset of the op amp."}
+  },
+  {
+   "id": "f.common-mode",
+   "title": "Common-mode rejection",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Join both inputs. Move them from 0.5 V to 4.5 V. Read the change of the output."],
+   "measure": {"quantity": "voltage change", "nets": ["DA_OUT"], "reference": "GND", "instrument": "precision voltage source and multimeter"},
+   "limits": {"max": 8, "unit": "mV"},
+   "basis": {"kind": "block-notes", "text": "At least 69 dB at gain 10: 4 V x 10 / 2800 = 14 mV worst case, 8 mV for a usual board."}
+  },
+  {
+   "id": "f.bandwidth",
+   "title": "Corner frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply a small sine to DA_IN_P. Read the output at a low frequency.", "Raise the frequency until the output is 0.707 of that."],
+   "measure": {"quantity": "frequency", "nets": ["DA_OUT"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"min": 7.7, "nom": 11, "max": 14.3, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "Simulated value in the notes."}
+  }
+ ]
+}

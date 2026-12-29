@@ -1,0 +1,118 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "EEPROM_I2C_64Kb_M24C64",
+ "family": "Chinmay_EEPROM",
+ "description": "64Kb (8Kx8) I2C EEPROM, 1 MHz, 1.8-5.5 V, SO8N M24C64-RMN6TP I2C EEPROM block with decoupling, address straps, WP and bus pull-up provision. parameter / event-log storage, 1 MHz I2C.",
+ "status": "draft",
+ "setup": ["The pull-ups of the bus are not fitted in this block. Use the pull-ups of the host, or 4.7 kohm to VDD."],
+ "model": {"supplies": {"VDD": {"min": 1.8, "nom": 3.3, "max": 5.5, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.wp",
+   "title": "WP to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["SCL", "SDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.8, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.e0",
+   "title": "E0 and 3 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["E0", "E1", "E2", "WP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.address",
+   "title": "Answers at I2C address 0x50",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the bus from 0x08 to 0x77."],
+   "measure": {"quantity": "data", "nets": ["SCL", "SDA"], "instrument": "logic analyser or host firmware"},
+   "expect": "ACK at 0x50, no ACK at the free addresses.",
+   "basis": {"kind": "block-notes", "text": "Address straps as fitted in the block."}
+  },
+  {
+   "id": "f.write-read",
+   "title": "Write, power off, read back",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Save the content first.",
+    "Write 0x55, 0xAA and a counter pattern over 32 bytes at the end of the memory.",
+    "Remove power for 10 s. Read back and compare."
+   ],
+   "measure": {"quantity": "data", "nets": ["SDA", "SCL"], "instrument": "logic analyser or host firmware"},
+   "expect": "The data are the same after 10 s without power.",
+   "basis": {"kind": "rule-of-thumb", "text": "Checks every data line, the write enable and the retention."}
+  },
+  {
+   "id": "f.edges",
+   "title": "Rise time of the I2C lines",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run the bus at 1000 kHz.", "Measure from 30 % to 70 % of the supply."],
+   "measure": {"quantity": "time", "nets": ["SCL", "SDA"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 120, "unit": "ns"},
+   "basis": {"kind": "data-sheet", "text": "I2C limit at 1000 kHz. A longer time needs a smaller pull-up or less capacitance."}
+  },
+  {
+   "id": "f.write-protect",
+   "title": "WP blocks writing",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Drive WP high.", "Write a different byte. Read it back."],
+   "measure": {"quantity": "data", "nets": ["WP", "SDA"], "instrument": "logic analyser or host firmware"},
+   "expect": "The old data are still there.",
+   "basis": {"kind": "block-notes", "text": "The 10 kohm resistor keeps writing enabled until the host drives WP high."}
+  }
+ ]
+}

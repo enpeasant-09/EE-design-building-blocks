@@ -1,0 +1,143 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RS485_THVD1451",
+ "family": "Chinmay_RS485",
+ "description": "THVD1451 full-duplex 50 Mbit/s RS-485/RS-422 transceiver with EMC_RS485 front ends on both pairs.",
+ "status": "draft",
+ "setup": ["The termination and bias resistors are not fitted. Add the 54 ohm load by hand and remove it afterwards."],
+ "model": {"supplies": {"VCC_485": {"min": 3.0, "nom": 3.3, "max": 5.5, "limit_ma": 150}}},
+ "tests": [
+  {
+   "id": "z.rail.vcc-485",
+   "title": "VCC_485 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VCC_485"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["A", "A_X", "B", "B_X", "RS485_DI", "RS485_RO", "Y", "Y_X", "Z", "Z_X"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["A", "B"], ["A_X", "B_X"], ["Y", "Z"], ["Y_X", "Z_X"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-rs485-120d-3ns",
+   "title": "Trace impedance DIFF_RS485_120D_3ns: 120 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["A", "A_X", "B", "B_X", "Y", "Y_X", "Z", "Z_X"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 108, "nom": 120, "max": 132, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (120 ohm: block notes. TI THVD1450 differential edge 3 ns typical at 50 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-rs485ttl-50s-2ns",
+   "title": "Trace impedance SE_RS485TTL_50S_2ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["RS485_DI", "RS485_RO"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Logic side of the RS-485 transceiver, 2 ns typical.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vcc-485",
+   "title": "VCC_485 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VCC_485"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.vod-high",
+   "title": "Driver output, DI high",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Put 54 ohm between Y and Z.", "Hold RS485_DI high.", "Read Y minus Z."],
+   "measure": {"quantity": "voltage", "nets": ["Y"], "reference": "Z", "instrument": "multimeter"},
+   "limits": {"min": 1.5, "max": 3.3, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "RS-485: at least 1.5 V into 54 ohm."}
+  },
+  {
+   "id": "f.vod-low",
+   "title": "Driver output, DI low",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["The same with RS485_DI low."],
+   "measure": {"quantity": "voltage", "nets": ["Y"], "reference": "Z", "instrument": "multimeter"},
+   "limits": {"min": -3.3, "max": -1.5, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "RS-485: at least 1.5 V into 54 ohm, the other way round."}
+  },
+  {
+   "id": "f.failsafe",
+   "title": "Receiver output with an open bus",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Leave A and B open.", "Read RS485_RO."],
+   "measure": {"quantity": "voltage", "nets": ["RS485_RO"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VCC_485", "min_pct": -15, "max_pct": 2, "nom": 3.3, "min": 2.805, "max": 3.366},
+   "basis": {"kind": "block-notes", "text": "The transceiver has a built-in fail-safe: open, shorted or idle bus reads high."}
+  },
+  {
+   "id": "f.loop",
+   "title": "Loop at full speed",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Wire Y to A and Z to B.", "Send 1 Mbyte at the highest baud rate of the host. Compare RO with DI."],
+   "measure": {"quantity": "data", "nets": ["RS485_DI", "RS485_RO"], "instrument": "logic analyser or host firmware"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "No difference between sent and received data."}
+  }
+ ]
+}

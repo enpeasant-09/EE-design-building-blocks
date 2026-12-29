@@ -1,0 +1,76 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_SAW_BPF",
+ "family": "Chinmay_RF",
+ "description": "SAW band-pass filter 863-870 MHz, 3x3 mm, 50 ohm. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "setup": ["Calibrate the network analyser at the end of its cables. Solder short coaxial leads to the ports, or use the connector."],
+ "hazards": ["+10 dBm at most at the input."],
+ "model": {"supplies": {}},
+ "tests": [
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["SW_IN", "SW_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-rf900-50s-380ps",
+   "title": "Trace impedance SE_RF900_50S_380ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["DNP.1", "DNP.1#2", "SW_IN", "SW_OUT"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm (100 ohm differential). 868/915 MHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "f.pass",
+   "title": "Insertion loss at 866.5 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure S21 and enter it as a positive value."],
+   "measure": {"quantity": "insertion loss", "nets": ["SW_IN", "SW_OUT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"nom": 2.3, "max": 4.0, "unit": "dB"},
+   "basis": {"kind": "block-notes", "text": "2.3 dB typical, plus the board and the spread."}
+  },
+  {
+   "id": "f.stop",
+   "title": "Attenuation at 800 MHz and 930 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the lower of the two values."],
+   "measure": {"quantity": "insertion loss", "nets": ["SW_IN", "SW_OUT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 30, "nom": 40, "unit": "dB"},
+   "basis": {"kind": "rule-of-thumb", "text": "SAW filters of this class reach 40 dB. Compare with the data sheet of the fitted part."}
+  },
+  {
+   "id": "f.match",
+   "title": "Return loss at 866.5 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure S11 at 866.5 MHz with 50 ohm at the other ports. Enter the value without the minus sign."],
+   "measure": {"quantity": "return loss", "nets": ["SW_IN", "SW_OUT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 8, "unit": "dB"},
+   "basis": {"kind": "rule-of-thumb", "text": "10 dB or more: less than 10 % of the power is reflected."}
+  }
+ ]
+}

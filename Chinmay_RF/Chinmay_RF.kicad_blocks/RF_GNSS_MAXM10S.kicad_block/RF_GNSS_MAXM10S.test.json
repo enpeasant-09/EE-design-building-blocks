@@ -1,0 +1,129 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_GNSS_MAXM10S",
+ "family": "Chinmay_RF",
+ "description": "GNSS receiver module MAX-M10S with active antenna supply. Power ports +3V3 and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"+3V3": {"min": 3.0, "nom": 3.3, "max": 3.6, "limit_ma": 100}}, "skip": ["GN_VRF", "GN_VB"]},
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["GN_EXTINT", "GN_LNA_EN", "GN_PPS", "GN_RESET_N", "GN_RF", "GN_RXD", "GN_SCL", "GN_SDA", "GN_TXD", "GN_VRF"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["GN_ANT", "GN_VB"]], "parts": ["L 68nH (GN_ANT to GN_VB)"], "instrument": "multimeter"},
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "z.trace.se-gnss-50s-220ps",
+   "title": "Trace impedance SE_GNSS_50S_220ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["GN_ANT", "GN_RF"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. 1575 MHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.uart",
+   "title": "NMEA text on the UART",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["9600 baud, 8N1."],
+   "measure": {"quantity": "data", "nets": ["GN_TXD"], "instrument": "USB to UART adapter, 3.3 V"},
+   "expect": "Lines that start with $GN or $GP, once per second.",
+   "basis": {"kind": "block-notes", "text": "9600 baud after delivery."}
+  },
+  {
+   "id": "f.antenna-supply",
+   "title": "Supply of the active antenna",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the active antenna (10 to 30 mA)."],
+   "measure": {"quantity": "voltage", "nets": ["GN_ANT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.8, "nom": 3.1, "max": 3.35, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "3.3 V minus 10 ohm times the antenna current."}
+  },
+  {
+   "id": "f.fix",
+   "title": "First position after a cold start",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Antenna with a free view of the sky. Cold start."],
+   "measure": {"quantity": "time", "nets": ["GN_TXD"], "reference": "GND", "instrument": "USB to UART adapter"},
+   "limits": {"nom": 30, "max": 90, "unit": "s"},
+   "basis": {"kind": "rule-of-thumb", "text": "About 30 s with an open sky."}
+  },
+  {
+   "id": "f.level",
+   "title": "Signal level of the satellites",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the C/N0 of the four strongest satellites in the GSV lines."],
+   "measure": {"quantity": "signal to noise", "instrument": "u-center or a NMEA viewer"},
+   "limits": {"min": 38, "nom": 42, "unit": "dB-Hz"},
+   "basis": {"kind": "rule-of-thumb", "text": "Good antennas reach 40 to 45 dB-Hz."}
+  },
+  {
+   "id": "f.pps",
+   "title": "Time pulse",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Wait for a position fix."],
+   "measure": {"quantity": "frequency", "nets": ["GN_PPS"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 0.999, "nom": 1, "max": 1.001, "unit": "Hz"},
+   "basis": {"kind": "block-notes", "text": "One pulse per second."}
+  }
+ ]
+}

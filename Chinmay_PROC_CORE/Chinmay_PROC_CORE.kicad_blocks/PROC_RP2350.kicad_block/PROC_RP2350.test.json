@@ -1,0 +1,331 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "PROC_RP2350",
+ "family": "Chinmay_PROC_CORE",
+ "description": "Raspberry Pi RP2350A MCU core following the Raspberry Pi \"Hardware design with RP2350\" minimal design: on-chip buck with 3.3 uH inductor, shared 12 MHz crystal (reused XTAL block, 1k Rext), 128 Mbit QSPI flash (reused NOR block), BOOTSEL/RUN, USB FS fan-out with 27R, Tag-Connect TC2050 SWD (reused debug block). Production until at least Jan 2045.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 200},
+   "1V1": {"min": 1.05, "nom": 1.1, "max": 1.16, "source": "block", "basis": "On-chip buck, 1.10 V after start."},
+   "VREG_AVDD": {"min": 3.0, "nom": 3.3, "max": 3.465, "source": "block", "basis": "3V3 through 33 ohm."}
+  },
+  "skip": ["RUN", "QSPI_SS", "BOOTSEL_SW", "VREG_LX"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.3v3",
+   "title": "3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.1v1",
+   "title": "1V1 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["1V1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vreg-avdd",
+   "title": "VREG_AVDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VREG_AVDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.bootsel-sw",
+   "title": "BOOTSEL_SW to 3V3: 11 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BOOTSEL_SW"], "reference": "3V3", "instrument": "multimeter"},
+   "limits": {"min": 5500, "nom": 11000, "max": 11550, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.nor-io2",
+   "title": "NOR_IO2 and 4 more to 3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["NOR_IO2", "NOR_IO3", "QSPI_SD2", "QSPI_SD3", "QSPI_SS"], "reference": "3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "BOOTSEL_SW",
+     "DBG_SWO",
+     "DBG_TDI",
+     "GPIO0",
+     "GPIO1",
+     "GPIO10",
+     "GPIO11",
+     "GPIO12",
+     "GPIO13",
+     "GPIO14",
+     "GPIO15",
+     "GPIO16",
+     "GPIO17",
+     "GPIO18",
+     "GPIO19",
+     "GPIO2",
+     "GPIO20",
+     "GPIO21",
+     "GPIO22",
+     "GPIO23",
+     "GPIO24",
+     "GPIO25",
+     "GPIO26",
+     "GPIO27",
+     "GPIO28",
+     "GPIO29",
+     "GPIO3",
+     "GPIO4",
+     "GPIO5",
+     "GPIO6",
+     "GPIO7",
+     "GPIO8",
+     "GPIO9",
+     "NOR_CLK",
+     "NOR_IO0",
+     "NOR_IO1",
+     "NOR_IO2",
+     "NOR_IO3",
+     "QSPI_SCLK",
+     "QSPI_SD0",
+     "QSPI_SD1",
+     "QSPI_SD2",
+     "QSPI_SD3",
+     "QSPI_SS",
+     "RUN",
+     "SWCLK",
+     "SWDIO",
+     "USB_DM",
+     "USB_DM_CHIP",
+     "USB_DP",
+     "USB_DP_CHIP",
+     "XIN",
+     "XOUT"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["1V1", "VREG_LX"]], "parts": ["L 3.3uH (1V1 to VREG_LX)"], "instrument": "multimeter"},
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["USB_DP", "USB_DM"], ["USB_DP_CHIP", "USB_DM_CHIP"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-usb2fs-90d-4ns",
+   "title": "Trace impedance DIFF_USB2FS_90D_4ns: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["USB_DM", "USB_DM_CHIP", "USB_DP", "USB_DP_CHIP"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm and 4 ns: USB 2.0, 12 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-debug-50s-5ns",
+   "title": "Trace impedance SE_DEBUG_50S_5ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["DBG_SWO", "DBG_TDI", "SWCLK", "SWDIO"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. SWD and JTAG, edge est. 5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-qspi-50s-1ns",
+   "title": "Trace impedance SE_QSPI_50S_1ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["NOR_CLK", "NOR_IO0", "NOR_IO1", "NOR_IO2", "NOR_IO3", "QSPI_SCLK", "QSPI_SD0", "QSPI_SD1", "QSPI_SD2", "QSPI_SD3", "QSPI_SS"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm with series resistor. 104 to 133 MHz, edge est. 1 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.3v3",
+   "title": "3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.1v1",
+   "title": "1V1 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["1V1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.05, "nom": 1.1, "max": 1.16, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "On-chip buck, 1.10 V after start."}
+  },
+  {
+   "id": "v.rail.vreg-avdd",
+   "title": "VREG_AVDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VREG_AVDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "3V3 through 33 ohm."}
+  },
+  {
+   "id": "v.node.nor-io2",
+   "title": "NOR_IO2 and 3 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["NOR_IO2", "NOR_IO3", "QSPI_SD2", "QSPI_SD3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to 3V3 3.3 V."},
+   "note": "With the pin released: U SC1509(13), U W25Q128JVSIQ."
+  },
+  {
+   "id": "f.ripple",
+   "title": "Core ripple",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["20 MHz bandwidth, ground spring."],
+   "measure": {"quantity": "voltage ripple, peak to peak", "nets": ["1V1"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 40, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "About 4 % of 1.1 V."}
+  },
+  {
+   "id": "f.swd",
+   "title": "Debug port answers",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the debugger to the Tag-Connect pads."],
+   "measure": {"quantity": "data", "nets": ["SWDIO", "SWCLK"], "instrument": "SWD debugger"},
+   "expect": "The debugger finds an RP2350 with two cores.",
+   "basis": {"kind": "data-sheet", "text": "Dual-core chip."}
+  },
+  {
+   "id": "f.bootsel",
+   "title": "USB loader",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold BOOTSEL and press RUN. Connect the USB lines to a PC."],
+   "measure": {"quantity": "data", "nets": ["USB_DP", "USB_DM"], "instrument": "PC"},
+   "expect": "A drive with the name RP2350 appears on the PC.",
+   "basis": {"kind": "data-sheet", "text": "Built-in USB loader."}
+  },
+  {
+   "id": "f.flash",
+   "title": "Program and flash ID",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load a program that prints the flash ID."],
+   "measure": {"quantity": "data", "nets": ["QSPI_SS", "QSPI_SCLK"], "instrument": "PC"},
+   "expect": "JEDEC ID EF 40 18, and the program starts by itself after a power cycle.",
+   "basis": {"kind": "data-sheet", "text": "W25Q128JV. The same value is in the Linux driver."}
+  },
+  {
+   "id": "f.clock",
+   "title": "Crystal frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Put the crystal clock on a GPIO clock output (GPIO21). Read with a counter."],
+   "measure": {"quantity": "frequency", "instrument": "frequency counter"},
+   "limits": {"min": 11.9994, "nom": 12, "max": 12.0006, "unit": "MHz"},
+   "basis": {"kind": "calculated", "text": "50 ppm for the crystal, its load capacitors and the counter."}
+  },
+  {
+   "id": "f.current",
+   "title": "Supply current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Both cores in an endless loop at 150 MHz."],
+   "measure": {"quantity": "current", "nets": ["3V3"], "instrument": "bench supply"},
+   "limits": {"max": 60, "unit": "mA"},
+   "basis": {"kind": "rule-of-thumb", "text": "Compare with the data sheet. A much higher value points to a short at a pin."}
+  }
+ ]
+}

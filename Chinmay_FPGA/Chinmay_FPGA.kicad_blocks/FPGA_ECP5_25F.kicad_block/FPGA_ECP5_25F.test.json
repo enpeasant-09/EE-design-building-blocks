@@ -1,0 +1,581 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FPGA_ECP5_25F",
+ "family": "Chinmay_FPGA",
+ "description": "Lattice ECP5 LFE5U-25F FPGA core in TQFP-144: 24k LUTs, 1.1 V and 3.3 V bucks and 2.5 V LDO from 5 V in the required order, 128 Mbit configuration flash (reused NOR block), 25 MHz oscillator (reused XO block), Tag-Connect JTAG. Supply rails are global power ports: rename them when two FPGA blocks share one project.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "+5V": {"min": 4.5, "nom": 5, "max": 5.5, "limit_ma": 500},
+   "+2V5": {"min": 2.425, "nom": 2.5, "max": 2.575, "source": "block", "basis": "Fixed 2.5 V LDO, 3 %."},
+   "VCCAUX": {"min": 2.4, "nom": 2.5, "max": 2.575, "source": "block", "basis": "Filtered from +2V5."}
+  },
+  "regulators": [
+   {"in": "+5V", "out": "+3V3", "feedback": "TLV62569DBV.FB", "ref_v": 0.6, "tol_pct": 2},
+   {"in": "+5V", "out": "+1V1", "feedback": "TLV62569DBV.FB#2", "ref_v": 0.6, "tol_pct": 2}
+  ],
+  "skip": ["ECP_DONE", "ECP_INITN", "ECP_CLK", "TLV62569DBV.EN"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.p5v",
+   "title": "+5V is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+5V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.p2v5",
+   "title": "+2V5 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+2V5"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vccaux",
+   "title": "VCCAUX is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VCCAUX"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "max": 128200, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 122.1 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.p1v1",
+   "title": "+1V1 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+1V1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "max": 231000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 220 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.inout.p3v3",
+   "title": "+5V is not shorted to +3V3",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+5V"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "A shorted pass element would put +5V on +3V3 at power-up."}
+  },
+  {
+   "id": "z.inout.p1v1",
+   "title": "+5V is not shorted to +1V1",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+5V"], "reference": "+1V1", "instrument": "multimeter"},
+   "limits": {"min": 2, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "A shorted pass element would put +5V on +1V1 at power-up."}
+  },
+  {
+   "id": "z.res.ecp-cclk",
+   "title": "ECP_CCLK to +3V3: 1 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ECP_CCLK"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 500, "nom": 1000, "max": 1050, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.ecp-cfg0",
+   "title": "ECP_CFG0 and 1 more to GND: 1 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ECP_CFG0", "ECP_CFG2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 500, "nom": 1000, "max": 1050, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.ecp-cfg1",
+   "title": "ECP_CFG1 and 6 more to +3V3: 4.7 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["ECP_CFG1", "ECP_DONE", "ECP_INITN", "ECP_PROGRAMN", "ECP_TDI", "ECP_TDO", "ECP_TMS"],
+    "reference": "+3V3",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 2350, "nom": 4700, "max": 4935, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.ecp-fcs",
+   "title": "ECP_FCS and 3 more to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ECP_FCS", "ECP_OSC_EN", "NOR_IO2", "NOR_IO3"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.ecp-tck",
+   "title": "ECP_TCK to GND: 4.7 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ECP_TCK"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2350, "nom": 4700, "max": 4935, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.nor-clk",
+   "title": "NOR_CLK to +3V3: 1.03 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["NOR_CLK"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 513.5, "nom": 1027, "max": 1078, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "ECP_CCLK",
+     "ECP_CFG1",
+     "ECP_CLK",
+     "ECP_DONE",
+     "ECP_FCS",
+     "ECP_FD0",
+     "ECP_FD1",
+     "ECP_INITN",
+     "ECP_OSC_EN",
+     "ECP_PB13A",
+     "ECP_PB13B",
+     "ECP_PB15B",
+     "ECP_PB18A",
+     "ECP_PB4A",
+     "ECP_PB4B",
+     "ECP_PB6A",
+     "ECP_PB6B",
+     "ECP_PB9A",
+     "ECP_PL14A",
+     "ECP_PL14B",
+     "ECP_PL14C",
+     "ECP_PL14D",
+     "ECP_PL23D",
+     "ECP_PL32B",
+     "ECP_PL35B",
+     "ECP_PL35C",
+     "ECP_PL35D",
+     "ECP_PL38A",
+     "ECP_PL38B",
+     "ECP_PL41C",
+     "ECP_PL41D",
+     "ECP_PL44A",
+     "ECP_PL44B",
+     "ECP_PL44C",
+     "ECP_PL44D",
+     "ECP_PL47A",
+     "ECP_PL47B",
+     "ECP_PL47C",
+     "ECP_PL5B",
+     "ECP_PL5C",
+     "ECP_PL5D",
+     "ECP_PL8A",
+     "ECP_PL8B",
+     "ECP_PL8C",
+     "ECP_PL8D",
+     "ECP_PR14A",
+     "ECP_PR14B",
+     "ECP_PR14C",
+     "ECP_PR20A",
+     "ECP_PR20B",
+     "ECP_PR20C",
+     "ECP_PR20D",
+     "ECP_PR23A",
+     "ECP_PR23B",
+     "ECP_PR23C",
+     "ECP_PR23D",
+     "ECP_PR2B",
+     "ECP_PR2C",
+     "ECP_PR2D",
+     "ECP_PR32C",
+     "ECP_PR32D",
+     "ECP_PR35A",
+     "ECP_PR35B",
+     "ECP_PR35C",
+     "ECP_PR35D",
+     "ECP_PR41A",
+     "ECP_PR41B",
+     "ECP_PR41C",
+     "ECP_PR41D",
+     "ECP_PR44C",
+     "ECP_PR47A",
+     "ECP_PR47B",
+     "ECP_PR47C",
+     "ECP_PR47D",
+     "ECP_PR8A",
+     "ECP_PR8B",
+     "ECP_PR8C",
+     "ECP_PR8D",
+     "ECP_PROGRAMN",
+     "ECP_PT13A",
+     "ECP_PT13B",
+     "ECP_PT15A",
+     "ECP_PT15B",
+     "ECP_PT40A",
+     "ECP_PT40B",
+     "ECP_PT42A",
+     "ECP_PT42B",
+     "ECP_PT4B",
+     "ECP_PT51A",
+     "ECP_PT53A",
+     "ECP_PT53B",
+     "ECP_PT56A",
+     "ECP_PT56B",
+     "ECP_PT58A",
+     "ECP_PT58B",
+     "ECP_PT60A",
+     "ECP_PT60B",
+     "ECP_PT62A",
+     "ECP_PT62B",
+     "ECP_PT67A",
+     "ECP_PT6A",
+     "ECP_PT6B",
+     "ECP_PT9A",
+     "ECP_PT9B",
+     "ECP_TDI",
+     "ECP_TDO",
+     "ECP_TMS",
+     "NOR_CLK",
+     "NOR_IO0",
+     "NOR_IO1",
+     "NOR_IO2",
+     "NOR_IO3"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["+3V3", "TLV62569DBV.SW"], ["+1V1", "TLV62569DBV.SW#2"], ["+2V5", "VCCAUX"]],
+    "parts": ["L 2.2uH (+3V3 to TLV62569DBV.SW)", "L 2.2uH (+1V1 to TLV62569DBV.SW#2)", "FB 120R@100MHz (+2V5 to VCCAUX)"],
+    "instrument": "multimeter"
+   },
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "z.trace.se-clk-50s-2ns",
+   "title": "Trace impedance SE_CLK_50S_2ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["25MHz.OUT", "ECP_CLK"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm, 27 ohm series resistor at the oscillator. Edge est. 2 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-debug-50s-5ns",
+   "title": "Trace impedance SE_DEBUG_50S_5ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["ECP_TCK", "ECP_TDI", "ECP_TDO", "ECP_TMS"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. SWD and JTAG, edge est. 5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-qspi-50s-1ns",
+   "title": "Trace impedance SE_QSPI_50S_1ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["ECP_CCLK", "ECP_FCS", "ECP_FD0", "ECP_FD1", "NOR_CLK", "NOR_IO0", "NOR_IO1", "NOR_IO2", "NOR_IO3"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm with series resistor. 104 to 133 MHz, edge est. 1 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.p5v",
+   "title": "+5V voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+5V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.p2v5",
+   "title": "+2V5 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+2V5"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.425, "nom": 2.5, "max": 2.575, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Fixed 2.5 V LDO, 3 %."}
+  },
+  {
+   "id": "v.rail.vccaux",
+   "title": "VCCAUX voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VCCAUX"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.4, "nom": 2.5, "max": 2.575, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Filtered from +2V5."}
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.195, "nom": 3.315, "max": 3.435, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the reference 0.6 V at TLV62569DBV.FB and the fitted divider. Limits: worst case of 1 % resistors and 2 % reference, light load."
+   }
+  },
+  {
+   "id": "v.rail.p1v1",
+   "title": "+1V1 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+1V1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.068, "nom": 1.1, "max": 1.132, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the reference 0.6 V at TLV62569DBV.FB#2 and the fitted divider. Limits: worst case of 1 % resistors and 2 % reference, light load."
+   }
+  },
+  {
+   "id": "v.fb.tlv62569dbv-fb",
+   "title": "TLV62569DBV.FB: regulated to 600 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TLV62569DBV.FB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.582, "nom": 0.6, "max": 0.618, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "The loop holds this node at the reference while +3V3 is in regulation."},
+   "note": "The meter loads the divider and moves the output while it is connected, so take it off again before you measure the output."
+  },
+  {
+   "id": "v.fb.tlv62569dbv-fb-n2",
+   "title": "TLV62569DBV.FB#2: regulated to 600 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TLV62569DBV.FB#2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.582, "nom": 0.6, "max": 0.618, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "The loop holds this node at the reference while +1V1 is in regulation."},
+   "note": "The meter loads the divider and moves the output while it is connected, so take it off again before you measure the output."
+  },
+  {
+   "id": "v.node.ecp-cclk",
+   "title": "ECP_CCLK and 2 more: pulled up, 3.315 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ECP_CCLK", "ECP_FCS", "NOR_CLK"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.983, "nom": 3.315, "max": 3.414, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.315 V."},
+   "note": "With the pin released: U LFE5U-25F-6TG144C."
+  },
+  {
+   "id": "v.node.ecp-cfg0",
+   "title": "ECP_CFG0 and 2 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ECP_CFG0", "ECP_CFG2", "ECP_TCK"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "v.node.ecp-cfg1",
+   "title": "ECP_CFG1 and 3 more: pulled up, 3.315 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ECP_CFG1", "ECP_PROGRAMN", "ECP_TDI", "ECP_TMS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.983, "nom": 3.315, "max": 3.414, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.315 V."}
+  },
+  {
+   "id": "v.node.nor-io2",
+   "title": "NOR_IO2 and 1 more: pulled up, 3.315 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["NOR_IO2", "NOR_IO3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.983, "nom": 3.315, "max": 3.414, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.315 V."},
+   "note": "With the pin released: U W25Q128JVSIQ."
+  },
+  {
+   "id": "f.order-1",
+   "title": "+1V1 starts after +3V3",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch +5V on. Measure from +3V3 at 90 % to +1V1 at 10 %."],
+   "measure": {"quantity": "time", "nets": ["+3V3", "+1V1"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 0.2, "nom": 2.5, "max": 8, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "The 1.1 V buck waits for 100 kohm and 100 nF. +3V3 must be first or at the same time."}
+  },
+  {
+   "id": "f.idcode",
+   "title": "Device ID on JTAG",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the programmer to the Tag-Connect pads. Read the IDCODE."],
+   "measure": {"quantity": "data", "nets": ["ECP_TCK", "ECP_TDO"], "instrument": "JTAG programmer"},
+   "expect": "0x41111043.",
+   "basis": {"kind": "data-sheet", "text": "The same value is in the openFPGALoader sources."}
+  },
+  {
+   "id": "f.flash",
+   "title": "Flash ID",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the ID through the programmer."],
+   "measure": {"quantity": "data", "nets": ["ECP_FCS", "ECP_CCLK"], "instrument": "programmer"},
+   "expect": "JEDEC ID EF 40 18.",
+   "basis": {"kind": "data-sheet", "text": "W25Q128JV. The same value is in the Linux driver."}
+  },
+  {
+   "id": "f.clock",
+   "title": "Clock 25 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read with a counter.", "Then pull ECP_OSC_EN low: the clock must stop."],
+   "measure": {"quantity": "frequency", "nets": ["ECP_CLK"], "reference": "GND", "instrument": "frequency counter"},
+   "limits": {"min": 24.9975, "nom": 25, "max": 25.0025, "unit": "MHz"},
+   "basis": {"kind": "data-sheet", "text": "50 ppm for the oscillator and 50 ppm for a simple counter."}
+  },
+  {
+   "id": "f.boot",
+   "title": "Loads itself from the flash",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Write a blink design to the flash. Switch the supply off and on."],
+   "measure": {"quantity": "voltage", "nets": ["ECP_DONE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "+3V3", "min_pct": -10, "max_pct": 3, "nom": 3.315, "min": 2.983, "max": 3.414},
+   "basis": {"kind": "block-notes", "text": "Master SPI mode. The pin goes high after the configuration."}
+  },
+  {
+   "id": "f.core",
+   "title": "Core voltage under load",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run a design with the expected load. Read at the capacitors of the FPGA."],
+   "measure": {"quantity": "voltage", "nets": ["+1V1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.045, "nom": 1.1, "max": 1.155, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "1.1 V with 5 % for the core."}
+  },
+  {
+   "id": "f.ripple",
+   "title": "Core ripple",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["20 MHz bandwidth, ground spring at a capacitor of the FPGA."],
+   "measure": {"quantity": "voltage ripple, peak to peak", "nets": ["+1V1"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 33, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "3 % of 1.1 V."}
+  }
+ ]
+}

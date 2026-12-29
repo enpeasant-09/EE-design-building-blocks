@@ -1,0 +1,132 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "GPU_USBC_DEV",
+ "family": "Chinmay_GPU",
+ "description": "USB-C device port for flashing a Jetson module. Supply ports and GND are global nets: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"UC_VBUS": {"min": 4.4, "nom": 5, "max": 5.5, "limit_ma": 100}}, "skip": ["UC_CC1", "UC_CC2"]},
+ "tests": [
+  {
+   "id": "z.rail.uc-vbus",
+   "title": "UC_VBUS is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["UC_VBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 100 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.uc-cc1",
+   "title": "UC_CC1 and 1 more to GND: 5.1 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["UC_CC1", "UC_CC2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4845, "nom": 5100, "max": 5355, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included."}
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["UC_DM", "UC_DP", "UC_VBUS_DET_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["UC_DP", "UC_DM"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.hsdiff-usb2hs-90d-500ps",
+   "title": "Trace impedance HSDIFF_USB2HS_90D_500ps: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["UC_DM", "UC_DP"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm and 500 ps: USB 2.0, 480 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.uc-vbus",
+   "title": "UC_VBUS voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["UC_VBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.4, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.bss138-g",
+   "title": "BSS138.G: pulled up, 5 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BSS138.G"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5, "max": 5.15, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to UC_VBUS 5 V."}
+  },
+  {
+   "id": "f.detect",
+   "title": "VBUS detect",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["10 kohm from UC_VBUS_DET_N to 1.8 V. Connect a PC."],
+   "measure": {"quantity": "voltage", "nets": ["UC_VBUS_DET_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Q1 pulls it low when a PC is connected."}
+  },
+  {
+   "id": "f.cc",
+   "title": "PC sees a device in both plug positions",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Use a C to C cable. Turn the plug."],
+   "measure": {"quantity": "logic", "nets": ["UC_CC1", "UC_CC2"], "reference": "GND", "instrument": "multimeter"},
+   "expect": "5 V arrives at UC_VBUS in both plug positions.",
+   "basis": {"kind": "block-notes", "text": "CC1 and CC2 have their own 5.1 kohm."}
+  },
+  {
+   "id": "f.enumerate",
+   "title": "USB data",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect to USB0 of the module."],
+   "measure": {"quantity": "data", "nets": ["UC_DP", "UC_DM"], "instrument": "PC"},
+   "expect": "The PC lists the module.",
+   "basis": {"kind": "block-notes", "text": "Port for flashing."}
+  }
+ ]
+}

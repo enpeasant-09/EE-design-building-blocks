@@ -1,0 +1,129 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "IDEAL_PFET",
+ "family": "Chinmay_RENEW",
+ "description": "Ideal diode from common parts: 60 V P-FET, PNP pair, two switching diodes. 5-28 V, 5 A, blocks reverse current and reversed input. No single-source IC. Power ports IDEAL_IN, IDEAL_OUT, GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"IDEAL_IN": {"min": 5, "nom": 12, "max": 28, "limit_ma": 300}, "IDEAL_OUT": {"source": "block"}}, "skip": ["IDLP_BASE", "IDLP_GATE"]},
+ "tests": [
+  {
+   "id": "z.rail.ideal-in",
+   "title": "IDEAL_IN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["IDEAL_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.ideal-out",
+   "title": "IDEAL_OUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["IDEAL_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.idlp-base",
+   "title": "IDLP_BASE to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["IDLP_BASE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.idlp-gate",
+   "title": "IDLP_GATE to GND: 150 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["IDLP_GATE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 75000, "nom": 150000, "max": 157500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "v.rail.ideal-in",
+   "title": "IDEAL_IN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["IDEAL_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5, "nom": 12, "max": 28, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.drop",
+   "title": "Drop at 5 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["12 V at the input, 5 A load. Read at the pads of the MOSFET."],
+   "measure": {"quantity": "voltage", "nets": ["IDEAL_IN"], "reference": "IDEAL_OUT", "instrument": "multimeter"},
+   "limits": {"min": 60, "nom": 112, "max": 200, "unit": "mV"},
+   "basis": {"kind": "simulated", "text": "112 mV in simulation with a 20 mohm MOSFET."},
+   "hazard": "The MOSFET loses 0.6 W."
+  },
+  {
+   "id": "f.light",
+   "title": "Drop at 10 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load 1.2 kohm."],
+   "measure": {"quantity": "voltage", "nets": ["IDEAL_IN"], "reference": "IDEAL_OUT", "instrument": "multimeter"},
+   "limits": {"min": 15, "nom": 40, "max": 70, "unit": "mV"},
+   "basis": {"kind": "simulated", "text": "30 to 45 mV in simulation. Mismatch of the PNP pair moves it by 15 mV."}
+  },
+  {
+   "id": "f.reverse-polarity",
+   "title": "Reversed input",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["Supply off. Swap the leads: -12 V at IDEAL_IN, current limit 0.1 A. Load IDEAL_OUT with 1 kohm."],
+   "measure": {"quantity": "voltage", "nets": ["IDEAL_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": -0.3, "nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Blocks a reversed input."},
+   "hazard": "Connect no other circuit to IDEAL_OUT during this test."
+  },
+  {
+   "id": "f.reverse-current",
+   "title": "No current back to the input",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["IDEAL_IN open, 1 kohm from IDEAL_IN to GND. Apply 12 V to IDEAL_OUT."],
+   "measure": {"quantity": "voltage", "nets": ["IDEAL_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 1.0, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Blocks reverse current."}
+  },
+  {
+   "id": "f.drain",
+   "title": "Own current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["12 V, no load."],
+   "measure": {"quantity": "current", "nets": ["IDEAL_IN"], "instrument": "multimeter"},
+   "limits": {"nom": 0.2, "max": 0.35, "unit": "mA"},
+   "basis": {"kind": "block-notes", "text": "About 0.2 mA at 12 V."}
+  }
+ ]
+}

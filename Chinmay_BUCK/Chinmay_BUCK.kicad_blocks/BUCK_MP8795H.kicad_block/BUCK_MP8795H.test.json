@@ -1,0 +1,317 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "BUCK_MP8795H",
+ "family": "Chinmay_BUCK",
+ "description": "BUCK MP8795H - 4-16V 20A synchronous buck Replicates block: Monolithic Power Systems MP8795H datasheet typical application Default VOUT 3.3 V - see VOUT programming table for other outputs Calculations per datasheet Applications Information section",
+ "status": "draft",
+ "setup": ["Bench supply on VIN, electronic load on VOUT.", "Do the first power-up with the current limit of the supply at 150 mA and no load."],
+ "model": {
+  "supplies": {"VIN": {"min": 6, "nom": 12, "max": 16, "limit_ma": 150}, "VCC": {"source": "block"}},
+  "regulators": [{"in": "VIN", "out": "VOUT", "feedback": "FB", "ref_v": 0.6, "tol_pct": 1.5}]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vin",
+   "title": "VIN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "max": 507100, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 483 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vcc",
+   "title": "VCC is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VCC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vout",
+   "title": "VOUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "max": 25640, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 24.42 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.inout.vout",
+   "title": "VIN is not shorted to VOUT",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VIN"], "reference": "VOUT", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "A shorted pass element would put VIN on VOUT at power-up."}
+  },
+  {
+   "id": "z.res.cs",
+   "title": "CS to GND: 5.49 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2745, "nom": 5490, "max": 5764, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.en",
+   "title": "EN to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.fb",
+   "title": "FB to GND: 4.42 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2210, "nom": 4420, "max": 4641, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.pg",
+   "title": "PG to VOUT: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PG"], "reference": "VOUT", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BST", "PG", "REF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["SW", "VOUT"]], "parts": ["L1001"], "instrument": "multimeter"},
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "v.rail.vin",
+   "title": "VIN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 6, "nom": 12, "max": 16, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vout",
+   "title": "VOUT voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.211, "nom": 3.315, "max": 3.419, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the reference 0.6 V at FB and the fitted divider. Limits: worst case of 1 % resistors and 1.5 % reference, light load."
+   }
+  },
+  {
+   "id": "v.fb.fb",
+   "title": "FB: regulated to 600 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["FB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.585, "nom": 0.6, "max": 0.615, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "The loop holds this node at the reference while VOUT is in regulation."},
+   "note": "The meter loads the divider and moves the output while it is connected, so take it off again before you measure the output."
+  },
+  {
+   "id": "v.node.en",
+   "title": "EN: divider, 2.484 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.384, "nom": 2.484, "max": 2.566, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and VIN 12 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   }
+  },
+  {
+   "id": "v.node.pg",
+   "title": "PG: pulled up, 3.315 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["PG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.983, "nom": 3.315, "max": 3.414, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VOUT 3.315 V."},
+   "note": "With the pin released: U1001."
+  },
+  {
+   "id": "f.turn-on",
+   "title": "Input voltage where the output starts",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set the bench supply to 4 V, current limit 0.5 A, no load.", "Raise VIN slowly until VOUT comes up. Read VIN at that moment."],
+   "measure": {"quantity": "voltage", "nets": ["VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5.42, "nom": 5.89, "max": 6.36, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "EN divider and the enable threshold in the notes of the block. Limits cover 5 % threshold and 1 % resistors."}
+  },
+  {
+   "id": "f.enable",
+   "title": "Output is off while EN is low",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect EN to GND with a 0 ohm link.", "Apply nominal VIN and wait 1 s."],
+   "measure": {"quantity": "voltage", "nets": ["VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.2, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "EN low turns the regulator off (interface note of the block)."},
+   "note": "VOUT falls slowly without a load. Add 1 kohm."
+  },
+  {
+   "id": "f.soft-start",
+   "title": "Rise time of the output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Trigger on the rising edge of VOUT.",
+    "Switch VIN on at the nominal voltage with no load.",
+    "Measure from the start of the ramp to 95 % of the output."
+   ],
+   "measure": {"quantity": "time", "nets": ["VOUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 1.22, "nom": 2.03, "max": 3.04, "unit": "ms"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Soft-start capacitor and pin current from the notes. Limits cover the capacitor tolerance and the spread of the pin current."
+   },
+   "note": "The ramp must rise without steps and overshoot by less than 5 %."
+  },
+  {
+   "id": "f.load",
+   "title": "Output at 5 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load VOUT with 5 A at nominal VIN.", "Read VOUT at the output capacitors after 10 s."],
+   "measure": {"quantity": "voltage", "nets": ["VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VOUT", "min_pct": -2, "max_pct": 2, "nom": 3.315, "min": 3.249, "max": 3.381},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Half of the rated current, at most 5 A. The change from the no-load reading should stay below 1 %; the limits here add the tolerance of the divider."
+   },
+   "note": "Raise the current limit of the bench supply first."
+  },
+  {
+   "id": "f.ripple",
+   "title": "Output ripple",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Same load as before.", "Probe across an output capacitor with a ground spring, 20 MHz bandwidth, AC coupling."],
+   "measure": {"quantity": "voltage ripple, peak to peak", "nets": ["VOUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 50, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "1.5 % of 3.3 V. The notes of the block calculate less than 10 mV without the ESR of the capacitors."}
+  },
+  {
+   "id": "f.frequency",
+   "title": "Switching frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load VOUT with a third of the rated current, so that the converter leaves its light-load mode.", "Read the frequency at SW with a 10x probe."],
+   "measure": {"quantity": "frequency", "nets": ["SW"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 510, "nom": 600, "max": 690, "unit": "kHz"},
+   "basis": {"kind": "block-notes", "text": "Set by the timing resistor in the notes. 15 % covers the IC and the resistor."}
+  },
+  {
+   "id": "f.transient",
+   "title": "Load step",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Step the load between 25 % and 75 % of 10 A at 1 A/us or slower.", "Measure the largest deviation from the settled value."],
+   "measure": {"quantity": "voltage deviation", "nets": ["VOUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 165, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "5 % of 3.3 V. More than one or two rings after the step means a poor phase margin."}
+  },
+  {
+   "id": "f.power-good",
+   "title": "PG follows the output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read PG while VOUT is in regulation.", "Then overload the output or pull EN low: PG must fall below 0.4 V."],
+   "measure": {"quantity": "voltage", "nets": ["PG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VOUT", "min_pct": -10, "max_pct": 3, "nom": 3.315, "min": 2.983, "max": 3.414},
+   "basis": {"kind": "block-notes", "text": "Open-drain output with 10 kohm to VOUT."}
+  },
+  {
+   "id": "f.thermal",
+   "title": "Case temperature after 10 minutes",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Run at nominal VIN and 5 A for 10 minutes without airflow.",
+    "Read the hottest point of the IC and of the inductor. Subtract the room temperature."
+   ],
+   "measure": {"quantity": "temperature rise", "instrument": "thermal camera or thermocouple"},
+   "limits": {"max": 60, "unit": "K"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "The notes of the block give the junction temperature at full load. A rise above 60 K at half load points to missing thermal vias or copper."
+   },
+   "hazard": "The IC and the inductor get hot."
+  }
+ ]
+}

@@ -1,0 +1,201 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "PROC_ESP32C5",
+ "family": "Chinmay_PROC_CORE",
+ "description": "Espressif ESP32-C5-WROOM-1-N4 module core: 3V3 decoupling, EN reset RC, BOOT/RESET buttons, USB Serial/JTAG fan-out (IO13/IO14) and Tag-Connect TC2050 JTAG port on MTMS/MTDI/MTCK/MTDO (reused debug block). The module carries its own 48 MHz crystal and flash, so no crystal block is used. 12-year SoC longevity (to Jan 2037).",
+ "status": "draft",
+ "model": {"supplies": {"3V3": {"min": 3.0, "nom": 3.3, "max": 3.6, "limit_ma": 700}}, "skip": ["NRST"]},
+ "tests": [
+  {
+   "id": "z.rail.3v3",
+   "title": "3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.nrst",
+   "title": "NRST to 3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["NRST"], "reference": "3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "GPIO0",
+     "GPIO1",
+     "GPIO10",
+     "GPIO15",
+     "GPIO23",
+     "GPIO24",
+     "GPIO25",
+     "GPIO26",
+     "GPIO27",
+     "GPIO28",
+     "GPIO6",
+     "GPIO7",
+     "GPIO8",
+     "GPIO9",
+     "NRST",
+     "SWCLK",
+     "SWDIO",
+     "SWO",
+     "TDI",
+     "U0RXD",
+     "U0TXD",
+     "USB_DM",
+     "USB_DP"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["USB_DP", "USB_DM"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-usb2fs-90d-4ns",
+   "title": "Trace impedance DIFF_USB2FS_90D_4ns: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["USB_DM", "USB_DP"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm and 4 ns: USB 2.0, 12 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-debug-50s-5ns",
+   "title": "Trace impedance SE_DEBUG_50S_5ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["SWCLK", "SWDIO", "SWO", "TDI"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. SWD and JTAG, edge est. 5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.3v3",
+   "title": "3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.reset",
+   "title": "Rise of the reset",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch the supply on. Measure from 3V3 = 3.0 V to NRST = 2.0 V."],
+   "measure": {"quantity": "time", "nets": ["NRST", "3V3"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 3, "nom": 10, "max": 25, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "10 kohm and 1 uF."}
+  },
+  {
+   "id": "f.boot-log",
+   "title": "Boot log on the UART",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["115200 baud. Press the reset button."],
+   "measure": {"quantity": "data", "nets": ["U0TXD", "U0RXD"], "instrument": "USB to UART adapter, 3.3 V"},
+   "expect": "The log shows ESP32-C5 and the boot mode of the flash.",
+   "basis": {"kind": "data-sheet", "text": "Text of the ROM loader."}
+  },
+  {
+   "id": "f.download",
+   "title": "Loader starts",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold the BOOT button, press the reset button. Run \"esptool chip_id\"."],
+   "measure": {"quantity": "data", "nets": ["GPIO28", "NRST"], "instrument": "PC with esptool"},
+   "expect": "esptool reads the chip type and the MAC address.",
+   "basis": {"kind": "block-notes", "text": "GPIO28 low at reset starts the loader."}
+  },
+  {
+   "id": "f.usb",
+   "title": "USB device appears",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the USB lines to a PC through a connector block."],
+   "measure": {"quantity": "data", "nets": ["USB_DP", "USB_DM"], "instrument": "PC"},
+   "expect": "The PC lists a USB JTAG/serial device, 303A:1001.",
+   "basis": {"kind": "data-sheet", "text": "Built-in USB serial port of Espressif."}
+  },
+  {
+   "id": "f.dip",
+   "title": "Supply voltage while transmitting",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send Wi-Fi packets at the highest power. Read the lowest value."],
+   "measure": {"quantity": "voltage", "nets": ["3V3"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 3.0, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "3.0 V to 3.6 V, 0.6 A peak."}
+  },
+  {
+   "id": "f.wifi",
+   "title": "Wi-Fi signal level",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run a scan 3 m from an access point."],
+   "measure": {"quantity": "signal level", "instrument": "host firmware"},
+   "limits": {"min": -55, "unit": "dBm"},
+   "basis": {"kind": "rule-of-thumb", "text": "-35 to -50 dBm is usual at 3 m."}
+  }
+ ]
+}

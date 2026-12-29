@@ -1,0 +1,113 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FET_GATE_DRIVER",
+ "family": "Chinmay_MOSFET",
+ "description": "Discrete non-inverting MOSFET gate driver, complementary emitter follower, 3.3 V logic in, 5-15 V. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "model": {"supplies": {"GD_VDRV": {"min": 5, "nom": 12, "max": 15, "limit_ma": 50}}},
+ "tests": [
+  {
+   "id": "z.rail.gd-vdrv",
+   "title": "GD_VDRV is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["GD_VDRV"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.gd-gate",
+   "title": "GD_GATE to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["GD_GATE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.gd-in",
+   "title": "GD_IN to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["GD_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "v.rail.gd-vdrv",
+   "title": "GD_VDRV voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["GD_VDRV"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5, "nom": 12, "max": 15, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.2n7002-g",
+   "title": "2N7002.G and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["2N7002.G", "GD_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.high",
+   "title": "Gate voltage, on",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["GD_IN at 3.3 V."],
+   "measure": {"quantity": "voltage", "nets": ["GD_GATE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "GD_VDRV", "min_pct": -10, "max_pct": 0, "nom": 12, "min": 10.8, "max": 12},
+   "basis": {"kind": "block-notes", "text": "Supply minus 0.6 V."}
+  },
+  {
+   "id": "f.low",
+   "title": "Gate voltage, off",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["GD_IN open."],
+   "measure": {"quantity": "voltage", "nets": ["GD_GATE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0.5, "max": 0.8, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Falls to about 0.5 V. The gate stays low when the input floats."}
+  },
+  {
+   "id": "f.delay",
+   "title": "Turn-on delay",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load GD_GATE with 3.3 nF to GND. Drive GD_IN with 10 kHz.", "Measure from 50 % of the input to 50 % of the gate."],
+   "measure": {"quantity": "time", "nets": ["GD_IN", "GD_GATE"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"nom": 0.35, "max": 0.7, "unit": "us"},
+   "basis": {"kind": "simulated", "text": "0.35 us on and 0.17 us off in simulation."}
+  },
+  {
+   "id": "f.rise",
+   "title": "Rise time",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["The same set-up, 10 % to 90 %."],
+   "measure": {"quantity": "time", "nets": ["GD_GATE"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"nom": 0.13, "max": 0.3, "unit": "us"},
+   "basis": {"kind": "simulated", "text": "0.13 us with 3 nF at 12 V."}
+  }
+ ]
+}

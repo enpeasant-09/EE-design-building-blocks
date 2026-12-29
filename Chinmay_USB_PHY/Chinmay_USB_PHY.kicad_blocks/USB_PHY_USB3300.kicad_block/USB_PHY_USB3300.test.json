@@ -1,0 +1,307 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "USB_PHY_USB3300",
+ "family": "Chinmay_USB_PHY",
+ "description": "Microchip USB3300 ULPI USB 2.0 Hi-Speed PHY with internal regulators, reused 24 MHz XO block and reused EMC_USB2_HS front end (CMC provision, ESD, VBUS TVS).",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 150},
+   "USB_1V8": {"min": 1.6, "nom": 1.8, "max": 2.0, "source": "block", "basis": "Regulator inside the PHY."},
+   "USB_1V8A": {"min": 1.6, "nom": 1.8, "max": 2.0, "source": "block", "basis": "Regulator inside the PHY."},
+   "USB_VBUS": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 100}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.3v3",
+   "title": "3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.usb-1v8",
+   "title": "USB_1V8 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["USB_1V8"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.usb-1v8a",
+   "title": "USB_1V8A is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["USB_1V8A"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.usb-vbus",
+   "title": "USB_VBUS is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["USB_VBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.ulpi-reset",
+   "title": "ULPI_RESET and 1 more to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ULPI_RESET", "USB_EXTVBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.usb-rbias",
+   "title": "USB_RBIAS to GND: 12 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["USB_RBIAS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 6000, "nom": 12000, "max": 12600, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.usb-xo-oe",
+   "title": "USB_XO_OE to 3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["USB_XO_OE"], "reference": "3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "ULPI_CLK",
+     "ULPI_D0",
+     "ULPI_D1",
+     "ULPI_D2",
+     "ULPI_D3",
+     "ULPI_D4",
+     "ULPI_D5",
+     "ULPI_D6",
+     "ULPI_D7",
+     "ULPI_DIR",
+     "ULPI_NXT",
+     "ULPI_STP",
+     "USB_CPEN",
+     "USB_DM",
+     "USB_DM_X",
+     "USB_DP",
+     "USB_DP_X",
+     "USB_ID",
+     "USB_PHY_XI",
+     "USB_XO_OE"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["USB_DP", "USB_DM"], ["USB_DP_X", "USB_DM_X"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.hsdiff-usb2hs-90d-500ps",
+   "title": "Trace impedance HSDIFF_USB2HS_90D_500ps: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["USB_DM", "USB_DM_X", "USB_DP", "USB_DP_X"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm and 500 ps: USB 2.0, 480 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-clk-50s-2ns",
+   "title": "Trace impedance SE_CLK_50S_2ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["USB_PHY_XI"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm, 27 ohm series resistor at the oscillator. Edge est. 2 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-ulpi-50s-1p5ns",
+   "title": "Trace impedance SE_ULPI_50S_1p5ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["ULPI_CLK", "ULPI_D0", "ULPI_D1", "ULPI_D2", "ULPI_D3", "ULPI_D4", "ULPI_D5", "ULPI_D6", "ULPI_D7", "ULPI_DIR", "ULPI_NXT", "ULPI_STP"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm: block notes. 60 MHz, edge est. 1.5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.3v3",
+   "title": "3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.usb-1v8",
+   "title": "USB_1V8 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["USB_1V8"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.6, "nom": 1.8, "max": 2, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Regulator inside the PHY."}
+  },
+  {
+   "id": "v.rail.usb-1v8a",
+   "title": "USB_1V8A voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["USB_1V8A"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.6, "nom": 1.8, "max": 2, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Regulator inside the PHY."}
+  },
+  {
+   "id": "v.rail.usb-vbus",
+   "title": "USB_VBUS voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["USB_VBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.ulpi-reset",
+   "title": "ULPI_RESET and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ULPI_RESET", "USB_EXTVBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.clock",
+   "title": "ULPI clock",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Release ULPI_RESET. Read ULPI_CLK with a counter."],
+   "measure": {"quantity": "frequency", "nets": ["ULPI_CLK"], "reference": "GND", "instrument": "frequency counter"},
+   "limits": {"min": 59970, "nom": 60000, "max": 60030, "unit": "kHz"},
+   "basis": {"kind": "data-sheet", "text": "60 MHz with 500 ppm, the USB high-speed limit."}
+  },
+  {
+   "id": "f.id",
+   "title": "ID registers over ULPI",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the ULPI registers 0x00 to 0x03."],
+   "measure": {"quantity": "data", "nets": ["ULPI_D0", "ULPI_D7", "ULPI_DIR", "ULPI_STP", "ULPI_NXT"], "instrument": "host firmware"},
+   "expect": "Vendor ID 0x0424, product ID 0x0004.",
+   "basis": {"kind": "data-sheet", "text": "Vendor ID of Microchip (SMSC). Compare the product ID with the data sheet."}
+  },
+  {
+   "id": "f.enumerate",
+   "title": "High-speed enumeration",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run a mass-storage or CDC example on the host MCU."],
+   "measure": {"quantity": "data", "nets": ["USB_DP", "USB_DM"], "instrument": "computer"},
+   "expect": "The computer reports a device at 480 Mbit/s.",
+   "basis": {"kind": "data-sheet", "text": "USB 2.0."}
+  },
+  {
+   "id": "f.copy",
+   "title": "Long transfer",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Copy 1 Gbyte in each direction and compare."],
+   "measure": {"quantity": "data", "nets": ["USB_DP", "USB_DM"], "instrument": "computer"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "No difference and no reset of the bus."}
+  },
+  {
+   "id": "f.oscillator",
+   "title": "24 MHz reference",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the output of the oscillator block."],
+   "measure": {"quantity": "frequency", "nets": ["USB_PHY_XI"], "reference": "GND", "instrument": "frequency counter"},
+   "limits": {"min": 23998.5, "nom": 24000, "max": 24001.5, "unit": "kHz"},
+   "basis": {"kind": "block-notes", "text": "50 ppm of the oscillator and 10 ppm for the counter."}
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMF_WATCHDOG",
+ "family": "Chinmay_TIMER",
+ "description": "MOSFET watchdog, reset low after about 0.85 s without a pulse. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 3, "nom": 3.3, "max": 5.5, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 181400, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 172.8 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.fw-kick",
+   "title": "FW_KICK to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FW_KICK"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 95000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included."}
+  },
+  {
+   "id": "z.res.fw-rst-n",
+   "title": "FW_RST_N to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FW_RST_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.bss138-g",
+   "title": "BSS138.G and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BSS138.G", "FW_KICK"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.timeout",
+   "title": "Time from the last pulse to reset",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pulse FW_KICK at 10 Hz for some seconds. Stop. Measure the time until FW_RST_N goes low."],
+   "measure": {"quantity": "time", "nets": ["FW_KICK", "FW_RST_N"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 0.62, "nom": 0.82, "max": 1.05, "unit": "s"},
+   "basis": {"kind": "simulated", "text": "0.78 to 0.86 s in simulation, 20 % for the X7R capacitor."}
+  },
+  {
+   "id": "f.stuck-high",
+   "title": "A constant high also counts as missing",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold FW_KICK high."],
+   "measure": {"quantity": "logic", "nets": ["FW_RST_N"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "FW_RST_N goes low.",
+   "basis": {"kind": "block-notes", "text": "Only edges count."}
+  },
+  {
+   "id": "f.served",
+   "title": "No reset with regular pulses",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pulse FW_KICK every 0.5 s."],
+   "measure": {"quantity": "logic", "nets": ["FW_RST_N"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "FW_RST_N stays high for 60 s.",
+   "basis": {"kind": "block-notes", "text": "Normal operation."}
+  },
+  {
+   "id": "f.recover",
+   "title": "The next pulse releases the output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["After a time-out give one pulse to FW_KICK."],
+   "measure": {"quantity": "logic", "nets": ["FW_RST_N"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "FW_RST_N goes high.",
+   "basis": {"kind": "block-notes", "text": "This block does not restart a processor that is held in reset."}
+  }
+ ]
+}

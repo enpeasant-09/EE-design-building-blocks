@@ -1,0 +1,108 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMO_VCO",
+ "family": "Chinmay_TIMER",
+ "description": "Op-amp VCO, linear 1.5 kHz/V at 5 V, square and triangle outputs. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 210000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 200 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.ov-ctrl",
+   "title": "OV_CTRL to GND: 102 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["OV_CTRL"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 51000, "nom": 102000, "max": 107100, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.ov-out",
+   "title": "OV_OUT to GND: 200 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["OV_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100000, "nom": 200100, "max": 210100, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["OV_TRI"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.one-volt",
+   "title": "Frequency at 1 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 1.000 V to OV_CTRL at VDD = 5.00 V."],
+   "measure": {"quantity": "frequency", "nets": ["OV_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 1.35, "nom": 1.5, "max": 1.65, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "1.5 kHz per V in simulation, 10 % for the parts."}
+  },
+  {
+   "id": "f.low",
+   "title": "Frequency at 0.1 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 0.100 V."],
+   "measure": {"quantity": "frequency", "nets": ["OV_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 110, "nom": 150, "max": 190, "unit": "Hz"},
+   "basis": {"kind": "simulated", "text": "150 Hz in simulation. The offset of the op amp counts here."}
+  },
+  {
+   "id": "f.high",
+   "title": "Frequency at 5 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 5.00 V."],
+   "measure": {"quantity": "frequency", "nets": ["OV_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 6.6, "nom": 7.4, "max": 8.2, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "7.4 kHz in simulation, 10 %."}
+  }
+ ]
+}

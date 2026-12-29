@@ -1,0 +1,208 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "HARVEST_BQ25570",
+ "family": "Chinmay_SOLAR",
+ "description": "Energy harvester, BQ25570 boost charger with MPPT and 3.3 V buck, single Li-ion cell 4.18 V, load gated by VBAT_OK. Power-port nets HARV_IN, HARV_BAT and HARV_3V3 are global: rename per instance.",
+ "status": "draft",
+ "setup": ["Connect the harvester input before the cell, or discharge HARV_VSTOR first."],
+ "hazards": ["Megohm dividers: a 10 Mohm meter changes them. Do not probe the divider nodes."],
+ "model": {
+  "supplies": {
+   "HARV_IN": {"min": 0.6, "nom": 2, "max": 5.1, "limit_ma": 100},
+   "HARV_BAT": {"min": 3.0, "nom": 3.8, "max": 4.2, "limit_ma": 200},
+   "HARV_VSTOR": {"source": "block"},
+   "HARV_3V3": {"min": 3.2, "nom": 3.31, "max": 3.42, "source": "block", "basis": "1.21 V x (1 + 8.25M / 4.75M). Limits: IC and 1 % resistors."}
+  },
+  "skip": [
+   "HARV_VRDIV",
+   "HARV_VBAT_OV",
+   "HARV_OK_HYST",
+   "HARV_OK_PROG",
+   "HARV_VOUT_SET",
+   "HARV_VOC_SAMP",
+   "HARV_VREF_SAMP",
+   "HARV_VBAT_OK",
+   "HARV_VOUT_EN",
+   "HARV_EN_N",
+   "HARV_VSTOR"
+  ]
+ },
+ "tests": [
+  {
+   "id": "z.rail.harv-in",
+   "title": "HARV_IN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HARV_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.harv-bat",
+   "title": "HARV_BAT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HARV_BAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.harv-vstor",
+   "title": "HARV_VSTOR is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HARV_VSTOR"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.harv-3v3",
+   "title": "HARV_3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HARV_3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "HARV_EN_N",
+     "HARV_OK_HYST",
+     "HARV_OK_PROG",
+     "HARV_VBAT_OK",
+     "HARV_VBAT_OV",
+     "HARV_VOC_SAMP",
+     "HARV_VOUT_EN",
+     "HARV_VOUT_SET",
+     "HARV_VRDIV",
+     "HARV_VREF_SAMP"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["HARV_IN", "HARV_LBOOST"], ["HARV_3V3", "HARV_LBUCK"]],
+    "parts": ["L 22uH (HARV_IN to HARV_LBOOST)", "L 10uH (HARV_3V3 to HARV_LBUCK)"],
+    "instrument": "multimeter"
+   },
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "v.rail.harv-in",
+   "title": "HARV_IN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["HARV_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.6, "nom": 2, "max": 5.1, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.harv-bat",
+   "title": "HARV_BAT voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["HARV_BAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.8, "max": 4.2, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.harv-3v3",
+   "title": "HARV_3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["HARV_3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.2, "nom": 3.31, "max": 3.42, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "1.21 V x (1 + 8.25M / 4.75M). Limits: IC and 1 % resistors."}
+  },
+  {
+   "id": "f.charge-limit",
+   "title": "Highest battery voltage",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Replace the cell with 100 uF and 100 kohm. Input 2 V through 100 ohm. Wait until the voltage stops rising."],
+   "measure": {"quantity": "voltage", "nets": ["HARV_BAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.08, "nom": 4.18, "max": 4.26, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "1.5 x 1.21 V x (1 + 7.32M / 5.62M)."}
+  },
+  {
+   "id": "f.ok-rise",
+   "title": "VBAT_OK goes high",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["No input. Raise the battery supply slowly from 3.0 V until HARV_VBAT_OK goes high."],
+   "measure": {"quantity": "voltage", "nets": ["HARV_BAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.52, "nom": 3.61, "max": 3.7, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "1.21 V x (1 + 8.75M / 4.42M)."}
+  },
+  {
+   "id": "f.ok-fall",
+   "title": "VBAT_OK goes low",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Lower the battery supply until HARV_VBAT_OK goes low."],
+   "measure": {"quantity": "voltage", "nets": ["HARV_BAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.22, "nom": 3.31, "max": 3.4, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "1.21 V x (1 + 7.68M / 4.42M)."}
+  },
+  {
+   "id": "f.load",
+   "title": "Output at 50 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Battery supply 3.8 V. Load 50 mA."],
+   "measure": {"quantity": "voltage", "nets": ["HARV_3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "HARV_3V3", "min_pct": -4, "max_pct": 3, "nom": 3.31, "min": 3.178, "max": 3.409},
+   "basis": {"kind": "block-notes", "text": "100 mA output."}
+  },
+  {
+   "id": "f.mppt",
+   "title": "Input voltage under load",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Battery supply 3.8 V as a load. Input: 2.00 V through 100 ohm."],
+   "measure": {"quantity": "voltage", "nets": ["HARV_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.5, "nom": 1.6, "max": 1.7, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "The converter holds 80 % of the open-circuit voltage."}
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "EMC_USB2_HS",
+ "family": "Chinmay_EMC",
+ "description": "USB 2.0 high-speed EMC front end: TDK ACM2012-900 common mode filter provision with 0R bypass, TPD2E2U06 low-capacitance ESD on D+/D-, SMF5.0CA TVS on VBUS. Embedded by every USB PHY block.",
+ "status": "draft",
+ "model": {"supplies": {"BUS_VBUS": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 50}}},
+ "tests": [
+  {
+   "id": "z.rail.bus-vbus",
+   "title": "BUS_VBUS is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BUS_VBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BUS_DM", "BUS_DP", "TXR_DM", "TXR_DP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["BUS_DP", "BUS_DM"], ["TXR_DP", "TXR_DM"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.hsdiff-usb2hs-90d-500ps",
+   "title": "Trace impedance HSDIFF_USB2HS_90D_500ps: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["BUS_DM", "BUS_DP", "TXR_DM", "TXR_DP"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm and 500 ps: USB 2.0, 480 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.bus-vbus",
+   "title": "BUS_VBUS voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BUS_VBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.through",
+   "title": "Series resistance of the path",
+   "type": "functional",
+   "origin": "manual",
+   "state": "unpowered",
+   "steps": ["Measure from the transceiver side to the connector side of every line."],
+   "measure": {"quantity": "resistance", "across": [["TXR_DP", "BUS_DP"], ["TXR_DM", "BUS_DM"]], "instrument": "multimeter"},
+   "limits": {"max": 0.3, "unit": "ohm"},
+   "basis": {"kind": "block-notes", "text": "0 ohm links are fitted in place of the choke. With the choke: 0.2 ohm more."}
+  },
+  {
+   "id": "f.leakage",
+   "title": "Leakage of the protection",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 3.3 V to one line at a time through 10 kohm.", "Read the voltage across the resistor and divide by 10 kohm."],
+   "measure": {"quantity": "current", "nets": ["BUS_DP", "BUS_DM"], "instrument": "multimeter"},
+   "limits": {"max": 1.0, "unit": "uA"},
+   "basis": {"kind": "rule-of-thumb", "text": "Low-capacitance diodes leak far below 1 uA."},
+   "note": "A damaged protection diode is the usual reason for a high reading."
+  },
+  {
+   "id": "f.leakage-vbus",
+   "title": "Leakage of the VBUS protection",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 5 V to one line at a time through 10 kohm.", "Read the voltage across the resistor and divide by 10 kohm."],
+   "measure": {"quantity": "current", "nets": ["BUS_VBUS"], "instrument": "multimeter"},
+   "limits": {"max": 50.0, "unit": "uA"},
+   "basis": {"kind": "rule-of-thumb", "text": "The TVS diode has a working voltage of 5 V. Its leakage is higher than that of a signal diode."},
+   "note": "A damaged protection diode is the usual reason for a high reading."
+  },
+  {
+   "id": "f.eye",
+   "title": "USB high-speed eye",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run the USB-IF test packet of the PHY with this block in the path."],
+   "measure": {"quantity": "data", "nets": ["BUS_DP", "BUS_DM"], "instrument": "oscilloscope of 2 GHz or more, or a long file copy"},
+   "expect": "The eye stays outside the USB-IF mask, and a 1 Gbyte copy has no retries.",
+   "basis": {"kind": "data-sheet", "text": "USB 2.0 template 1."}
+  }
+ ]
+}

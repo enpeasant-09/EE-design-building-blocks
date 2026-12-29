@@ -1,0 +1,119 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_NOTCH",
+ "family": "Chinmay_OPAMP",
+ "description": "50 or 60 Hz notch filter, bootstrapped twin-T, Q 2.5, dual op amp. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "VDDA": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 20},
+   "NF_VREF": {"min": 2.495, "nom": 2.5, "max": 2.505, "limit_ma": 20, "tol_pct": 0.2, "note": "Applied from outside, from a low-impedance reference."}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.nf-vref",
+   "title": "NF_VREF is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["NF_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.nf-out",
+   "title": "NF_OUT to NF_VREF: 10.2 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["NF_OUT"], "reference": "NF_VREF", "instrument": "multimeter"},
+   "limits": {"min": 5095, "nom": 10190, "max": 10700, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["NF_BOOT", "NF_IN", "NF_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.nf-vref",
+   "title": "NF_VREF voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["NF_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.495, "nom": 2.5, "max": 2.505, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside, from a low-impedance reference."
+  },
+  {
+   "id": "f.depth",
+   "title": "Attenuation at the notch",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 2 V peak to peak around NF_VREF.", "Tune from 45 Hz to 55 Hz to the lowest output."],
+   "measure": {"quantity": "attenuation", "nets": ["NF_OUT"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"min": 22, "nom": 30, "unit": "dB"},
+   "basis": {"kind": "block-notes", "text": "25 to 35 dB with the fitted tolerances."}
+  },
+  {
+   "id": "f.centre",
+   "title": "Notch frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Frequency of the lowest output."],
+   "measure": {"quantity": "frequency", "nets": ["NF_OUT"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"min": 47.5, "nom": 50.4, "max": 53, "unit": "Hz"},
+   "basis": {"kind": "calculated", "text": "1 / (2 x pi x 316 kohm x 10 nF) with the tolerance of the parts."}
+  },
+  {
+   "id": "f.pass-band",
+   "title": "Gain at 5 Hz and 500 Hz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the output at both frequencies."],
+   "measure": {"quantity": "gain", "nets": ["NF_OUT"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"min": -0.5, "nom": 0, "max": 0.5, "unit": "dB"},
+   "basis": {"kind": "block-notes", "text": "Gain 1 away from the notch."}
+  }
+ ]
+}

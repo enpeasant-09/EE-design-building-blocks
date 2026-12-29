@@ -1,0 +1,387 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "BMS_BQ76952",
+ "family": "Chinmay_SOLAR",
+ "description": "16-cell battery monitor and protector, BQ7695202 (I2C, CRC), cell filters, 1 mOhm shunt, high-side 100 V charge and discharge FETs, 3.3 V output. Power-port nets BMS_BATP, BMS_PACKP, BMS_PACKN and BMS_3V3 are global: rename per instance.",
+ "status": "draft",
+ "setup": ["Use a resistor ladder and a current-limited supply for the first power-up.", "Pull BMS_TS2_WAKE to GND for a moment to wake the IC."],
+ "hazards": ["Up to 67 V DC. A real pack can feed hundreds of amperes into a fault."],
+ "model": {
+  "supplies": {
+   "BMS_BATP": {"min": 40, "nom": 57.6, "max": 67.2, "limit_ma": 50},
+   "BMS_3V3": {"min": 3.0, "nom": 3.3, "max": 3.6, "source": "block", "basis": "REG1 output of the BQ7695202, on at 3.3 V."}
+  },
+  "skip": [
+   "BMS_CELL1",
+   "BMS_CELL2",
+   "BMS_CELL3",
+   "BMS_CELL4",
+   "BMS_CELL5",
+   "BMS_CELL6",
+   "BMS_CELL7",
+   "BMS_CELL8",
+   "BMS_CELL9",
+   "BMS_CELL10",
+   "BMS_CELL11",
+   "BMS_CELL12",
+   "BMS_CELL13",
+   "BMS_CELL14",
+   "BMS_CELL15",
+   "BMS_VC0",
+   "BMS_VC1",
+   "BMS_VC2",
+   "BMS_VC3",
+   "BMS_VC4",
+   "BMS_VC5",
+   "BMS_VC6",
+   "BMS_VC7",
+   "BMS_VC8",
+   "BMS_VC9",
+   "BMS_VC10",
+   "BMS_VC11",
+   "BMS_VC12",
+   "BMS_VC13",
+   "BMS_VC14",
+   "BMS_VC15",
+   "BMS_VC16",
+   "BMS_SRP",
+   "BMS_SRN",
+   "BMS_BAT",
+   "BMS_PACK",
+   "BMS_LD",
+   "BMS_CHG",
+   "BMS_DSG",
+   "BMS_CHG_G",
+   "BMS_DSG_G",
+   "BMS_CP1",
+   "BMS_TS1",
+   "BMS_TS2_WAKE",
+   "BMS_TS3",
+   "BMS_RST_SHUT",
+   "BMS_REGIN",
+   "BMS_BREG",
+   "BMS_REG18",
+   "BMS_CD",
+   "BMS_PACKP",
+   "BMS_PACKN"
+  ]
+ },
+ "tests": [
+  {
+   "id": "z.rail.bms-batp",
+   "title": "BMS_BATP is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BMS_BATP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.bms-3v3",
+   "title": "BMS_3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BMS_3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.bms-alert",
+   "title": "BMS_ALERT and 2 more to BMS_3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BMS_ALERT", "BMS_SCL", "BMS_SDA"], "reference": "BMS_3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.bms-cfetoff",
+   "title": "BMS_CFETOFF and 2 more to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BMS_CFETOFF", "BMS_DFETOFF", "BMS_RST_SHUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.bms-srn",
+   "title": "BMS_SRN and 1 more to GND: 100 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BMS_SRN", "BMS_SRP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50, "nom": 100, "max": 105, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.bms-vc0",
+   "title": "BMS_VC0 to GND: 33 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BMS_VC0"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 16.5, "nom": 33, "max": 34.65, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.bms-vc16",
+   "title": "BMS_VC16 to BMS_BATP: 33 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BMS_VC16"], "reference": "BMS_BATP", "instrument": "multimeter"},
+   "limits": {"min": 16.5, "nom": 33, "max": 34.65, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "BMS_ALERT",
+     "BMS_BAT",
+     "BMS_BREG",
+     "BMS_CD",
+     "BMS_CELL1",
+     "BMS_CELL10",
+     "BMS_CELL11",
+     "BMS_CELL12",
+     "BMS_CELL13",
+     "BMS_CELL14",
+     "BMS_CELL15",
+     "BMS_CELL2",
+     "BMS_CELL3",
+     "BMS_CELL4",
+     "BMS_CELL5",
+     "BMS_CELL6",
+     "BMS_CELL7",
+     "BMS_CELL8",
+     "BMS_CELL9",
+     "BMS_CHG",
+     "BMS_CHG_G",
+     "BMS_CP1",
+     "BMS_DCHG",
+     "BMS_DDSG",
+     "BMS_DSG",
+     "BMS_DSG_G",
+     "BMS_LD",
+     "BMS_PACK",
+     "BMS_PACKP",
+     "BMS_REG18",
+     "BMS_REG2",
+     "BMS_REGIN",
+     "BMS_SCL",
+     "BMS_SDA",
+     "BMS_TS1",
+     "BMS_TS2_WAKE",
+     "BMS_TS3",
+     "BMS_VC1",
+     "BMS_VC10",
+     "BMS_VC11",
+     "BMS_VC12",
+     "BMS_VC13",
+     "BMS_VC14",
+     "BMS_VC15",
+     "BMS_VC16",
+     "BMS_VC2",
+     "BMS_VC3",
+     "BMS_VC4",
+     "BMS_VC5",
+     "BMS_VC6",
+     "BMS_VC7",
+     "BMS_VC8",
+     "BMS_VC9"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.shunt.1-mohm",
+   "title": "Sense resistor 1 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["GND", "BMS_PACKN"]],
+    "parts": ["R 1mR (GND to BMS_PACKN)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.00097, "nom": 0.001, "max": 0.00103, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part."}
+  },
+  {
+   "id": "z.pair.bms-srp",
+   "title": "BMS_SRP to BMS_SRN: 200 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BMS_SRP"], "reference": "BMS_SRN", "instrument": "multimeter"},
+   "limits": {"min": 160, "nom": 200, "max": 210, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included. Unplug the cable first."}
+  },
+  {
+   "id": "v.rail.bms-batp",
+   "title": "BMS_BATP voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BMS_BATP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 40, "nom": 57.6, "max": 67.2, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.bms-3v3",
+   "title": "BMS_3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BMS_3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "REG1 output of the BQ7695202, on at 3.3 V."}
+  },
+  {
+   "id": "v.node.bms-alert",
+   "title": "BMS_ALERT and 1 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BMS_ALERT", "BMS_SDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to BMS_3V3 3.3 V."},
+   "note": "With the pin released: U BQ7695202."
+  },
+  {
+   "id": "v.node.bms-cfetoff",
+   "title": "BMS_CFETOFF and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BMS_CFETOFF", "BMS_DFETOFF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."},
+   "note": "With the pin released: U BQ7695202."
+  },
+  {
+   "id": "v.node.bms-scl",
+   "title": "BMS_SCL: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BMS_SCL"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to BMS_3V3 3.3 V."}
+  },
+  {
+   "id": "f.address",
+   "title": "Answers on I2C",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the bus."],
+   "measure": {"quantity": "data", "nets": ["BMS_SCL", "BMS_SDA"], "instrument": "logic analyser or host firmware"},
+   "expect": "ACK at 0x08. Reads need the CRC byte.",
+   "basis": {"kind": "data-sheet", "text": "7-bit address 0x08 of the BQ76952 family."}
+  },
+  {
+   "id": "f.cells",
+   "title": "Reading of each cell",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": [
+    "Resistor ladder of 16 x 100 ohm (1 W) in place of the cells, 57.6 V. Read all cell voltages over I2C.",
+    "Enter the largest difference from a multimeter."
+   ],
+   "measure": {"quantity": "voltage error", "nets": ["BMS_CELL1"], "reference": "GND", "instrument": "multimeter and host firmware"},
+   "limits": {"min": -10, "nom": 0, "max": 10, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "10 mV shows a wrong or open tap at once. Calibration in the IC improves it."}
+  },
+  {
+   "id": "f.current",
+   "title": "Current reading at 5 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["5.00 A from BMS_PACKN to GND. Read CC2 over I2C."],
+   "measure": {"quantity": "current reading", "nets": ["BMS_SRP", "BMS_SRN"], "reference": "GND", "instrument": "current source and host firmware"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "A"},
+   "basis": {"kind": "calculated", "text": "1 mohm shunt, 1 % part and 4 % for the reading before calibration."}
+  },
+  {
+   "id": "f.fets",
+   "title": "Drop over both MOSFETs at 5 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Turn both MOSFETs on over I2C. Load 5 A from BMS_PACKP."],
+   "measure": {"quantity": "voltage", "nets": ["BMS_BATP"], "reference": "BMS_PACKP", "instrument": "multimeter"},
+   "limits": {"nom": 40, "max": 90, "unit": "mV"},
+   "basis": {"kind": "calculated", "text": "2 x 4 mohm x 5 A, plus temperature and copper."}
+  },
+  {
+   "id": "f.protect",
+   "title": "Protection opens the pack",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set the undervoltage limit to 3.0 V. Lower one tap of the ladder below it."],
+   "measure": {"quantity": "logic", "nets": ["BMS_PACKP"], "reference": "GND", "instrument": "multimeter"},
+   "expect": "BMS_PACKP falls to 0 V and the safety status names the cell.",
+   "basis": {"kind": "block-notes", "text": "Opens the pack on a fault."}
+  },
+  {
+   "id": "f.short",
+   "title": "Turn-off after a short circuit",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": [
+    "Battery simulator with 20 A limit. Set the short-circuit limit. Short BMS_PACKP to BMS_PACKN with a MOSFET.",
+    "Measure from the short to zero current."
+   ],
+   "measure": {"quantity": "time", "nets": ["BMS_DSG_G", "BMS_PACKP"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 200, "unit": "us"},
+   "basis": {
+    "kind": "block-notes",
+    "text": "The notes ask for this check on the bench. The limit is a rule of thumb: compare it with the safe operating area of the MOSFETs."
+   },
+   "hazard": "High current. Use a current-limited source and a fuse, not a real pack."
+  }
+ ]
+}

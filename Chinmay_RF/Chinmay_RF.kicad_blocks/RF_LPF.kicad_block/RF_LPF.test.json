@@ -1,0 +1,88 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_LPF",
+ "family": "Chinmay_RF",
+ "description": "5th order low-pass harmonic filter, 868/915 MHz, 0402 LC. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "setup": ["Calibrate the network analyser at the end of its cables. Solder short coaxial leads to the ports, or use the connector."],
+ "model": {"supplies": {}},
+ "tests": [
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["10nH.2", "LP_IN"], ["10nH.2", "LP_OUT"]],
+    "parts": ["L 10nH (10nH.2 to LP_IN)", "L 10nH (10nH.2 to LP_OUT)"],
+    "instrument": "multimeter"
+   },
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "z.trace.se-rf900-50s-380ps",
+   "title": "Trace impedance SE_RF900_50S_380ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["10nH.2", "LP_IN", "LP_OUT"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm (100 ohm differential). 868/915 MHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "f.pass",
+   "title": "Insertion loss at 868 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure S21 and enter it as a positive value."],
+   "measure": {"quantity": "insertion loss", "nets": ["LP_IN", "LP_OUT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"nom": 0.8, "max": 1.5, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "0.8 dB in simulation. Simulated value with a margin of 0.5 to 1 dB for the parts and the cables."}
+  },
+  {
+   "id": "f.second",
+   "title": "Attenuation at 1736 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["The same measurement at 1736 MHz."],
+   "measure": {"quantity": "insertion loss", "nets": ["LP_IN", "LP_OUT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 20, "nom": 24, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "24 dB in simulation, less 4 dB for the board."}
+  },
+  {
+   "id": "f.third",
+   "title": "Attenuation at 2604 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["The same measurement at 2604 MHz."],
+   "measure": {"quantity": "insertion loss", "nets": ["LP_IN", "LP_OUT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 34, "nom": 44, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "44 dB in simulation. Coupling on the board lowers it."}
+  },
+  {
+   "id": "f.match",
+   "title": "Return loss at 868 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure S11 at 868 MHz with 50 ohm at the other ports. Enter the value without the minus sign."],
+   "measure": {"quantity": "return loss", "nets": ["LP_IN", "LP_OUT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 10, "unit": "dB"},
+   "basis": {"kind": "rule-of-thumb", "text": "10 dB or more: less than 10 % of the power is reflected."}
+  }
+ ]
+}

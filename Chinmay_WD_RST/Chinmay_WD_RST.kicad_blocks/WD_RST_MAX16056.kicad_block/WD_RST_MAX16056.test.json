@@ -1,0 +1,166 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "WD_RST_MAX16056",
+ "family": "Chinmay_WD_RST",
+ "description": "WD and RST MAX16056 Replicates block: WD and RST TPS3823",
+ "status": "draft",
+ "setup": ["nRST is an open-drain output without a pull-up in this block. Add 10 kohm from nRST to +3V3 if the host has none."],
+ "model": {"supplies": {"+3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 50}}},
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.prog",
+   "title": "PROG to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PROG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.mr",
+   "title": "~{MR} to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["~{MR}"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WDI", "nRST", "~{MR}", "~{RST_SUP}"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.prog",
+   "title": "PROG: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["PROG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "v.node.mr",
+   "title": "~{MR}: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["~{MR}"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."}
+  },
+  {
+   "id": "f.threshold",
+   "title": "Supply voltage where reset starts",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["Keep WDI toggling at 10 Hz.", "Lower the supply from 3.3 V in steps of 10 mV until nRST goes low. Read the supply."],
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.998, "nom": 3.075, "max": 3.152, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Threshold of the supervisor in the notes of the block, with 2.5 % tolerance."},
+   "note": "The supply rises again before nRST releases: the hysteresis is some 10 mV."
+  },
+  {
+   "id": "f.power-on-reset",
+   "title": "Reset pulse",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Trigger on the rising edge of nRST.",
+    "Pull nRST low with the push button, or let the watchdog expire. Measure the low time that follows the release or the expiry."
+   ],
+   "measure": {"quantity": "time", "nets": ["nRST"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 120, "nom": 200, "max": 300, "unit": "ms"},
+   "basis": {"kind": "data-sheet", "text": "Reset time of the IC."}
+  },
+  {
+   "id": "f.watchdog-timeout",
+   "title": "Time from the last WDI edge to reset",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Toggle WDI at 10 Hz for some seconds.", "Stop WDI at a fixed level. Measure the time until nRST goes low."],
+   "measure": {"quantity": "time", "nets": ["nRST", "WDI"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 1.0, "nom": 1.7, "max": 2.6, "unit": "s"},
+   "basis": {"kind": "block-notes", "text": "Watchdog time in the notes of the block. The limits are wide, because the timer has a large tolerance."},
+   "note": "Drive WDI from a source. An open WDI pin turns the watchdog off in some of these ICs."
+  },
+  {
+   "id": "f.watchdog-served",
+   "title": "No reset while WDI toggles",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Toggle WDI at 10 Hz for 60 s."],
+   "measure": {"quantity": "logic", "nets": ["nRST"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "nRST stays high for 60 s.",
+   "basis": {"kind": "block-notes", "text": "Normal operation."}
+  },
+  {
+   "id": "f.flash-jumper",
+   "title": "The jumper blocks the reset during programming",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Close the solder jumper so that PROG is high, or drive PROG high.", "Stop WDI and wait 5 s."],
+   "measure": {"quantity": "logic", "nets": ["nRST", "PROG"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "nRST stays high although the watchdog expires and RST_SUP pulses.",
+   "basis": {"kind": "block-notes", "text": "The OR gate holds nRST released while PROG is high."},
+   "note": "Open the jumper again after the test."
+  },
+  {
+   "id": "f.button",
+   "title": "Push button",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Press and release the push button."],
+   "measure": {"quantity": "logic", "nets": ["nRST"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "nRST goes low while the button is pressed.",
+   "basis": {"kind": "block-notes", "text": "The button drives the manual reset input of the IC."}
+  }
+ ]
+}

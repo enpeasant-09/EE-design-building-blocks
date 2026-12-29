@@ -1,0 +1,103 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_BIAS_TEE",
+ "family": "Chinmay_RF",
+ "description": "Bias tee for active antennas, 300 MHz-1.6 GHz, 100 mA. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "hazards": ["DC on BT_RF_DC destroys the input of many network analysers. Use a DC block."],
+ "model": {"supplies": {"BT_VDC": {"min": 3, "nom": 3.3, "max": 5, "limit_ma": 120}}, "skip": ["BT_RF_DC"]},
+ "tests": [
+  {
+   "id": "z.rail.bt-vdc",
+   "title": "BT_VDC is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BT_VDC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BT_RF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["68nH.1", "BT_RF_DC"]], "parts": ["L 68nH (68nH.1 to BT_RF_DC)"], "instrument": "multimeter"},
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "z.trace.se-gnss-50s-220ps",
+   "title": "Trace impedance SE_GNSS_50S_220ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["BT_RF", "BT_RF_DC"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. 1575 MHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.bt-vdc",
+   "title": "BT_VDC voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BT_VDC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.dc",
+   "title": "DC at the antenna port with 30 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect 100 ohm (0.25 W) from BT_RF_DC to GND."],
+   "measure": {"quantity": "voltage", "nets": ["BT_RF_DC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "BT_VDC", "min_pct": -12, "max_pct": -5, "min": 2.904, "max": 3.135},
+   "basis": {"kind": "calculated", "text": "10 ohm in series: about 0.3 V at 30 mA."}
+  },
+  {
+   "id": "f.block",
+   "title": "No DC at the receiver port",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect 10 kohm from BT_RF to GND."],
+   "measure": {"quantity": "voltage", "nets": ["BT_RF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.02, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "A capacitor blocks the DC."}
+  },
+  {
+   "id": "f.loss",
+   "title": "Insertion loss at 868 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Supply off, or a DC block in the cable at BT_RF_DC."],
+   "measure": {"quantity": "insertion loss", "nets": ["BT_RF", "BT_RF_DC"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"nom": 0.04, "max": 0.4, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "0.04 dB in simulation. Simulated value with a margin of 0.5 to 1 dB for the parts and the cables."}
+  }
+ ]
+}

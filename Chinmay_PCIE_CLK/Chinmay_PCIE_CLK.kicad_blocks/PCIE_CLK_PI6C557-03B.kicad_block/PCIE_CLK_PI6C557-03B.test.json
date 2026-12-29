@@ -1,0 +1,237 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "PCIE_CLK_PI6C557-03B",
+ "family": "Chinmay_PCIE_CLK",
+ "description": "Diodes PI6C557-03B PCIe 3.0 clock generator, 2 HCSL outputs (25/100/125/200 MHz), 3.3 V, TSSOP-16. 25 MHz crystal, IREF 475R, 33R series (RS) and 49.9R (RT) per datasheet, select straps S1:S0 = 01 (100 MHz).",
+ "status": "draft",
+ "model": {"supplies": {"VDD33": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 200}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd33",
+   "title": "VDD33 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD33"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.clk0-n-dev",
+   "title": "CLK0_N_DEV and 3 more to GND: 82.9 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CLK0_N_DEV", "CLK0_P_DEV", "CLK1_N_DEV", "CLK1_P_DEV"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 41.45, "nom": 82.9, "max": 87.05, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.iref",
+   "title": "IREF to GND: 475 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["IREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 237.5, "nom": 475, "max": 498.8, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.refclk0-n",
+   "title": "REFCLK0_N and 3 more to GND: 49.9 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["REFCLK0_N", "REFCLK0_P", "REFCLK1_N", "REFCLK1_P"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 24.95, "nom": 49.9, "max": 52.4, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.s1",
+   "title": "S1 to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["S1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["OE", "S0", "SS0", "SS1", "XIN", "XOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pair.clk0-p-dev",
+   "title": "CLK0_P_DEV to CLK0_N_DEV: 165.8 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CLK0_P_DEV"], "reference": "CLK0_N_DEV", "instrument": "multimeter"},
+   "limits": {"min": 132.6, "nom": 165.8, "max": 174.1, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included. Unplug the cable first."}
+  },
+  {
+   "id": "z.pair.clk1-p-dev",
+   "title": "CLK1_P_DEV to CLK1_N_DEV: 165.8 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CLK1_P_DEV"], "reference": "CLK1_N_DEV", "instrument": "multimeter"},
+   "limits": {"min": 132.6, "nom": 165.8, "max": 174.1, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included. Unplug the cable first."}
+  },
+  {
+   "id": "z.pair.refclk0-p",
+   "title": "REFCLK0_P to REFCLK0_N: 99.8 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["REFCLK0_P"], "reference": "REFCLK0_N", "instrument": "multimeter"},
+   "limits": {"min": 79.84, "nom": 99.8, "max": 104.8, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included. Unplug the cable first."}
+  },
+  {
+   "id": "z.pair.refclk1-p",
+   "title": "REFCLK1_P to REFCLK1_N: 99.8 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["REFCLK1_P"], "reference": "REFCLK1_N", "instrument": "multimeter"},
+   "limits": {"min": 79.84, "nom": 99.8, "max": 104.8, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included. Unplug the cable first."}
+  },
+  {
+   "id": "z.trace.hsdiff-pcieclk-100d-300ps",
+   "title": "Trace impedance HSDIFF_PCIECLK_100D_300ps: 100 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["CLK0_N_DEV", "CLK0_P_DEV", "CLK1_N_DEV", "CLK1_P_DEV", "REFCLK0_N", "REFCLK0_P", "REFCLK1_N", "REFCLK1_P"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 90, "nom": 100, "max": 110, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (Impedance: block notes (9FGL0241 and slots 85 ohm, other generators 100 ohm). HCSL edge est. 300 ps.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdd33",
+   "title": "VDD33 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD33"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.s1",
+   "title": "S1: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["S1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.frequency",
+   "title": "Output frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Turn the spread spectrum off.", "Read both outputs with a counter and a differential probe."],
+   "measure": {"quantity": "frequency", "nets": ["REFCLK0_P", "REFCLK1_P"], "reference": "GND", "instrument": "frequency counter"},
+   "limits": {"min": 99970, "nom": 100000, "max": 100030, "unit": "kHz"},
+   "basis": {"kind": "data-sheet", "text": "PCI Express limit of 300 ppm without spread."}
+  },
+  {
+   "id": "f.levels",
+   "title": "High level",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Probe at the receiver end, single-ended."],
+   "measure": {
+    "quantity": "voltage",
+    "nets": ["REFCLK0_P", "REFCLK0_N", "REFCLK1_P", "REFCLK1_N"],
+    "reference": "GND",
+    "instrument": "oscilloscope of 1 GHz or more"
+   },
+   "limits": {"min": 0.6, "nom": 0.75, "max": 0.95, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "HCSL levels: 0.66 to 0.85 V, with some room for the probe."},
+   "note": "A level near half of this value means a double termination, near twice this value a missing one."
+  },
+  {
+   "id": "f.crossing",
+   "title": "Crossing point",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the voltage where P and N cross."],
+   "measure": {"quantity": "voltage", "nets": ["REFCLK0_P", "REFCLK0_N"], "reference": "GND", "instrument": "oscilloscope of 1 GHz or more"},
+   "limits": {"min": 0.25, "max": 0.55, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "PCI Express limit for the absolute crossing voltage."}
+  },
+  {
+   "id": "f.jitter",
+   "title": "Cycle-to-cycle jitter",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure over 10 000 periods with a differential probe."],
+   "measure": {"quantity": "jitter", "nets": ["REFCLK0_P", "REFCLK0_N"], "reference": "GND", "instrument": "oscilloscope of 1 GHz or more"},
+   "limits": {"max": 150, "unit": "ps"},
+   "basis": {"kind": "data-sheet", "text": "PCI Express 1.0 limit. Newer generations need a phase-noise measurement."}
+  },
+  {
+   "id": "f.iref",
+   "title": "Reference current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read IREF."],
+   "measure": {"quantity": "voltage", "nets": ["IREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.05, "nom": 1.1, "max": 1.16, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "2.32 mA through 475 ohm."}
+  },
+  {
+   "id": "f.output-enable",
+   "title": "Output enable",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull OE to GND."],
+   "measure": {"quantity": "logic", "nets": ["OE", "REFCLK0_P", "REFCLK1_P"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "Both outputs stop while OE is low.",
+   "basis": {"kind": "block-notes", "text": "High or open is on."}
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "ADC_DS16_ADS1115",
+ "family": "Chinmay_ADC",
+ "description": "4-channel 16-bit delta-sigma ADC with I2C, RC filter per channel, address strap. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["Pull-ups on SCL and SDA are not fitted. Use those of the host."],
+ "model": {"supplies": {"VDDA": {"min": 2.0, "nom": 3.3, "max": 5.5, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.d16-alert",
+   "title": "D16_ALERT to VDDA: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["D16_ALERT"], "reference": "VDDA", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["D16_A0", "D16_A1", "D16_A2", "D16_A3", "D16_ALERT", "D16_IN0", "D16_IN1", "D16_IN2", "D16_IN3", "D16_SCL", "D16_SDA"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.ads1115-addr",
+   "title": "ADS1115.ADDR: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ADS1115.ADDR"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.address",
+   "title": "Answers at I2C address 0x48",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the bus."],
+   "measure": {"quantity": "data", "nets": ["D16_SCL", "D16_SDA"], "instrument": "logic analyser or host firmware"},
+   "expect": "ACK at 0x48.",
+   "basis": {"kind": "block-notes", "text": "ADDR is strapped to GND."}
+  },
+  {
+   "id": "f.dc",
+   "title": "Reading at 1.000 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 1.000 V to one input at a time.", "Read single-ended, range +-2.048 V, 128 samples per second, average of 16."],
+   "measure": {
+    "quantity": "converted voltage",
+    "nets": ["D16_IN0", "D16_IN1", "D16_IN2", "D16_IN3"],
+    "reference": "GND",
+    "instrument": "precision voltage source and multimeter"
+   },
+   "limits": {"min": 0.997, "nom": 1.0, "max": 1.003, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "0.15 % gain error and offset of the ADC, plus the source."}
+  },
+  {
+   "id": "f.zero",
+   "title": "Reading with the input at GND",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Tie all inputs to GND. Read each channel, average of 16."],
+   "measure": {"quantity": "converted voltage", "nets": ["D16_IN0", "D16_IN1", "D16_IN2", "D16_IN3"], "reference": "GND", "instrument": "host firmware"},
+   "limits": {"min": -0.3, "nom": 0, "max": 0.3, "unit": "mV"},
+   "basis": {"kind": "data-sheet", "text": "Offset of a few counts of 62.5 uV."}
+  },
+  {
+   "id": "f.crosstalk",
+   "title": "Other channels do not move",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Step D16_IN0 between 0 V and 3 V. Watch the other channels, which are at GND."],
+   "measure": {"quantity": "converted voltage", "nets": ["D16_IN1", "D16_IN2", "D16_IN3"], "reference": "GND", "instrument": "host firmware"},
+   "limits": {"max": 1, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "A larger change points to a short or an open filter resistor."}
+  },
+  {
+   "id": "f.alert",
+   "title": "ALERT output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set the comparator registers for conversion-ready mode."],
+   "measure": {"quantity": "logic", "nets": ["D16_ALERT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "ALERT pulses once per conversion.",
+   "basis": {"kind": "data-sheet", "text": "Open drain with a pull-up in the block."}
+  }
+ ]
+}

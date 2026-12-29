@@ -1,0 +1,158 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "LDO_LM1086",
+ "family": "Chinmay_LDO",
+ "description": "LDO LM1086 - 29V 1.5A adjustable LDO Replicates block: Texas Instruments LM1086 datasheet adjustable application Default VOUT 1.8 V - see VOUT programming table for other outputs Calculations per datasheet application / thermal sections",
+ "status": "draft",
+ "setup": ["Bench supply on VIN, electronic load on VOUT.", "Do the first power-up with the current limit at 100 mA and no load."],
+ "model": {
+  "supplies": {"VIN": {"min": 3.3, "nom": 5, "max": 12, "limit_ma": 100}},
+  "regulators": [{"in": "VIN", "out": "VOUT", "feedback": "ADJ", "mode": "adj", "ref_v": 1.25, "pin_ua": 55, "tol_pct": 2}]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vin",
+   "title": "VIN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vout",
+   "title": "VOUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 87.3, "max": 183.3, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 174.6 ohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.inout.vout",
+   "title": "VIN is not shorted to VOUT",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VIN"], "reference": "VOUT", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "A shorted pass element would put VIN on VOUT at power-up."}
+  },
+  {
+   "id": "z.res.adj",
+   "title": "ADJ to GND: 53.6 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ADJ"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 26.8, "nom": 53.6, "max": 56.28, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "v.rail.vin",
+   "title": "VIN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.3, "nom": 5, "max": 12, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vout",
+   "title": "VOUT voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.759, "nom": 1.807, "max": 1.854, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the 1.25 V between VOUT and ADJ and the fitted divider. Limits: worst case of 1 % resistors and 2 % reference, light load."
+   }
+  },
+  {
+   "id": "v.fb.adj",
+   "title": "ADJ: 556.7 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ADJ"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.5095, "nom": 0.5567, "max": 0.6038, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "1.25 V below VOUT."}
+  },
+  {
+   "id": "f.load",
+   "title": "Output at 500 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load VOUT with 500 mA at VIN = 5 V.", "Read VOUT at the output capacitor."],
+   "measure": {"quantity": "voltage", "nets": ["VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VOUT", "min_pct": -2, "max_pct": 2, "nom": 1.807, "min": 1.771, "max": 1.843},
+   "basis": {"kind": "rule-of-thumb", "text": "The load keeps the dissipation at 1.60 W. Limits: reference tolerance plus load regulation."},
+   "note": "Do not test the full 1.5 A at 5 V in: the thermal limit in the notes of the block is lower on most boards."
+  },
+  {
+   "id": "f.dropout",
+   "title": "Dropout",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["Load VOUT with 500 mA.", "Lower VIN until VOUT has dropped by 2 %. Read VIN minus VOUT."],
+   "measure": {"quantity": "voltage difference", "across": [["VIN", "VOUT"]], "instrument": "multimeter"},
+   "limits": {"max": 1.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Maximum of the notes at 1.5 A. At this lower load the reading is smaller."}
+  },
+  {
+   "id": "f.no-oscillation",
+   "title": "No oscillation",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Repeat with no load, 10 mA and the load above.", "Probe with a ground spring, 20 MHz bandwidth, AC coupling."],
+   "measure": {"quantity": "voltage ripple, peak to peak", "nets": ["VOUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 10, "unit": "mV"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "A stable linear regulator shows only noise. Regular ripple means that the output capacitor does not suit the regulator."
+   }
+  },
+  {
+   "id": "f.step",
+   "title": "Load step",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Step the load between 10 mA and 500 mA.", "Measure the largest deviation."],
+   "measure": {"quantity": "voltage deviation", "nets": ["VOUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 90, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "5 % of 1.8 V."}
+  },
+  {
+   "id": "f.thermal",
+   "title": "Case temperature after 10 minutes",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run at VIN = 5 V and 500 mA for 10 minutes.", "Read the case. Subtract the room temperature."],
+   "measure": {"quantity": "temperature rise", "instrument": "thermal camera or thermocouple"},
+   "limits": {"max": 70, "unit": "K"},
+   "basis": {"kind": "rule-of-thumb", "text": "1.60 W and the thermal resistance in the notes of the block."},
+   "hazard": "The tab gets hot. It is at the output voltage."
+  }
+ ]
+}

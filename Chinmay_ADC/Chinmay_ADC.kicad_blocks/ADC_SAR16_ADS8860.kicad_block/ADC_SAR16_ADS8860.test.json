@@ -1,0 +1,147 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "ADC_SAR16_ADS8860",
+ "family": "Chinmay_ADC",
+ "description": "16-bit SAR ADC with driver op amp and 2.5 V reference, SPI, 100 kSPS, every IC dual-sourced. Power ports VDDA, VDDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "hazards": ["Do not put 5 V on VDDD: the ADC stops at 3.6 V."],
+ "model": {
+  "supplies": {
+   "VDDA": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 40},
+   "VDDD": {"min": 3.0, "nom": 3.3, "max": 3.6, "limit_ma": 20},
+   "S16_AVDD": {"source": "block"}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vddd",
+   "title": "VDDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.s16-avdd",
+   "title": "S16_AVDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["S16_AVDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["S16_CONVST", "S16_IN", "S16_MISO", "S16_SCLK", "S16_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-spi-50s-3ns",
+   "title": "Trace impedance SE_SPI_50S_3ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["ADS8860.SDO", "S16_MISO", "S16_SCLK"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Up to 80 MHz, edge est. 3 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vddd",
+   "title": "VDDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.reference",
+   "title": "Reference voltage",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Wait 1 minute. Read with a 6-digit meter."],
+   "measure": {"quantity": "voltage", "nets": ["S16_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.4975, "nom": 2.5, "max": 2.5025, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "0.05 % to 0.1 % initial error of the reference."}
+  },
+  {
+   "id": "f.mid",
+   "title": "Code at 1.250 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply half of S16_VREF. Average 100 samples at 100 kSPS."],
+   "measure": {"quantity": "code", "nets": ["S16_IN"], "reference": "GND", "instrument": "precision voltage source and multimeter"},
+   "limits": {"min": 32700, "nom": 32768, "max": 32836, "unit": "counts"},
+   "basis": {"kind": "calculated", "text": "65536 / 2 with 0.2 %."}
+  },
+  {
+   "id": "f.noise",
+   "title": "Noise",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Short S16_IN to a quiet 1.25 V. Take 10 000 samples and calculate the standard deviation."],
+   "measure": {"quantity": "rms noise", "nets": ["S16_IN"], "reference": "GND", "instrument": "host firmware"},
+   "limits": {"max": 1.5, "unit": "counts"},
+   "basis": {"kind": "rule-of-thumb", "text": "The ADC alone has less than 1 count. More points to the reference capacitor or the layout."}
+  },
+  {
+   "id": "f.settling",
+   "title": "Full-scale step",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply a 10 kHz square wave from 0.1 V to 2.4 V, synchronised to the samples.", "Compare the first sample after the step with the settled value."],
+   "measure": {"quantity": "code", "nets": ["S16_IN"], "reference": "GND", "instrument": "signal generator"},
+   "limits": {"max": 4, "unit": "counts"},
+   "basis": {"kind": "block-notes", "text": "The driver settles in about 1.2 us."}
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_SE2DIFF",
+ "family": "Chinmay_OPAMP",
+ "description": "Single-ended to differential ADC driver, dual op amp, common-mode input, output filter. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "VDDA": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 20},
+   "SD_VCM": {"min": 1.2475, "nom": 1.25, "max": 1.2525, "limit_ma": 20, "tol_pct": 0.2, "note": "Applied from outside, from a low-impedance reference."}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.sd-vcm",
+   "title": "SD_VCM is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["SD_VCM"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["SD_IN", "SD_OUT_N", "SD_OUT_P"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pair.sd-out-p",
+   "title": "SD_OUT_P to SD_OUT_N: 2.044 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["SD_OUT_P"], "reference": "SD_OUT_N", "instrument": "multimeter"},
+   "limits": {"min": 1635, "nom": 2044, "max": 2146, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included. Unplug the cable first."}
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.sd-vcm",
+   "title": "SD_VCM voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["SD_VCM"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.248, "nom": 1.25, "max": 1.252, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside, from a low-impedance reference."
+  },
+  {
+   "id": "f.positive",
+   "title": "OUT_P at 2.000 V in",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 2.000 V to SD_IN."],
+   "measure": {"quantity": "voltage", "nets": ["SD_OUT_P"], "reference": "GND", "instrument": "precision voltage source and multimeter"},
+   "limits": {"min": 1.99, "nom": 2.0, "max": 2.01, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "Copy of the input."}
+  },
+  {
+   "id": "f.negative",
+   "title": "OUT_N at 2.000 V in",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 2.000 V to SD_IN."],
+   "measure": {"quantity": "voltage", "nets": ["SD_OUT_N"], "reference": "GND", "instrument": "precision voltage source and multimeter"},
+   "limits": {"min": 0.47, "nom": 0.5, "max": 0.53, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "2 x 1.25 V minus the input, with 1 % resistors."}
+  },
+  {
+   "id": "f.balance",
+   "title": "Common mode at 10 kHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 1 V peak to peak at 10 kHz around SD_VCM.", "Add both outputs on the oscilloscope and divide by 2."],
+   "measure": {"quantity": "voltage swing, peak to peak", "nets": ["SD_OUT_P", "SD_OUT_N"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 40, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "The two halves cancel within 2 to 4 %."}
+  }
+ ]
+}

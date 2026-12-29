@@ -1,0 +1,279 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "MPPT_BQ24650",
+ "family": "Chinmay_SOLAR",
+ "description": "Solar MPPT battery charger, BQ24650 synchronous buck, 17.8 V MPP input, 3S Li-ion 12.6 V at 4 A, NTC, status LEDs. Reuses house FET SiS468DN and inductor XAL6060-682. Power-port nets PV_IN and VBAT are global: rename per instance.",
+ "status": "draft",
+ "setup": ["Fit a 10 kohm resistor from MPPT_TS to GND in place of the thermistor."],
+ "hazards": ["Do the first tests with an electronic load, not with a lithium pack.", "VCC of the IC: 33 V at most."],
+ "model": {
+  "supplies": {
+   "PV_IN": {"min": 18, "nom": 21, "max": 28, "limit_ma": 500},
+   "VBAT": {"min": 9, "nom": 11.1, "max": 12.6},
+   "MPPT_VREF": {"min": 3.234, "nom": 3.3, "max": 3.366, "source": "block", "basis": "3.3 V reference of the IC, 2 %."},
+   "MPPT_REGN": {"min": 5.7, "nom": 6.0, "max": 6.3, "source": "block", "basis": "6 V gate supply of the IC. Present while the converter runs."}
+  },
+  "skip": ["MPPT_TS", "MPPT_VFB", "MPPT_STAT1", "MPPT_STAT2", "MPPT_SRP"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.pv-in",
+   "title": "PV_IN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PV_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "max": 561800, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 535 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vbat",
+   "title": "VBAT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VBAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "max": 629000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 599 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.mppt-vref",
+   "title": "MPPT_VREF is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MPPT_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 37100, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 35.33 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.mppt-regn",
+   "title": "MPPT_REGN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MPPT_REGN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.mppt-ce-n",
+   "title": "MPPT_CE_N and 1 more to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MPPT_CE_N", "MPPT_VFB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.mppt-mppset",
+   "title": "MPPT_MPPSET to GND: 36 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MPPT_MPPSET"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 18000, "nom": 36000, "max": 37800, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.mppt-ts",
+   "title": "MPPT_TS to GND: 30.1 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MPPT_TS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 15050, "nom": 30100, "max": 31600, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["MPPT_BTST", "MPPT_HIDRV", "MPPT_LODRV", "MPPT_STAT1", "MPPT_STAT2", "MPPT_VCC", "MPPT_VIN"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.shunt.10-mohm",
+   "title": "Sense resistor 10 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["VBAT", "MPPT_SRP"]],
+    "parts": ["R 10mR (VBAT to MPPT_SRP)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.0097, "nom": 0.01, "max": 0.0103, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part."}
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["MPPT_SRP", "MPPT_SW"]], "parts": ["L 6.8uH (MPPT_SRP to MPPT_SW)"], "instrument": "multimeter"},
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "v.rail.pv-in",
+   "title": "PV_IN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["PV_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 18, "nom": 21, "max": 28, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vbat",
+   "title": "VBAT voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VBAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 9, "nom": 11.1, "max": 12.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.mppt-vref",
+   "title": "MPPT_VREF voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["MPPT_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.234, "nom": 3.3, "max": 3.366, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "3.3 V reference of the IC, 2 %."}
+  },
+  {
+   "id": "v.rail.mppt-regn",
+   "title": "MPPT_REGN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["MPPT_REGN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5.7, "nom": 6, "max": 6.3, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "6 V gate supply of the IC. Present while the converter runs."}
+  },
+  {
+   "id": "v.node.2n7002-g",
+   "title": "2N7002.G and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["2N7002.G", "MPPT_CE_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.charge-voltage",
+   "title": "Charge voltage",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Replace the pack with an electronic load in constant-voltage mode at 13 V in parallel with 100 uF and draw 50 mA.", "PV_IN at 21 V."],
+   "measure": {"quantity": "voltage", "nets": ["VBAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 12.45, "nom": 12.58, "max": 12.71, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "2.1 V x (1 + 499k / 100k). Limits: 1 % for the IC and the divider."}
+  },
+  {
+   "id": "f.charge-current",
+   "title": "Charge current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Electronic load at VBAT in constant-voltage mode, 11.1 V. PV_IN from a 28 V, 6 A supply."],
+   "measure": {"quantity": "current", "nets": ["VBAT"], "instrument": "ammeter or electronic load"},
+   "limits": {"min": 3.6, "nom": 4.0, "max": 4.4, "unit": "A"},
+   "basis": {"kind": "block-notes", "text": "40 mV / 10 mohm. 10 % for the threshold and the shunt."}
+  },
+  {
+   "id": "f.mpp",
+   "title": "Panel voltage under load",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Feed PV_IN from 21 V through 2 ohm, 25 W. Load at VBAT as before."],
+   "measure": {
+    "quantity": "voltage",
+    "nets": ["PV_IN"],
+    "reference": "GND",
+    "instrument": "bench supply with 2 ohm in series (or a solar simulator), electronic load"
+   },
+   "limits": {"min": 17.3, "nom": 17.8, "max": 18.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "1.2 V x (1 + 499k / 36k). The charger lowers its current to hold this voltage."}
+  },
+  {
+   "id": "f.frequency",
+   "title": "Switching frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Charge with 2 A."],
+   "measure": {"quantity": "frequency", "nets": ["MPPT_SW"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 510, "nom": 600, "max": 690, "unit": "kHz"},
+   "basis": {"kind": "block-notes", "text": "600 kHz, 15 %."}
+  },
+  {
+   "id": "f.ntc",
+   "title": "Charging stops without a thermistor",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Open the thermistor input MPPT_TS."],
+   "measure": {"quantity": "visual", "nets": ["MPPT_STAT1", "MPPT_STAT2"], "instrument": "multimeter"},
+   "expect": "Both LEDs are off and the charge current is 0.",
+   "basis": {"kind": "block-notes", "text": "Charging stays off with the thermistor missing."}
+  },
+  {
+   "id": "f.disable",
+   "title": "MPPT_CE_N stops the charger",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Drive MPPT_CE_N to 3.3 V."],
+   "measure": {"quantity": "logic", "nets": ["MPPT_CE_N", "VBAT"], "reference": "GND", "instrument": "multimeter"},
+   "expect": "The charge current is 0.",
+   "basis": {"kind": "block-notes", "text": "High disables the charger."}
+  }
+ ]
+}

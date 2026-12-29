@@ -1,0 +1,240 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "NAND_PAR_1Gb_W29N01HV",
+ "family": "Chinmay_NAND",
+ "description": "1Gbit SLC NAND flash, x8 parallel (ONFI 1.0), 25 ns, 2.7-3.6 V, TSOP-48 12x20 W29N01HVSINA parallel NAND block: per-pin decoupling, RB# pull-up, WP# pull-down, WE#/RE# series termination, bus termination provision. MPU / FPGA bulk storage on a parallel NAND controller (FMC/EMIF/GPMC).",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 2.7, "nom": 3.3, "max": 3.6, "limit_ma": 80}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.ce-n",
+   "title": "CE# and 2 more to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CE#", "NAND_CE#", "NAND_RB#"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.nand-wp-n",
+   "title": "NAND_WP# to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["NAND_WP#"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "ALE",
+     "CE#",
+     "CLE",
+     "IO0",
+     "IO1",
+     "IO2",
+     "IO3",
+     "IO4",
+     "IO5",
+     "IO6",
+     "IO7",
+     "NAND_ALE",
+     "NAND_CE#",
+     "NAND_CLE",
+     "NAND_IO0",
+     "NAND_IO1",
+     "NAND_IO2",
+     "NAND_IO3",
+     "NAND_IO4",
+     "NAND_IO5",
+     "NAND_IO6",
+     "NAND_IO7",
+     "NAND_RB#",
+     "NAND_RE#",
+     "NAND_WE#",
+     "RE#",
+     "WE#"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-nand-50s-3ns",
+   "title": "Trace impedance SE_NAND_50S_3ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": [
+     "ALE",
+     "CE#",
+     "CLE",
+     "IO0",
+     "IO1",
+     "IO2",
+     "IO3",
+     "IO4",
+     "IO5",
+     "IO6",
+     "IO7",
+     "NAND_ALE",
+     "NAND_CE#",
+     "NAND_CLE",
+     "NAND_IO0",
+     "NAND_IO1",
+     "NAND_IO2",
+     "NAND_IO3",
+     "NAND_IO4",
+     "NAND_IO5",
+     "NAND_IO6",
+     "NAND_IO7",
+     "NAND_RE#",
+     "NAND_WE#",
+     "RE#",
+     "WE#"
+    ],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm with series resistor. 25 ns cycle, edge est. 3 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.7, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.ce-n",
+   "title": "CE# and 1 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CE#", "NAND_CE#"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "v.node.nand-rb-n",
+   "title": "NAND_RB#: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["NAND_RB#"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."},
+   "note": "With the pin released: U W29N01HVSINA."
+  },
+  {
+   "id": "v.node.nand-wp-n",
+   "title": "NAND_WP#: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["NAND_WP#"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.id",
+   "title": "Device ID",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send 0xFF (reset). Wait until RB# is high.", "Send 0x90 with address 0x00, read 5 bytes. Send 0x90 with address 0x20, read 4 bytes."],
+   "measure": {"quantity": "data", "nets": ["NAND_IO0", "NAND_IO7", "NAND_CE#"], "instrument": "logic analyser or host firmware"},
+   "expect": "0xEF 0xF1 as the first two bytes, and \"ONFI\" at address 0x20.",
+   "basis": {"kind": "data-sheet", "text": "Maker code of Winbond and the 1 Gbit code 0xF1."}
+  },
+  {
+   "id": "f.ready-busy",
+   "title": "Ready/busy line",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Erase one free block and measure the low time of RB#.", "Then drive nothing: RB# must be high through its pull-up."],
+   "measure": {"quantity": "time", "nets": ["NAND_RB#"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 2.0, "unit": "ms"},
+   "basis": {"kind": "rule-of-thumb", "text": "The usual block erase of SLC NAND takes a few milliseconds at most. Check the maximum in the data sheet."}
+  },
+  {
+   "id": "f.write-read",
+   "title": "Write, power off, read back",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Erase one free block. Write 0x55, 0xAA and a counter pattern to one page.", "Remove power for 10 s. Read back and compare."],
+   "measure": {
+    "quantity": "data",
+    "nets": ["NAND_IO0", "NAND_IO1", "NAND_IO2", "NAND_IO3", "NAND_IO4", "NAND_IO5", "NAND_IO6", "NAND_IO7"],
+    "instrument": "logic analyser or host firmware"
+   },
+   "expect": "No error after the ECC of the host.",
+   "basis": {"kind": "rule-of-thumb", "text": "Checks all eight data lines."}
+  },
+  {
+   "id": "f.write-protect",
+   "title": "WP# blocks writing",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Drive WP# low, or leave it to its pull-down.", "Try to erase the block. Read the status with 0x70."],
+   "measure": {"quantity": "data", "nets": ["NAND_WP#"], "instrument": "logic analyser or host firmware"},
+   "expect": "The status register shows \"write protected\" and the data do not change.",
+   "basis": {"kind": "block-notes", "text": "The 10 kohm pull-down protects the memory during power-up."}
+  },
+  {
+   "id": "f.bad-blocks",
+   "title": "Factory bad blocks",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the bad-block mark of all 1024 blocks before the first erase. Store the list."],
+   "measure": {"quantity": "data", "nets": ["NAND_IO0"], "instrument": "logic analyser or host firmware"},
+   "limits": {"min": 0, "max": 20, "unit": "blocks"},
+   "basis": {"kind": "data-sheet", "text": "SLC NAND of 1 Gbit guarantees at least 1004 good blocks. Block 0 must be good."},
+   "note": "An erase destroys the marks."
+  }
+ ]
+}

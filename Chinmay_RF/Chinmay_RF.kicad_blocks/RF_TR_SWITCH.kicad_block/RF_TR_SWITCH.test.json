@@ -1,0 +1,134 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_TR_SWITCH",
+ "family": "Chinmay_RF",
+ "description": "PIN diode transmit/receive antenna switch 868/915 MHz, single control line. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "setup": ["Calibrate the network analyser at the end of its cables. Solder short coaxial leads to the ports, or use the connector."],
+ "model": {"supplies": {"TR_TXEN": {"min": 3.0, "nom": 3.3, "max": 3.6, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.tr-txen",
+   "title": "TR_TXEN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TR_TXEN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TR_ANT", "TR_RX", "TR_TX"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["RN142S.K", "RN142S.A#2"], ["68nH.1", "RN142S.A"]],
+    "parts": ["L 9.1nH (RN142S.K to RN142S.A#2)", "L 68nH (68nH.1 to RN142S.A)"],
+    "instrument": "multimeter"
+   },
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "z.trace.se-rf900-50s-380ps",
+   "title": "Trace impedance SE_RF900_50S_380ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["RN142S.A", "RN142S.A#2", "RN142S.K", "TR_ANT", "TR_RX", "TR_TX"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm (100 ohm differential). 868/915 MHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.tr-txen",
+   "title": "TR_TXEN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TR_TXEN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.tx-loss",
+   "title": "Transmit loss",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["TR_TXEN high. 50 ohm at TR_RX. 868 MHz."],
+   "measure": {"quantity": "insertion loss", "nets": ["TR_TX", "TR_ANT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"nom": 0.6, "max": 1.3, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "0.6 dB in simulation. Simulated value with a margin of 0.5 to 1 dB for the parts and the cables."}
+  },
+  {
+   "id": "f.rx-protect",
+   "title": "Isolation to the receiver in transmit",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["TR_TXEN high. 50 ohm at TR_ANT."],
+   "measure": {"quantity": "isolation", "nets": ["TR_TX", "TR_RX"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 22, "nom": 29, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "29 dB in simulation."}
+  },
+  {
+   "id": "f.rx-loss",
+   "title": "Receive loss",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["TR_TXEN low. 50 ohm at TR_TX."],
+   "measure": {"quantity": "insertion loss", "nets": ["TR_ANT", "TR_RX"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"nom": 0.6, "max": 1.3, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "0.6 dB in simulation. Simulated value with a margin of 0.5 to 1 dB for the parts and the cables."}
+  },
+  {
+   "id": "f.tx-isolation",
+   "title": "Isolation of the transmitter in receive",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["TR_TXEN low. 50 ohm at TR_RX."],
+   "measure": {"quantity": "isolation", "nets": ["TR_ANT", "TR_TX"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 13, "nom": 18, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "18 dB in simulation."}
+  },
+  {
+   "id": "f.current",
+   "title": "Control current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["TR_TXEN at 3.3 V."],
+   "measure": {"quantity": "current", "nets": ["TR_TXEN"], "instrument": "ammeter"},
+   "limits": {"min": 7, "nom": 10, "max": 13, "unit": "mA"},
+   "basis": {"kind": "block-notes", "text": "10 mA in transmit."}
+  }
+ ]
+}

@@ -1,0 +1,247 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "PROC_STM32H533",
+ "family": "Chinmay_PROC_CORE",
+ "description": "STMicroelectronics STM32H533CET6 Cortex-M33 MCU core: decoupling, VCAP, NRST, BOOT0, shared 12 MHz HSE crystal (reused XTAL block), USB FS fan-out, Tag-Connect TC2050 SWD/JTAG port (reused debug block). 10-year longevity (to Jan 2035, rolling).",
+ "status": "draft",
+ "model": {"supplies": {"3V3": {"min": 1.71, "nom": 3.3, "max": 3.6, "limit_ma": 200}}, "skip": ["NRST", "VCAP"]},
+ "tests": [
+  {
+   "id": "z.rail.3v3",
+   "title": "3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.boot0",
+   "title": "BOOT0 to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BOOT0"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "NJTRST",
+     "NRST",
+     "OSC_IN",
+     "OSC_OUT",
+     "PA0",
+     "PA1",
+     "PA10",
+     "PA2",
+     "PA3",
+     "PA4",
+     "PA5",
+     "PA6",
+     "PA7",
+     "PA8",
+     "PA9",
+     "PB0",
+     "PB1",
+     "PB10",
+     "PB12",
+     "PB13",
+     "PB14",
+     "PB15",
+     "PB2",
+     "PB5",
+     "PB6",
+     "PB7",
+     "PB8",
+     "PC13",
+     "PC14",
+     "PC15",
+     "SWCLK",
+     "SWDIO",
+     "SWO",
+     "TDI",
+     "USB_DM",
+     "USB_DP",
+     "VCAP"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["USB_DP", "USB_DM"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-usb2fs-90d-4ns",
+   "title": "Trace impedance DIFF_USB2FS_90D_4ns: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["USB_DM", "USB_DP"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm and 4 ns: USB 2.0, 12 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-debug-50s-5ns",
+   "title": "Trace impedance SE_DEBUG_50S_5ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["SWCLK", "SWDIO", "SWO", "TDI"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. SWD and JTAG, edge est. 5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.3v3",
+   "title": "3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.71, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.boot0",
+   "title": "BOOT0: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BOOT0"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.swd",
+   "title": "Debug port answers",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the debugger to the Tag-Connect pads. Read DBGMCU_IDCODE."],
+   "measure": {"quantity": "data", "nets": ["SWDIO", "SWCLK"], "instrument": "SWD debugger"},
+   "expect": "The debugger finds a STM32H533, device ID 0x478.",
+   "basis": {"kind": "data-sheet", "text": "Device ID of the family. The same value is in the OpenOCD sources."}
+  },
+  {
+   "id": "f.reset",
+   "title": "NRST at rest",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read with a 10 Mohm meter."],
+   "measure": {"quantity": "voltage", "nets": ["NRST"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "3V3", "min_pct": -10, "max_pct": 3, "nom": 3.3, "min": 2.97, "max": 3.399},
+   "basis": {"kind": "block-notes", "text": "Pull-up in the chip, 100 nF to GND."}
+  },
+  {
+   "id": "f.flash",
+   "title": "Program and verify",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load and verify a test program."],
+   "measure": {"quantity": "data", "instrument": "SWD debugger"},
+   "expect": "The verification has no errors.",
+   "basis": {"kind": "rule-of-thumb", "text": "Checks the flash and the supply."}
+  },
+  {
+   "id": "f.hse",
+   "title": "Crystal frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Start the HSE and put it on the MCO pin. Read with a counter. Do not probe the crystal pins."],
+   "measure": {"quantity": "frequency", "instrument": "frequency counter"},
+   "limits": {"min": 11.9994, "nom": 12, "max": 12.0006, "unit": "MHz"},
+   "basis": {"kind": "calculated", "text": "50 ppm for the crystal, its load capacitors and the counter."}
+  },
+  {
+   "id": "f.usb",
+   "title": "USB device appears",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load a USB example. Connect the lines to a PC through a connector block."],
+   "measure": {"quantity": "data", "nets": ["USB_DP", "USB_DM"], "instrument": "PC"},
+   "expect": "The PC lists the device of the USB example.",
+   "basis": {"kind": "block-notes", "text": "USB full speed."}
+  },
+  {
+   "id": "f.current",
+   "title": "Supply current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Test program in an endless loop at full clock."],
+   "measure": {"quantity": "current", "nets": ["3V3"], "instrument": "bench supply"},
+   "limits": {"max": 60, "unit": "mA"},
+   "basis": {"kind": "rule-of-thumb", "text": "Compare with the data sheet at your clock. A much higher value points to a short at a pin."}
+  },
+  {
+   "id": "f.vcap",
+   "title": "Core supply",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read at the capacitor with the test program running."],
+   "measure": {"quantity": "voltage", "nets": ["VCAP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.95, "max": 1.45, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Output of the internal regulator, 1.0 to 1.35 V, depends on the voltage scale."}
+  },
+  {
+   "id": "f.boot0",
+   "title": "BOOT0 starts the loader",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold the BOOT0 switch and pulse NRST."],
+   "measure": {"quantity": "data", "nets": ["BOOT0"], "instrument": "PC"},
+   "expect": "The debugger or the USB port shows the STM32 bootloader (0483:DF11).",
+   "basis": {"kind": "data-sheet", "text": "USB ID of the ST loader."}
+  }
+ ]
+}

@@ -1,0 +1,279 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "GPU_PWR_16PIN",
+ "family": "Chinmay_GPU",
+ "description": "12V-2x6 600 W output for a GPU card with power measurement. Supply ports and GND are global nets: rename them per instance.",
+ "status": "draft",
+ "hazards": ["Up to 50 A at 12 V. Do the first tests with an electronic load, not with the GPU card."],
+ "model": {
+  "supplies": {
+   "+3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 20},
+   "GP_12V_IN": {"min": 11.4, "nom": 12, "max": 12.6, "limit_ma": 3000},
+   "GP_12V_OUT": {"source": "block"}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.gp-12v-in",
+   "title": "GP_12V_IN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["GP_12V_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.gp-12v-out",
+   "title": "GP_12V_OUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["GP_12V_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.gp-alert-n",
+   "title": "GP_ALERT_N to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["GP_ALERT_N"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.gp-cable-n",
+   "title": "GP_CABLE_N and 1 more to +3V3: 4.7 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["GP_CABLE_N", "GP_PWR_STABLE"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 2350, "nom": 4700, "max": 4935, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.gp-kn",
+   "title": "GP_KN to GP_12V_OUT: 10 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["GP_KN"], "reference": "GP_12V_OUT", "instrument": "multimeter"},
+   "limits": {"min": 5, "nom": 10, "max": 10.5, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.gp-kp",
+   "title": "GP_KP to GP_12V_IN: 10 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["GP_KP"], "reference": "GP_12V_IN", "instrument": "multimeter"},
+   "limits": {"min": 5, "nom": 10, "max": 10.5, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["GP_ALERT_N", "GP_CABLE_N", "GP_KN", "GP_KP", "GP_PWR_STABLE", "GP_SCL", "GP_SDA"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.shunt.1-mohm",
+   "title": "Sense resistor 1 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["GP_12V_IN", "GP_12V_OUT"], ["GP_12V_IN", "GP_12V_OUT"]],
+    "parts": ["R 1mR (GP_12V_IN to GP_12V_OUT)", "R 1mR (GP_12V_IN to GP_12V_OUT)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.000485, "max": 0.00103, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part. Parts in parallel read lower."
+   }
+  },
+  {
+   "id": "z.pair.gp-kp",
+   "title": "GP_KP to GP_KN: 20 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["GP_KP"], "reference": "GP_KN", "instrument": "multimeter"},
+   "limits": {"min": 16, "nom": 20, "max": 21, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included. Unplug the cable first."}
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.gp-12v-in",
+   "title": "GP_12V_IN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["GP_12V_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 11.4, "nom": 12, "max": 12.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.gp-alert-n",
+   "title": "GP_ALERT_N: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["GP_ALERT_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: U INA238."
+  },
+  {
+   "id": "v.node.gp-cable-n",
+   "title": "GP_CABLE_N and 1 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["GP_CABLE_N", "GP_PWR_STABLE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."}
+  },
+  {
+   "id": "v.node.gp-kp",
+   "title": "GP_KP: pulled up, 12 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["GP_KP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 10.8, "nom": 12, "max": 12.36, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GP_12V_IN 12 V."}
+  },
+  {
+   "id": "v.node.gp-sense0",
+   "title": "GP_SENSE0 and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["GP_SENSE0", "GP_SENSE1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.id",
+   "title": "Power monitor answers",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the bus. Read both registers."],
+   "measure": {"quantity": "data", "nets": ["GP_SCL", "GP_SDA"], "instrument": "logic analyser or host firmware"},
+   "expect": "ACK at 0x40. Register 0x3E reads 0x5449, register 0x3F reads 0x238x.",
+   "basis": {"kind": "data-sheet", "text": "Maker and device ID of the INA238."}
+  },
+  {
+   "id": "f.current",
+   "title": "Current reading at 10 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["10.00 A load. Read the current over I2C."],
+   "measure": {"quantity": "current reading", "instrument": "electronic load and host firmware"},
+   "limits": {"min": 9.7, "nom": 10, "max": 10.3, "unit": "A"},
+   "basis": {"kind": "calculated", "text": "1 % shunts and 2 % for the solder joints."}
+  },
+  {
+   "id": "f.drop",
+   "title": "Drop at 10 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["10 A load."],
+   "measure": {"quantity": "voltage", "nets": ["GP_12V_IN"], "reference": "GP_12V_OUT", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 5, "max": 15, "unit": "mV"},
+   "basis": {"kind": "calculated", "text": "0.5 mohm, plus the copper."}
+  },
+  {
+   "id": "f.sense",
+   "title": "Power level pins",
+   "type": "functional",
+   "origin": "manual",
+   "state": "unpowered",
+   "steps": ["Read to GND at the connector."],
+   "measure": {"quantity": "resistance", "nets": ["GP_SENSE0", "GP_SENSE1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 2, "unit": "ohm"},
+   "basis": {"kind": "block-notes", "text": "Both resistors fitted: 600 W."}
+  },
+  {
+   "id": "f.pinout",
+   "title": "Rows of the connector",
+   "type": "functional",
+   "origin": "manual",
+   "state": "unpowered",
+   "steps": ["Check with the multimeter from each contact to GND and GP_12V_OUT, with the plug drawing beside you."],
+   "measure": {"quantity": "visual", "nets": ["GP_12V_OUT"], "instrument": "multimeter"},
+   "expect": "All six 12 V contacts are in the row that the maker drawing shows. All six ground contacts are in the other row.",
+   "basis": {"kind": "block-notes", "text": "A swap of the rows destroys the card."}
+  },
+  {
+   "id": "f.thermal",
+   "title": "Plug temperature at full load",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Planned current for 30 minutes. Read every contact with a thermal camera. Subtract the room temperature."],
+   "measure": {"quantity": "temperature", "nets": ["GP_12V_OUT"], "instrument": "thermal camera"},
+   "limits": {"max": 30, "unit": "K"},
+   "basis": {"kind": "rule-of-thumb", "text": "The contacts must be equal within 10 K."},
+   "hazard": "A loose plug overheats at 50 A."
+  }
+ ]
+}

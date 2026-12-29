@@ -1,0 +1,70 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "XTAL_12MHz_ECX2236",
+ "family": "Chinmay_XTAL",
+ "description": "12 MHz crystal (ECS ECS-120-8-36-CKM-TR) Pierce network: 12 pF C0G load caps, 0R Rext, 1M Rf (DNP). USB FS/HS PHYs, CH340G, NXP, RP2040.",
+ "status": "draft",
+ "setup": ["A crystal does nothing alone. Test it with the IC that drives it."],
+ "model": {"supplies": {}},
+ "tests": [
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["XIN", "XOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "f.frequency",
+   "title": "Frequency at the clock output of the host",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Let the host IC send its oscillator to a clock output pin, for example MCO of an STM32. Do not probe XIN or XOUT.",
+    "Read that pin with a counter that is accurate to 1 ppm. Multiply by the divider of the output."
+   ],
+   "measure": {"quantity": "frequency", "nets": ["XOUT"], "reference": "GND", "instrument": "frequency counter"},
+   "limits": {"min": 11999.28, "nom": 12000.0, "max": 12000.72, "unit": "kHz"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "50 ppm for the crystal and the load capacitors, 10 ppm for the counter. Use the tolerance in the data sheet of the crystal when it is tighter."
+   },
+   "note": "A probe of 10 pF moves the frequency by tens of ppm or stops the oscillator. A high frequency means too little load capacitance."
+  },
+  {
+   "id": "f.start-up",
+   "title": "Start-up time",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Start the oscillator 20 times from power-off, also at the lowest supply voltage.", "Read the time until the ready flag of the host is set."],
+   "measure": {"quantity": "time", "instrument": "host firmware"},
+   "limits": {"max": 10, "unit": "ms"},
+   "basis": {"kind": "rule-of-thumb", "text": "A usual start takes 1 to 5 ms."}
+  },
+  {
+   "id": "f.margin",
+   "title": "Start-up margin",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Replace the 0 ohm resistor at XOUT by a resistor of 5 times the ESR of the crystal.",
+    "The oscillator must still start 20 times out of 20, cold and hot.",
+    "Fit the 0 ohm resistor again."
+   ],
+   "measure": {"quantity": "resistance", "nets": ["XIN"], "reference": "GND", "instrument": "host firmware"},
+   "limits": {"min": 5, "unit": "x ESR"},
+   "basis": {"kind": "block-notes", "text": "The notes of the block ask for a gain margin of 5."},
+   "note": "Only for the first boards of a design, not for every unit."
+  }
+ ]
+}

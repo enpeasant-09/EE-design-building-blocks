@@ -1,0 +1,169 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "USB2UART_CH343P",
+ "family": "Chinmay_USB2UART",
+ "description": "USB2UART CH343P Replicates block: USB2UART CH343P",
+ "status": "draft",
+ "setup": ["Connect USB_DP, USB_DM and VBUS to a computer through a USB connector."],
+ "model": {
+  "supplies": {
+   "VBUS": {"min": 4.5, "nom": 5, "max": 5.25, "limit_ma": 200, "note": "From the USB host."},
+   "VIO_3V3": {"min": 3.0, "nom": 3.3, "max": 3.6, "source": "block", "basis": "Regulator inside the bridge IC."}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vbus",
+   "title": "VBUS is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vio-3v3",
+   "title": "VIO_3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VIO_3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CTS_N", "DTR_N", "RTS_N", "RXD", "TXD", "USB_DM", "USB_DP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["USB_DP", "USB_DM"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-usb2fs-90d-4ns",
+   "title": "Trace impedance DIFF_USB2FS_90D_4ns: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["USB_DM", "USB_DP"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm and 4 ns: USB 2.0, 12 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vbus",
+   "title": "VBUS voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "From the USB host."
+  },
+  {
+   "id": "v.rail.vio-3v3",
+   "title": "VIO_3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VIO_3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Regulator inside the bridge IC."}
+  },
+  {
+   "id": "f.enumerate",
+   "title": "The computer finds the bridge as 1A86:55D3",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect USB. List the devices (Device Manager on Windows, lsusb on Linux)."],
+   "measure": {"quantity": "data", "nets": ["USB_DP", "USB_DM"], "instrument": "computer"},
+   "expect": "A device 1A86:55D3 appears, and a serial port with it.",
+   "basis": {"kind": "data-sheet", "text": "Vendor and product ID of the IC as delivered, the same as in the driver of the maker."}
+  },
+  {
+   "id": "f.idle",
+   "title": "TXD is high when idle",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Open the port. Send nothing."],
+   "measure": {"quantity": "voltage", "nets": ["TXD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VIO_3V3", "min_pct": -15, "max_pct": 3, "nom": 3.3, "min": 2.805, "max": 3.399},
+   "basis": {"kind": "data-sheet", "text": "UART idle level."}
+  },
+  {
+   "id": "f.loopback",
+   "title": "Loopback at 6000000 baud",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Join TXD and RXD. Send 1 Mbyte at 115200 and at 6000000 baud.", "Compare the received data."],
+   "measure": {"quantity": "data", "nets": ["TXD", "RXD"], "instrument": "computer"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "No difference."}
+  },
+  {
+   "id": "f.bit-time",
+   "title": "Bit time",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send 0x55 at 115200 baud. Measure the width of one bit, averaged over 8 bits."],
+   "measure": {"quantity": "time", "nets": ["TXD"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 8.51, "nom": 8.68, "max": 8.85, "unit": "us"},
+   "basis": {"kind": "calculated", "text": "1 / 115200 with 2 %. A larger error causes framing errors with the other side."}
+  },
+  {
+   "id": "f.handshake",
+   "title": "Handshake lines",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Join RTS_N and CTS_N. Toggle RTS from the terminal program and read CTS."],
+   "measure": {"quantity": "data", "nets": ["RTS_N", "CTS_N"], "instrument": "computer"},
+   "expect": "CTS follows RTS.",
+   "basis": {"kind": "data-sheet", "text": "Standard modem signals, active low."}
+  },
+  {
+   "id": "f.suspend",
+   "title": "Current in USB suspend",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Let the computer sleep, or disable the device. Read the VBUS current."],
+   "measure": {"quantity": "current", "nets": ["VBUS"], "instrument": "multimeter"},
+   "limits": {"max": 2.5, "unit": "mA"},
+   "basis": {"kind": "data-sheet", "text": "USB 2.0 limit for a suspended device. Loads outside this block count too."}
+  }
+ ]
+}

@@ -1,0 +1,146 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMO_PWM",
+ "family": "Chinmay_TIMER",
+ "description": "Op-amp PWM generator, 10 kHz, control 0 V to VDD. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 3, "nom": 3.3, "max": 5.5, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 100 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.op-ctrl",
+   "title": "OP_CTRL to GND: 175 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["OP_CTRL"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 87500, "nom": 175000, "max": 183800, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.op-ramp",
+   "title": "OP_RAMP to GND: 246 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["OP_RAMP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 123200, "nom": 246500, "max": 258800, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["OP_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.op-ctrl",
+   "title": "OP_CTRL: divider, 1.65 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["OP_CTRL"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.58, "nom": 1.65, "max": 1.696, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and VDD 3.3 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   },
+   "note": "Source resistance 150 kohm: a 10 Mohm meter reads about 1.626 V. The lower limit allows for it."
+  },
+  {
+   "id": "v.node.tlv9062-p-n2",
+   "title": "TLV9062.+#2: divider, 1.65 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TLV9062.+#2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.596, "nom": 1.65, "max": 1.696, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and VDD 3.3 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   }
+  },
+  {
+   "id": "f.frequency",
+   "title": "Frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["OP_CTRL at half of VDD."],
+   "measure": {"quantity": "frequency", "nets": ["OP_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 9.2, "nom": 10, "max": 10.8, "unit": "kHz"},
+   "basis": {"kind": "calculated", "text": "0.72 / (R x C), 8 % for the parts."}
+  },
+  {
+   "id": "f.duty-10",
+   "title": "Duty cycle at 10 % of VDD",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 0.33 V to OP_CTRL at VDD = 3.3 V."],
+   "measure": {"quantity": "duty cycle", "nets": ["OP_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 7, "nom": 10, "max": 13, "unit": "%"},
+   "basis": {"kind": "simulated", "text": "10 % in simulation."}
+  },
+  {
+   "id": "f.duty-50",
+   "title": "Duty cycle with OP_CTRL open",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Leave OP_CTRL open."],
+   "measure": {"quantity": "duty cycle", "nets": ["OP_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 47, "nom": 50, "max": 53, "unit": "%"},
+   "basis": {"kind": "block-notes", "text": "The input network holds it at 50 %."}
+  },
+  {
+   "id": "f.duty-90",
+   "title": "Duty cycle at 90 % of VDD",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 2.97 V."],
+   "measure": {"quantity": "duty cycle", "nets": ["OP_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 87, "nom": 90, "max": 93, "unit": "%"},
+   "basis": {"kind": "simulated", "text": "90 % in simulation."}
+  }
+ ]
+}

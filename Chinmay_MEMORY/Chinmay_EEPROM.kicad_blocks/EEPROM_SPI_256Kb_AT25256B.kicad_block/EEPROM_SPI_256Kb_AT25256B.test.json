@@ -1,0 +1,131 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "EEPROM_SPI_256Kb_AT25256B",
+ "family": "Chinmay_EEPROM",
+ "description": "256Kb (32Kx8) SPI EEPROM, 20 MHz, 1.8-5.5 V, SOIC-8 AT25256B-SSHL-T block with decoupling, CS# pull-up, CLK series termination and IO termination provision. fast-write parameter storage on an SPI bus.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 1.8, "nom": 3.3, "max": 5.5, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.cs-n",
+   "title": "CS# and 2 more to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CS#", "HOLD#", "WP#"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["CS#", "EE_CLK", "EE_MISO", "EE_MOSI", "HOLD#", "MISO", "MOSI", "SCK", "WP#"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-spi-50s-3ns",
+   "title": "Trace impedance SE_SPI_50S_3ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["CS#", "EE_CLK", "EE_MISO", "EE_MOSI", "MISO", "MOSI", "SCK"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Up to 80 MHz, edge est. 3 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.8, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.cs-n",
+   "title": "CS# and 2 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CS#", "HOLD#", "WP#"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "f.status",
+   "title": "Status register",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["SPI mode 0, 1 MHz.", "Send WREN (0x06), read the status with RDSR (0x05). Send WRDI (0x04), read again."],
+   "measure": {"quantity": "data", "nets": ["CS#", "SCK", "MOSI", "MISO"], "instrument": "logic analyser or host firmware"},
+   "expect": "WREN sets bit 1 and WRDI clears it.",
+   "basis": {"kind": "data-sheet", "text": "Shows that all four lines work. This EEPROM has no JEDEC ID."}
+  },
+  {
+   "id": "f.write-read",
+   "title": "Write, power off, read back",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Save the content first.",
+    "Write 0x55, 0xAA and a counter pattern over 64 bytes at the end of the memory.",
+    "Remove power for 10 s. Read back and compare."
+   ],
+   "measure": {"quantity": "data", "nets": ["MOSI", "MISO"], "instrument": "logic analyser or host firmware"},
+   "expect": "The data are the same after 10 s without power.",
+   "basis": {"kind": "rule-of-thumb", "text": "Checks every data line, the write enable and the retention."}
+  },
+  {
+   "id": "f.clock-edges",
+   "title": "Clock quality at the memory",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Run the clock at 20 MHz or at the highest speed of the host.",
+    "Probe at the clock pin of the memory with a ground spring. Read the part above VDD or below 0 V."
+   ],
+   "measure": {"quantity": "voltage overshoot", "nets": ["EE_CLK"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 0.5, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Usual absolute maximum of 0.5 V beyond the supply. The 27 ohm resistor at the source should keep it below."}
+  }
+ ]
+}

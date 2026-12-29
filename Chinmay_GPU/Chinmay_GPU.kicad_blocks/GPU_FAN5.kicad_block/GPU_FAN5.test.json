@@ -1,0 +1,211 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "GPU_FAN5",
+ "family": "Chinmay_GPU",
+ "description": "Five-fan controller with closed-loop speed control. Supply ports and GND are global nets: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {"+3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 50}, "F5_VFAN": {"min": 11.4, "nom": 12, "max": 12.6, "limit_ma": 3000}},
+  "skip": ["F5_PWM1", "F5_PWM2", "F5_PWM3", "F5_PWM4", "F5_PWM5"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.f5-vfan",
+   "title": "F5_VFAN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["F5_VFAN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.f5-addr",
+   "title": "F5_ADDR to +3V3: 4.7 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["F5_ADDR"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 2350, "nom": 4700, "max": 4935, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.f5-alert-n",
+   "title": "F5_ALERT_N and 11 more to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["F5_ALERT_N", "F5_CLK", "F5_PWM1", "F5_PWM2", "F5_PWM3", "F5_PWM4", "F5_PWM5", "F5_T1", "F5_T2", "F5_T3", "F5_T4", "F5_T5"],
+    "reference": "+3V3",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.f5-tach1",
+   "title": "F5_TACH1 and 4 more to +3V3: 11 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["F5_TACH1", "F5_TACH2", "F5_TACH3", "F5_TACH4", "F5_TACH5"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5500, "nom": 11000, "max": 11550, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "F5_ADDR",
+     "F5_ALERT_N",
+     "F5_CLK",
+     "F5_PWM1",
+     "F5_PWM2",
+     "F5_PWM3",
+     "F5_PWM4",
+     "F5_PWM5",
+     "F5_SCL",
+     "F5_SDA",
+     "F5_T1",
+     "F5_T2",
+     "F5_T3",
+     "F5_T4",
+     "F5_T5",
+     "F5_TACH1",
+     "F5_TACH2",
+     "F5_TACH3",
+     "F5_TACH4",
+     "F5_TACH5"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.f5-vfan",
+   "title": "F5_VFAN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["F5_VFAN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 11.4, "nom": 12, "max": 12.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.f5-addr",
+   "title": "F5_ADDR and 10 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {
+    "quantity": "voltage",
+    "nets": ["F5_ADDR", "F5_T1", "F5_T2", "F5_T3", "F5_T4", "F5_T5", "F5_TACH1", "F5_TACH2", "F5_TACH3", "F5_TACH4", "F5_TACH5"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."}
+  },
+  {
+   "id": "v.node.f5-alert-n",
+   "title": "F5_ALERT_N and 1 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["F5_ALERT_N", "F5_CLK"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: U EMC2305."
+  },
+  {
+   "id": "f.id",
+   "title": "Product ID",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the bus for 0x2C to 0x2F, 0x4C and 0x4D. Read the registers."],
+   "measure": {"quantity": "data", "nets": ["F5_SCL", "F5_SDA"], "instrument": "logic analyser or host firmware"},
+   "expect": "Register 0xFD reads 0x34, register 0xFE reads 0x5D.",
+   "basis": {"kind": "data-sheet", "text": "EMC2305. The same values are in the Linux driver."}
+  },
+  {
+   "id": "f.start",
+   "title": "All fans run at full speed after power-up",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch the supply on with the bus idle."],
+   "measure": {"quantity": "visual", "nets": ["F5_PWM1", "F5_PWM2", "F5_PWM3", "F5_PWM4", "F5_PWM5"], "instrument": "multimeter"},
+   "expect": "All five fans run before the host writes a register.",
+   "basis": {"kind": "block-notes", "text": "10 kohm at the CLK pin selects full speed."}
+  },
+  {
+   "id": "f.control",
+   "title": "Closed-loop speed",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set half of the rated speed for each fan. Read the tach registers after 30 s."],
+   "measure": {"quantity": "speed", "instrument": "host firmware or a Linux command line"},
+   "limits": {"min": 95, "nom": 100, "max": 105, "unit": "% of the target"},
+   "basis": {"kind": "block-notes", "text": "The IC holds the speed by itself."}
+  },
+  {
+   "id": "f.stall",
+   "title": "A stopped fan raises the alert",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Unplug one fan."],
+   "measure": {"quantity": "logic", "nets": ["F5_ALERT_N"], "reference": "GND", "instrument": "logic analyser or host firmware"},
+   "expect": "F5_ALERT_N goes low.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  }
+ ]
+}

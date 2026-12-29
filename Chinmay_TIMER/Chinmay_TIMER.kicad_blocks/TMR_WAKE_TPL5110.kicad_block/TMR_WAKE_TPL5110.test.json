@@ -1,0 +1,149 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMR_WAKE_TPL5110",
+ "family": "Chinmay_TIMER",
+ "description": "Nano-power wake-up timer with load switch, 1 min fitted. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 2.5, "nom": 3.3, "max": 5.5, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.wk-done",
+   "title": "WK_DONE to GND: 101 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WK_DONE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50500, "nom": 101000, "max": 106000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.wk-man",
+   "title": "WK_MAN to GND: 22 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WK_MAN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 11000, "nom": 22000, "max": 23100, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.wk-mode",
+   "title": "WK_MODE to VDD: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WK_MODE"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WK_MODE", "WK_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.5, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.tpl5110-done",
+   "title": "TPL5110.DONE and 2 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TPL5110.DONE", "WK_DONE", "WK_MAN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "v.node.wk-mode",
+   "title": "WK_MODE: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["WK_MODE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "f.interval",
+   "title": "Interval",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure from one rise of WK_VOUT to the next."],
+   "measure": {"quantity": "time", "nets": ["WK_VOUT"], "reference": "GND", "instrument": "multimeter and stop watch, or logic analyser"},
+   "limits": {"min": 57.5, "nom": 60, "max": 62.5, "unit": "s"},
+   "basis": {"kind": "block-notes", "text": "22 kohm gives 60 s. Limits: IC and 1 % resistor."}
+  },
+  {
+   "id": "f.on",
+   "title": "Output while on",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load 100 mA. Read while the output is on."],
+   "measure": {"quantity": "voltage", "nets": ["WK_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VDD", "min_pct": -3, "max_pct": 0, "nom": 3.3, "min": 3.201, "max": 3.3},
+   "basis": {"kind": "calculated", "text": "P-MOSFET switch."}
+  },
+  {
+   "id": "f.done",
+   "title": "WK_DONE turns the load off",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pulse WK_DONE high while the output is on."],
+   "measure": {"quantity": "logic", "nets": ["WK_DONE", "WK_VOUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "WK_VOUT goes off within 100 ms.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  },
+  {
+   "id": "f.sleep",
+   "title": "Current between the cycles",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the supply current while the output is off, without a load."],
+   "measure": {"quantity": "current", "nets": ["VDD"], "instrument": "multimeter with a nA range"},
+   "limits": {"nom": 0.035, "max": 1, "unit": "uA"},
+   "basis": {"kind": "block-notes", "text": "35 nA for the timer. Leakage of the board and the MOSFET adds to it."}
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TENG_LATCH",
+ "family": "Chinmay_RENEW",
+ "description": "Triboelectric harvester front end (experimental): 250 V bridge, self-triggering 105 V transistor latch and inductor into a 5.6 V clamped store, output switch on at about 3.6 V, off at 2.93 V. No single-source IC. Power ports TENG_STORE, TENG_OUT, GND are global: rename them per instance. Reuses the output switch of TEG_JFET.",
+ "status": "draft",
+ "hazards": ["Up to 115 V on TENG_HV, TENG_PB, TENG_NB, TENG_SW, TENG_A and TENG_B.", "A 10 Mohm probe on TENG_HV stops the circuit. Measure at TENG_STORE."],
+ "model": {
+  "supplies": {"TENG_STORE": {"source": "block"}, "TENG_OUT": {"source": "block"}},
+  "skip": ["TENG_STORE", "TENG_OUT", "TENG_HV", "TENG_PB", "TENG_NB", "TENG_SW", "TENG_A", "TENG_B", "TENG_LO", "TENG_HI", "TENG_VHI"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.teng-store",
+   "title": "TENG_STORE is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TENG_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.teng-out",
+   "title": "TENG_OUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TENG_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["TENG_A", "TENG_B", "TENG_HI", "TENG_HV", "TENG_LO", "TENG_NB", "TENG_PB", "TENG_VHI"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series-50",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["TENG_STORE", "TENG_SW"]], "parts": ["L 1mH (TENG_STORE to TENG_SW)"], "instrument": "multimeter"},
+   "limits": {"max": 50, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "f.on",
+   "title": "Output switches on",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Supply through 10 kohm at TENG_STORE. Raise slowly until TENG_OUT rises."],
+   "measure": {"quantity": "voltage", "nets": ["TENG_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.35, "nom": 3.6, "max": 3.85, "unit": "V"},
+   "basis": {"kind": "simulated", "text": "About 3.6 V, -4 mV per degC."}
+  },
+  {
+   "id": "f.off",
+   "title": "Output switches off",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Lower the supply until TENG_OUT falls."],
+   "measure": {"quantity": "voltage", "nets": ["TENG_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.85, "nom": 2.93, "max": 3.02, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "2.93 V detector, 3 %."}
+  },
+  {
+   "id": "f.fire",
+   "title": "Latch fires",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["High-voltage source of 130 V with 10 Mohm in series at TENG_A to TENG_B. Watch TENG_STORE only."],
+   "measure": {"quantity": "waveform", "nets": ["TENG_STORE"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "The store voltage goes up in steps.",
+   "basis": {"kind": "simulated", "text": "The latch fires at about 105 V."},
+   "hazard": "Up to 130 V. The source must be limited to less than 100 uA."
+  },
+  {
+   "id": "f.clamp",
+   "title": "Clamp voltage",
+   "type": "voltage",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["50 uA into TENG_STORE without a load at the output."],
+   "measure": {"quantity": "voltage", "nets": ["TENG_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5.2, "nom": 5.6, "max": 6.0, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "D6 holds about 5.6 V."}
+  }
+ ]
+}

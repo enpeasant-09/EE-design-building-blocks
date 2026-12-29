@@ -1,0 +1,258 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "GPU_M2_WIFI",
+ "family": "Chinmay_GPU",
+ "description": "M.2 key E socket for Wi-Fi and Bluetooth. Supply ports and GND are global nets: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"+3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 2000}}},
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.wf-uart-wake-n",
+   "title": "WF_UART_WAKE_N to +3V3: 47 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WF_UART_WAKE_N"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 23500, "nom": 47000, "max": 49350, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.wf-w-disable1-n",
+   "title": "WF_W_DISABLE1_N and 1 more to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WF_W_DISABLE1_N", "WF_W_DISABLE2_N"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "WF_ALERT_N",
+     "WF_CLKREQ_N",
+     "WF_CLK_N",
+     "WF_CLK_P",
+     "WF_I2C_SCL",
+     "WF_I2C_SDA",
+     "WF_I2S_DIN",
+     "WF_I2S_DOUT",
+     "WF_I2S_FS",
+     "WF_I2S_SCK",
+     "WF_LED1_N",
+     "WF_LED2_N",
+     "WF_PERST_N",
+     "WF_RX_N",
+     "WF_RX_P",
+     "WF_SUSCLK",
+     "WF_TXC_N",
+     "WF_TXC_P",
+     "WF_TX_N",
+     "WF_TX_P",
+     "WF_UART_CTS",
+     "WF_UART_RTS",
+     "WF_UART_RXD",
+     "WF_UART_TXD",
+     "WF_UART_WAKE_N",
+     "WF_USB_N",
+     "WF_USB_P",
+     "WF_WAKE_N",
+     "WF_W_DISABLE1_N",
+     "WF_W_DISABLE2_N"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["WF_CLK_P", "WF_CLK_N"], ["WF_RX_P", "WF_RX_N"], ["WF_TXC_P", "WF_TXC_N"], ["WF_TX_P", "WF_TX_N"], ["WF_USB_P", "WF_USB_N"]],
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.hsdiff-pcie3-85d-38ps",
+   "title": "Trace impedance HSDIFF_PCIE3_85D_38ps: 85 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["WF_RX_N", "WF_RX_P", "WF_TXC_N", "WF_TXC_P", "WF_TX_N", "WF_TX_P"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 76.5, "nom": 85, "max": 93.5, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (85 ohm: block notes. Rise time est. as 0.3 of the unit interval; the standard gives no single number.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.hsdiff-pcieclk-85d-300ps",
+   "title": "Trace impedance HSDIFF_PCIECLK_85D_300ps: 85 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["WF_CLK_N", "WF_CLK_P"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 76.5, "nom": 85, "max": 93.5, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (Impedance: block notes (9FGL0241 and slots 85 ohm, other generators 100 ohm). HCSL edge est. 300 ps.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.hsdiff-usb2hs-90d-500ps",
+   "title": "Trace impedance HSDIFF_USB2HS_90D_500ps: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["WF_USB_N", "WF_USB_P"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm and 500 ps: USB 2.0, 480 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-i2s-50s-5ns",
+   "title": "Trace impedance SE_I2S_50S_5ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["WF_I2S_DIN", "WF_I2S_DOUT", "WF_I2S_FS", "WF_I2S_SCK"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Edge est. 5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.wf-uart-wake-n",
+   "title": "WF_UART_WAKE_N and 2 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["WF_UART_WAKE_N", "WF_W_DISABLE1_N", "WF_W_DISABLE2_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."}
+  },
+  {
+   "id": "f.link",
+   "title": "PCIe link width and speed",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Fit a known good Wi-Fi card. Run \"lspci -vv\" and read LnkSta."],
+   "measure": {"quantity": "data", "instrument": "host firmware or a Linux command line"},
+   "expect": "The link trains at the highest speed of the link, x1, without a downgrade.",
+   "basis": {"kind": "rule-of-thumb", "text": "A bad lane shows as a lower width, a bad trace impedance as a lower speed."}
+  },
+  {
+   "id": "f.errors",
+   "title": "PCIe errors under load",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read and write at full speed for 10 minutes. Read the AER counters of the link before and after."],
+   "measure": {"quantity": "error count", "instrument": "host firmware or a Linux command line"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors in 10 minutes"},
+   "basis": {"kind": "rule-of-thumb", "text": "A healthy link has no corrected errors in this time."}
+  },
+  {
+   "id": "f.usb",
+   "title": "Bluetooth on USB",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Fit a card with Bluetooth on USB."],
+   "measure": {"quantity": "data", "nets": ["WF_USB_P", "WF_USB_N"], "instrument": "host firmware or a Linux command line"},
+   "expect": "\"lsusb\" lists the Bluetooth part of the card.",
+   "basis": {"kind": "block-notes", "text": "USB 2.0 is on the socket."}
+  },
+  {
+   "id": "f.disable",
+   "title": "Radio switches",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull each line low."],
+   "measure": {"quantity": "logic", "nets": ["WF_W_DISABLE1_N", "WF_W_DISABLE2_N"], "reference": "GND", "instrument": "host firmware or a Linux command line"},
+   "expect": "Wi-Fi goes off with the first line, Bluetooth with the second.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  },
+  {
+   "id": "f.dip",
+   "title": "Supply while transmitting",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Transmit at full rate. Read the lowest value at the socket."],
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 3.135, "nom": 3.3, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "M.2 asks for 3.3 V with 5 %."}
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_UWB_DWM3000",
+ "family": "Chinmay_RF",
+ "description": "Ultra-wideband transceiver module DWM3000. Power ports +3V3 and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"+3V3": {"min": 2.5, "nom": 3.3, "max": 3.6, "limit_ma": 300}}, "skip": ["UW_RESET_N"]},
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.uw-cs-n",
+   "title": "UW_CS_N to +3V3: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["UW_CS_N"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.uw-irq",
+   "title": "UW_IRQ and 1 more to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["UW_IRQ", "UW_WAKEUP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["UW_CS_N", "UW_EXTON", "UW_MISO", "UW_MOSI", "UW_RESET_N", "UW_RXLED", "UW_RXOK", "UW_SCK", "UW_SFD", "UW_TXLED"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-spi-50s-3ns",
+   "title": "Trace impedance SE_SPI_50S_3ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["UW_CS_N", "UW_MISO", "UW_MOSI", "UW_SCK"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Up to 80 MHz, edge est. 3 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.5, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.uw-cs-n",
+   "title": "UW_CS_N: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["UW_CS_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."}
+  },
+  {
+   "id": "v.node.uw-irq",
+   "title": "UW_IRQ and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["UW_IRQ", "UW_WAKEUP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."},
+   "note": "With the pin released: U DWM3000."
+  },
+  {
+   "id": "f.id",
+   "title": "Device ID",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["SPI mode 0, 2 MHz. Read register file 0x00, four bytes, low byte first."],
+   "measure": {"quantity": "data", "nets": ["UW_MISO", "UW_MOSI", "UW_SCK", "UW_CS_N"], "instrument": "logic analyser or host firmware"},
+   "expect": "The upper 16 bits read 0xDECA. Write down the lower 16 bits.",
+   "basis": {"kind": "data-sheet", "text": "Register tag of the DW1000 and DW3000 families."}
+  },
+  {
+   "id": "f.range",
+   "title": "Distance to a second module",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Two-way ranging at 5.00 m with a free line of sight. Average 100 readings."],
+   "measure": {"quantity": "distance", "instrument": "host firmware, second module and tape measure"},
+   "limits": {"min": 4.7, "nom": 5.0, "max": 5.3, "unit": "m"},
+   "basis": {"kind": "block-notes", "text": "About 10 cm, plus the antenna delay, which needs a calibration."}
+  },
+  {
+   "id": "f.irq",
+   "title": "Interrupt line",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run the ranging example."],
+   "measure": {"quantity": "logic", "nets": ["UW_IRQ"], "reference": "GND", "instrument": "logic analyser or host firmware"},
+   "expect": "UW_IRQ is low at rest and goes high for each frame.",
+   "basis": {"kind": "block-notes", "text": "R1 holds the line low."}
+  }
+ ]
+}

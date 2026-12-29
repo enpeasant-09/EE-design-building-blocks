@@ -1,0 +1,139 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TEG_JFET",
+ "family": "Chinmay_RENEW",
+ "description": "Thermoelectric harvester starting from tens of millivolts: JFET oscillator with 1:100 transformer, diode doubler, and an output switch on at about 3.6 V, off at 2.93 V. Common parts except the transformer (two makers). Power ports TEG_IN, TEG_STORE, TEG_OUT and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {"TEG_IN": {"min": 0.07, "nom": 0.1, "max": 0.3, "limit_ma": 300}, "TEG_STORE": {"source": "block"}, "TEG_OUT": {"source": "block"}},
+  "skip": ["TEG_STORE", "TEG_OUT", "TEGH_GATE", "TEGH_LO", "TEGH_HI", "TEGH_VHI", "TEGH_SEC", "TEGH_DRAIN", "TEGH_AC"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.teg-in",
+   "title": "TEG_IN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TEG_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.teg-store",
+   "title": "TEG_STORE is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TEG_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.teg-out",
+   "title": "TEG_OUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TEG_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.tegh-gate",
+   "title": "TEGH_GATE to GND: 1 Mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TEGH_GATE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 500000, "nom": 1000000, "max": 1050000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TEGH_AC", "TEGH_HI", "TEGH_LO", "TEGH_VHI"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.teg-in",
+   "title": "TEG_IN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TEG_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.07, "nom": 0.1, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.on",
+   "title": "Output switches on",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["TEG_IN open. Supply through 10 kohm at TEG_STORE. Raise slowly until TEG_OUT rises."],
+   "measure": {"quantity": "voltage", "nets": ["TEG_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.35, "nom": 3.6, "max": 3.85, "unit": "V"},
+   "basis": {"kind": "simulated", "text": "About 3.6 V, -4 mV per degC."}
+  },
+  {
+   "id": "f.off",
+   "title": "Output switches off",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Lower the supply until TEG_OUT falls."],
+   "measure": {"quantity": "voltage", "nets": ["TEG_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.85, "nom": 2.93, "max": 3.02, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "2.93 V detector, 3 %."}
+  },
+  {
+   "id": "f.start",
+   "title": "Input voltage where it starts",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Source with 2 ohm in series. Raise the open-circuit voltage from 0 until TEGH_SEC oscillates. Note the open-circuit voltage."],
+   "measure": {"quantity": "voltage", "nets": ["TEG_IN"], "reference": "GND", "instrument": "bench supply with a divider, oscilloscope with a 10x probe"},
+   "limits": {"nom": 70, "max": 110, "unit": "mV"},
+   "basis": {"kind": "simulated", "text": "70 mV typical and 100 mV in the worst case."}
+  },
+  {
+   "id": "f.frequency",
+   "title": "Oscillator frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["200 mV open circuit, 2 ohm."],
+   "measure": {"quantity": "frequency", "nets": ["TEGH_SEC"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 35, "nom": 60, "max": 90, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "About 50 to 70 kHz."}
+  },
+  {
+   "id": "f.power",
+   "title": "Power into the store",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["200 mV open circuit, 2 ohm. Hold the store at 3.3 V and read the current."],
+   "measure": {"quantity": "power", "nets": ["TEG_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50, "nom": 114, "unit": "uW"},
+   "basis": {"kind": "simulated", "text": "114 uW in simulation without core loss, so half of it is accepted here."}
+  }
+ ]
+}

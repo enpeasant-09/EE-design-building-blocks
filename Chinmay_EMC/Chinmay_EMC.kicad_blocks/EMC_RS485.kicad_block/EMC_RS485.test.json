@@ -1,0 +1,99 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "EMC_RS485",
+ "family": "Chinmay_EMC",
+ "description": "RS-485/RS-422 pair EMC front end: ESD762 low-capacitance ESD/surge diode, ACT1210D common mode choke provision with 0R bypass, termination and fail-safe bias (DNP). Embedded by every Chinmay_RS485 block.",
+ "status": "draft",
+ "model": {"supplies": {"VCC_485": {"min": 3.0, "nom": 3.3, "max": 5.5, "limit_ma": 50}}},
+ "tests": [
+  {
+   "id": "z.rail.vcc-485",
+   "title": "VCC_485 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VCC_485"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BUS_N", "BUS_P", "TXR_N", "TXR_P"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["BUS_P", "BUS_N"], ["TXR_P", "TXR_N"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-rs485-120d-3ns",
+   "title": "Trace impedance DIFF_RS485_120D_3ns: 120 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["BUS_N", "BUS_P", "TXR_N", "TXR_P"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 108, "nom": 120, "max": 132, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (120 ohm: block notes. TI THVD1450 differential edge 3 ns typical at 50 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vcc-485",
+   "title": "VCC_485 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VCC_485"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.through",
+   "title": "Series resistance of the path",
+   "type": "functional",
+   "origin": "manual",
+   "state": "unpowered",
+   "steps": ["Measure from the transceiver side to the connector side of every line."],
+   "measure": {"quantity": "resistance", "across": [["TXR_P", "BUS_P"], ["TXR_N", "BUS_N"]], "instrument": "multimeter"},
+   "limits": {"max": 0.3, "unit": "ohm"},
+   "basis": {"kind": "block-notes", "text": "0 ohm links are fitted in place of the choke. With the choke: 3 ohm."}
+  },
+  {
+   "id": "f.leakage",
+   "title": "Leakage of the protection",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 12 V to one line at a time through 10 kohm.", "Read the voltage across the resistor and divide by 10 kohm."],
+   "measure": {"quantity": "current", "nets": ["BUS_P", "BUS_N"], "instrument": "multimeter"},
+   "limits": {"max": 1.0, "unit": "uA"},
+   "basis": {"kind": "rule-of-thumb", "text": "The diode has a working voltage of 24 V."},
+   "note": "A damaged protection diode is the usual reason for a high reading."
+  }
+ ]
+}

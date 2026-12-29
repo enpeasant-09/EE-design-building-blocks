@@ -1,0 +1,114 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_RX_4_20MA",
+ "family": "Chinmay_OPAMP",
+ "description": "4-20 mA loop receiver, 100 ohm 0.1 % burden, resettable fuse, TVS, filter and zero-drift buffer. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "hazards": ["A direct 24 V supply at LR_IN heats the burden resistor with 2 to 3 W until the fuse trips."],
+ "model": {"supplies": {"VDDA": {"min": 3.0, "nom": 3.3, "max": 5.5, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.lr-in",
+   "title": "LR_IN to GND: 100 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LR_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50.02, "nom": 100, "max": 105.1, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LR_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series-20",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["SMBJ12A.K", "LR_IN"]], "parts": ["F 100mA 60V (SMBJ12A.K to LR_IN)"], "instrument": "multimeter"},
+   "limits": {"max": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.low",
+   "title": "Output at 4.000 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Feed 4.000 mA into LR_IN, return through GND."],
+   "measure": {"quantity": "voltage", "nets": ["LR_OUT"], "reference": "GND", "instrument": "loop calibrator"},
+   "limits": {"min": 0.397, "nom": 0.4, "max": 0.403, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "100 ohm of 0.1 %, plus the source."}
+  },
+  {
+   "id": "f.high",
+   "title": "Output at 20.00 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Feed 20.00 mA."],
+   "measure": {"quantity": "voltage", "nets": ["LR_OUT"], "reference": "GND", "instrument": "loop calibrator"},
+   "limits": {"min": 1.99, "nom": 2.0, "max": 2.01, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "100 ohm of 0.1 %, plus the source."}
+  },
+  {
+   "id": "f.drop",
+   "title": "Loop voltage at 20 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read LR_IN at 20 mA."],
+   "measure": {"quantity": "voltage", "nets": ["LR_IN"], "reference": "GND", "instrument": "loop calibrator and multimeter"},
+   "limits": {"nom": 2.3, "max": 3.0, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "About 2.3 V including the fuse. The resistance of the fuse has a wide tolerance."}
+  },
+  {
+   "id": "f.open-wire",
+   "title": "Broken wire",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Open the loop."],
+   "measure": {"quantity": "voltage", "nets": ["LR_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 0.02, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Below 0.36 V the software must report a broken wire."}
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMR_ASTABLE_555",
+ "family": "Chinmay_TIMER",
+ "description": "CMOS 555 astable, 1 kHz, 53 % duty. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 2, "nom": 3.3, "max": 12, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.as-en",
+   "title": "AS_EN to VDD: 101 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["AS_EN"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 50500, "nom": 101000, "max": 106000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["AS_EN", "AS_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "nom": 3.3, "max": 12, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.as-en",
+   "title": "AS_EN and 3 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["AS_EN", "TLC555.DISCH", "TLC555.TRIG", "TLC555.~{RST}"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "f.frequency",
+   "title": "Frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["AS_EN open."],
+   "measure": {"quantity": "frequency", "nets": ["AS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 900, "nom": 986, "max": 1080, "unit": "Hz"},
+   "basis": {"kind": "calculated", "text": "1.44 / ((R3 + 2 x R4) x C2), 9 % for the capacitor and the IC."}
+  },
+  {
+   "id": "f.duty",
+   "title": "Duty cycle",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["AS_EN open."],
+   "measure": {"quantity": "duty cycle", "nets": ["AS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 50, "nom": 53, "max": 56, "unit": "%"},
+   "basis": {"kind": "calculated", "text": "(R3 + R4) / (R3 + 2 x R4)."}
+  },
+  {
+   "id": "f.enable",
+   "title": "AS_EN stops the oscillator",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull AS_EN low."],
+   "measure": {"quantity": "logic", "nets": ["AS_EN", "AS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "AS_OUT is low.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  }
+ ]
+}

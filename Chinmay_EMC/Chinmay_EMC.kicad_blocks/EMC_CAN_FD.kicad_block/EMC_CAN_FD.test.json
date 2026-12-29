@@ -1,0 +1,88 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "EMC_CAN_FD",
+ "family": "Chinmay_EMC",
+ "description": "CAN / CAN FD bus EMC front end: ESD2CANFD24 ESD, TDK ACT1210D-510 51 uH common mode choke with 0R bypass provision, split termination and bus-cap provisions (DNP). Embedded by every Chinmay_CAN block.",
+ "status": "draft",
+ "model": {"supplies": {}},
+ "tests": [
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BUS_H", "BUS_L", "CAN_SPLIT", "TXR_H", "TXR_L"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["BUS_H", "BUS_L"], ["TXR_H", "TXR_L"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-canfd-120d-28ns",
+   "title": "Trace impedance DIFF_CANFD_120D_28ns: 120 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["BUS_H", "BUS_L", "TXR_H", "TXR_L"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 108, "nom": 120, "max": 132, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (120 ohm: block notes, ISO 11898-2. TI TCAN1044A-Q1 edge 28 ns typical.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "f.through",
+   "title": "Series resistance of the path",
+   "type": "functional",
+   "origin": "manual",
+   "state": "unpowered",
+   "steps": ["Measure from the transceiver side to the connector side of every line."],
+   "measure": {"quantity": "resistance", "across": [["TXR_H", "BUS_H"], ["TXR_L", "BUS_L"]], "instrument": "multimeter"},
+   "limits": {"max": 3.5, "unit": "ohm"},
+   "basis": {"kind": "block-notes", "text": "The winding of the choke: 3 ohm at most, plus the leads."}
+  },
+  {
+   "id": "f.leakage",
+   "title": "Leakage of the protection",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 12 V to one line at a time through 10 kohm.", "Read the voltage across the resistor and divide by 10 kohm."],
+   "measure": {"quantity": "current", "nets": ["BUS_H", "BUS_L"], "instrument": "multimeter"},
+   "limits": {"max": 1.0, "unit": "uA"},
+   "basis": {"kind": "rule-of-thumb", "text": "The diode has a working voltage of 24 V."},
+   "note": "A damaged protection diode is the usual reason for a high reading."
+  },
+  {
+   "id": "f.insertion-loss",
+   "title": "Differential loss at 4 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Drive the pair with a 120 ohm source and end it with 120 ohm.", "Compare the differential amplitude before and after the block."],
+   "measure": {"quantity": "attenuation", "nets": ["TXR_H", "BUS_H"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"nom": 0.15, "max": 0.5, "unit": "dB"},
+   "basis": {"kind": "block-notes", "text": "Loss of the choke in the analysis of the block."}
+  }
+ ]
+}

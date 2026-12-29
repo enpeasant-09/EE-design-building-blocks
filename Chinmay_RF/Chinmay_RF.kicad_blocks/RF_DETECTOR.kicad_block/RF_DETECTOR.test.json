@@ -1,0 +1,106 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_DETECTOR",
+ "family": "Chinmay_RF",
+ "description": "Schottky diode RF power detector, voltage doubler, -10 to +13 dBm. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "hazards": ["+15 dBm at most."],
+ "model": {"supplies": {}},
+ "tests": [
+  {
+   "id": "z.res.pd-out",
+   "title": "PD_OUT to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PD_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.pd-rf",
+   "title": "PD_RF to GND: 60.4 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PD_RF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 57.38, "nom": 60.4, "max": 63.42, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included."}
+  },
+  {
+   "id": "z.trace.se-rf900-50s-380ps",
+   "title": "Trace impedance SE_RF900_50S_380ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["BAT15-03W.A", "PD_RF"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm (100 ohm differential). 868/915 MHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.node.pd-rf",
+   "title": "PD_RF: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["PD_RF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.mid",
+   "title": "Output at 0 dBm",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 868 MHz, 0 dBm. Load at PD_OUT: the multimeter only."],
+   "measure": {"quantity": "voltage", "nets": ["PD_OUT"], "reference": "GND", "instrument": "signal generator and multimeter"},
+   "limits": {"min": 0.23, "nom": 0.33, "max": 0.43, "unit": "V"},
+   "basis": {"kind": "simulated", "text": "0.33 V in simulation. 30 % for the diodes."}
+  },
+  {
+   "id": "f.high",
+   "title": "Output at +10 dBm",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply +10 dBm."],
+   "measure": {"quantity": "voltage", "nets": ["PD_OUT"], "reference": "GND", "instrument": "signal generator and multimeter"},
+   "limits": {"min": 1.2, "nom": 1.6, "max": 2.0, "unit": "V"},
+   "basis": {"kind": "simulated", "text": "1.6 V in simulation. 25 % for the diodes."}
+  },
+  {
+   "id": "f.low",
+   "title": "Output at -10 dBm",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply -10 dBm."],
+   "measure": {"quantity": "voltage", "nets": ["PD_OUT"], "reference": "GND", "instrument": "signal generator and multimeter"},
+   "limits": {"min": 0.018, "nom": 0.037, "max": 0.06, "unit": "V"},
+   "basis": {"kind": "simulated", "text": "37 mV in simulation. The spread is large at low level."}
+  },
+  {
+   "id": "f.match",
+   "title": "Return loss at 868 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure S11 at 868 MHz with 50 ohm at the other ports. Enter the value without the minus sign."],
+   "measure": {"quantity": "return loss", "nets": ["PD_RF"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 10, "unit": "dB"},
+   "basis": {"kind": "rule-of-thumb", "text": "10 dB or more: less than 10 % of the power is reflected."}
+  }
+ ]
+}

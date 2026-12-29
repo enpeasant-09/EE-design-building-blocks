@@ -1,0 +1,135 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FET_POWER_LATCH",
+ "family": "Chinmay_MOSFET",
+ "description": "Push-button soft power latch with P-MOSFET, MCU hold and button sense, 4-10 V. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "model": {"supplies": {"PL_VIN": {"min": 4, "nom": 7.4, "max": 10, "limit_ma": 100}, "PL_VOUT": {}}},
+ "tests": [
+  {
+   "id": "z.rail.pl-vin",
+   "title": "PL_VIN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PL_VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.pl-vout",
+   "title": "PL_VOUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PL_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.pl-hold",
+   "title": "PL_HOLD to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PL_HOLD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PL_BTN", "PL_SENSE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.pl-vin",
+   "title": "PL_VIN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["PL_VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4, "nom": 7.4, "max": 10, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.2n7002-g",
+   "title": "2N7002.G and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["2N7002.G", "PL_HOLD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.off-current",
+   "title": "Current while off",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Do not press the button. PL_HOLD low."],
+   "measure": {"quantity": "current", "nets": ["PL_VIN"], "instrument": "multimeter"},
+   "limits": {"max": 1, "unit": "uA"},
+   "basis": {"kind": "block-notes", "text": "Only leakage at room temperature."}
+  },
+  {
+   "id": "f.button",
+   "title": "The button turns the supply on",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect PL_BTN to GND. PL_HOLD open."],
+   "measure": {"quantity": "voltage", "nets": ["PL_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "PL_VIN", "min_pct": -2, "max_pct": 0, "nom": 7.4, "min": 7.252, "max": 7.4},
+   "basis": {"kind": "block-notes", "text": "The output follows the button."}
+  },
+  {
+   "id": "f.hold",
+   "title": "PL_HOLD keeps it on",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["With the button pressed set PL_HOLD high (3.3 V). Release the button."],
+   "measure": {"quantity": "voltage", "nets": ["PL_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "PL_VIN", "min_pct": -2, "max_pct": 0, "nom": 7.4, "min": 7.252, "max": 7.4},
+   "basis": {"kind": "block-notes", "text": "The firmware holds the supply."}
+  },
+  {
+   "id": "f.off",
+   "title": "PL_HOLD low turns it off",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set PL_HOLD low with the button released. Wait 1 s with a 10 kohm load."],
+   "measure": {"quantity": "voltage", "nets": ["PL_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 0.2, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Off again."}
+  },
+  {
+   "id": "f.sense",
+   "title": "Button sense",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["10 kohm from PL_SENSE to 3.3 V. Press the button."],
+   "measure": {"quantity": "voltage", "nets": ["PL_SENSE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.05, "nom": 0.3, "max": 0.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "0.2 to 0.4 V while pressed, 3.3 V while released."}
+  }
+ ]
+}

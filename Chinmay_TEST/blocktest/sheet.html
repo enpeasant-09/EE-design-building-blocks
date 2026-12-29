@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@TITLE@ test sheet</title>
+<style>
+:root { --paper:#fff; --mask:#0a5c4a; --ink:#14211d; --soft:#5b6a65; --line:#c9d4d0; --band:#e9f1ee; --fail:#b0241a; --failband:#fbe9e7; --copper:#8a4a12; --copperband:#fbf0e3; color-scheme:light }
+@media (prefers-color-scheme:dark) { :root { --paper:#12201c; --mask:#7fd1b9; --ink:#e6efec; --soft:#a1b3ad; --line:#33473f; --band:#1b2e28; --fail:#ff9d92; --failband:#44211d; --copper:#eab27c; --copperband:#3a2a19; color-scheme:dark } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.45 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif }
+header { background:#0a5c4a; color:#fff; padding:22px 28px 18px }
+h1 { margin:0; font-size:28px; font-weight:650; overflow-wrap:anywhere }
+header p { margin:4px 0 0; max-width:78ch }
+.head { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px 14px; margin-top:16px; max-width:900px }
+.head label { font-size:13px }
+.head input { display:block; width:100%; margin-top:3px; padding:7px 9px; border:1px solid #8fc0b3; border-radius:4px; background:#fff; color:#14211d; font:inherit }
+.page { display:grid; grid-template-columns:210px minmax(0,1fr); gap:28px; padding:20px 28px 60px }
+nav { position:sticky; top:14px; align-self:start }
+nav ol { list-style:none; margin:0 0 16px; padding:0; border-left:3px solid var(--line) }
+nav a { display:flex; justify-content:space-between; gap:8px; padding:7px 0 7px 12px; color:var(--ink); text-decoration:none }
+nav a:hover { text-decoration:underline }
+nav a.done b { color:var(--mask) } nav a.bad b { color:var(--fail) }
+nav b { font-variant-numeric:tabular-nums; white-space:nowrap }
+nav label.check { display:block; margin:0 0 12px; font-size:14px }
+button { display:block; width:100%; margin:0 0 7px; padding:8px 10px; text-align:left; font:inherit; color:var(--mask); background:none; border:1px solid var(--mask); border-radius:4px; cursor:pointer }
+button:hover { background:var(--band) }
+:focus-visible { outline:3px solid var(--copper); outline-offset:1px }
+#say { font-size:13px; color:var(--soft); min-height:2.6em }
+.caution { background:var(--copperband); padding:12px 18px; margin:0 0 14px } .caution h2 { margin:0 0 4px; font-size:17px; color:var(--copper) }
+ul { margin:4px 0; padding-left:20px } li { max-width:95ch }
+.front { margin:0 0 12px } .front summary { font-weight:600; cursor:pointer }
+section { margin-top:30px } h2 { font-size:21px; margin:0 } .lead { margin:2px 0 10px; color:var(--soft) }
+table { width:100%; border-collapse:collapse; table-layout:fixed }
+thead th { text-align:left; font-size:13px; font-weight:600; color:var(--soft); padding:4px 8px; border-bottom:2px solid var(--mask) }
+th:nth-child(1) { width:38% } th:nth-child(2) { width:19% } th:nth-child(3) { width:17% } th:nth-child(4) { width:9% } th:nth-child(5) { width:7% }
+.group th { text-align:left; background:var(--band); padding:6px 8px; font-weight:650 } .group span { font-weight:400; color:var(--soft); margin-left:8px }
+td { padding:8px; vertical-align:top; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+summary { cursor:pointer } summary strong { font-weight:600 } .nets { display:block; color:var(--soft); font-size:13.5px; padding-left:17px }
+.more { padding:6px 0 2px 17px; font-size:14px } .more p { margin:3px 0 } .more ol { margin:3px 0; padding-left:20px } .id { color:var(--soft); font-size:12.5px }
+.hazard,.review { margin:4px 0 0 17px; font-size:13.5px } .hazard { color:var(--fail) } .review { color:var(--copper) }
+.limit small { display:block; color:var(--soft) } .limit,.ref { font-variant-numeric:tabular-nums }
+.value,.remark { font:inherit; padding:5px 7px; border:1px solid var(--line); border-radius:3px; background:var(--paper); color:var(--ink) }
+input.value { width:calc(100% - 46px) } select.value,.remark { width:100% } .unit { padding-left:5px; font-size:13px; color:var(--soft) }
+.gauge { display:block; position:relative; height:9px; margin:6px 46px 0 0; background:linear-gradient(90deg,var(--failband) 20%,var(--mask) 20%,var(--mask) 80%,var(--failband) 80%); opacity:.25 }
+tr[data-r] .gauge { opacity:1 } .gauge i { position:absolute; top:-3px; width:3px; height:15px; margin-left:-1px; background:var(--ink); outline:1px solid var(--paper); display:none } tr[data-r] .gauge i { display:block }
+output { font-weight:650 } tr[data-r=pass] output { color:var(--mask) } tr[data-r=fail] output { color:var(--fail) } tr[data-r=fail] td { background:var(--failband) }
+body:not(.hasref) .ref { display:none }
+body.todo tr[data-r=pass] { display:none }
+@media screen and (max-width:900px) { .page { display:block; padding:16px } header { padding:18px 16px } nav { position:static } nav button { display:inline-block; width:auto; margin-right:6px }
+ table,tbody,tr,td { display:block; width:auto } thead { display:none } td { border:0; padding:4px 0 } tr[id] { border-bottom:1px solid var(--line); padding:8px 0 } .limit::before { content:"Limit: "; color:var(--soft) } .ref { display:none } .group,.group th { display:block; width:auto } }
+@media print { @page { size:A4 landscape; margin:11mm } :root { --paper:#fff; --mask:#0a5c4a; --ink:#000; --soft:#444; --line:#999; --band:#eee; --fail:#a00; --copper:#630 } body { font-size:10.5px } header { background:none; color:#000; padding:0 } h1 { font-size:18px } .head input { border:0; border-bottom:1px solid #000; border-radius:0; padding:2px }
+ nav,.gauge { display:none } .page { display:block; padding:8px 0 } section { margin-top:14px } h2,.lead,thead,.group { break-after:avoid } .nets,.hazard,.review,.more,.limit small,.unit { font-size:9.5px } tr { break-inside:avoid } td { padding:3px 6px } .value,.remark { border:0; border-bottom:1px solid #999; border-radius:0; padding:1px; appearance:none } details:not([open]) > .more { display:none } }
+</style>
+</head>
+<body>
+<header><h1>@TITLE@</h1><p>@ABOUT@</p><p>@STATUS@</p>
+<div class="head"><label>Serial number<input data-h="serial"></label><label>Hardware revision<input data-h="revision"></label><label>Tested by<input data-h="operator"></label><label>Date<input data-h="date" type="date"></label><label>Instruments<input data-h="instruments"></label></div></header>
+<div class="page"><nav aria-label="Stages"><ol>@NAV@</ol>
+<label class="check"><input type="checkbox" id="todo"> Hide passed tests</label>
+<button id="save">Save results</button><button id="open">Open results</button><button id="ref">Compare with a good board</button><button id="print">Print</button><button id="clear">Clear this sheet</button>
+<p id="say" role="status"></p><input type="file" id="file" accept=".json" hidden></nav>
+<main>@FRONT@@BODY@</main></div>
+<script>
+const DATA=@DATA@, KEY='blocktest:'+DATA.name, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rows=$$('tr[id]'), say=t=>{$('#say').textContent=t};
+// A row can hold several readings, separated by spaces: every one must be inside the limits.
+const numbers=t=>t.replace(/(\d),(\d)/g,'$1.$2').split(/[\s;]+/).filter(Boolean).map(Number);
+function judge(tr){
+  const v=tr.querySelector('.value'), l=DATA.tests[tr.id]; let r='';
+  if(!l) r=v.value;
+  else if(v.value.trim()){
+    const n=numbers(v.value);
+    r=n.some(Number.isNaN)?'?':n.every(x=>(l.min===undefined||x>=l.min)&&(l.max===undefined||x<=l.max))?'pass':'fail';
+    if(r!=='?'){
+      const lo=l.min, hi=l.max, w=lo!==undefined&&hi!==undefined?(hi-lo)||1:Math.abs(lo??hi)||1;
+      const pos=x=>lo!==undefined&&hi!==undefined?20+60*(x-lo)/w:lo!==undefined?20+Math.min(60,30*(x-lo)/w):80-Math.min(60,60*(hi-x)/w);
+      const worst=n.reduce((a,b)=>Math.abs(pos(b)-50)>Math.abs(pos(a)-50)?b:a);
+      tr.querySelector('.gauge i').style.left=Math.max(1,Math.min(99,pos(worst)))+'%';
+    }
+  }
+  if(r==='pass'||r==='fail') tr.dataset.r=r; else delete tr.dataset.r;
+  tr.querySelector('output').textContent={pass:'Pass',fail:'Fail','?':'Not a number'}[r]||'';
+}
+function count(){
+  $$('[data-count]').forEach(b=>{const all=rows.filter(r=>r.dataset.stage===b.dataset.count), d=all.filter(r=>r.dataset.r), bad=all.filter(r=>r.dataset.r==='fail').length;
+    b.textContent=bad?bad+' failed':d.length+' / '+all.length; b.parentNode.className=bad?'bad':d.length===all.length?'done':''});
+}
+function collect(){
+  const o={format:'blocktest-results/1',name:DATA.name,header:{},readings:{}};
+  $$('[data-h]').forEach(i=>{if(i.value)o.header[i.dataset.h]=i.value});
+  rows.forEach(tr=>{const v=tr.querySelector('.value').value.trim(), n=tr.querySelector('.remark').value.trim(); if(v||n){const e={}; if(v)e.value=v; if(n)e.remark=n; if(tr.dataset.r)e.result=tr.dataset.r; o.readings[tr.id]=e}});
+  return o;
+}
+function put(o){
+  $$('[data-h]').forEach(i=>{i.value=(o.header||{})[i.dataset.h]||''});
+  rows.forEach(tr=>{const e=(o.readings||{})[tr.id]||{}; tr.querySelector('.value').value=e.value||''; tr.querySelector('.remark').value=e.remark||''; judge(tr)}); count();
+}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(collect()))}catch(e){say('This browser does not keep the readings. Save the results before you close the page.')}};
+document.addEventListener('input',e=>{const tr=e.target.closest('tr[id]'); if(tr)judge(tr); if(tr||e.target.dataset.h){count();keep()}});
+$('#todo').addEventListener('change',e=>document.body.classList.toggle('todo',e.target.checked));
+$('#print').addEventListener('click',()=>window.print());
+$('#save').addEventListener('click',()=>{const o=collect(), a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'})); a.download=DATA.name+'-'+(o.header.serial||'board')+'.results.json'; a.click(); URL.revokeObjectURL(a.href); say('Results saved to your downloads.')});
+let mode=''; const pick=m=>()=>{mode=m;$('#file').value='';$('#file').click()};
+$('#open').addEventListener('click',pick('open')); $('#ref').addEventListener('click',pick('ref'));
+$('#file').addEventListener('change',async e=>{
+  let o; try{o=JSON.parse(await e.target.files[0].text())}catch(x){o=null}
+  if(!o||o.format!=='blocktest-results/1') return say('This is not a results file. Choose a file that was made with "Save results".');
+  if(o.name!==DATA.name) return say('These results belong to '+o.name+', not to '+DATA.name+'.');
+  if(mode==='open'){put(o);keep();say('Results opened.')}
+  else{document.body.classList.add('hasref'); $$('.group th').forEach(h=>h.colSpan=6); rows.forEach(tr=>{tr.querySelector('td.ref').textContent=((o.readings||{})[tr.id]||{}).value||''}); say('The readings of the good board are beside yours.')}
+});
+let sure=0; $('#clear').addEventListener('click',()=>{ if(Date.now()-sure>4000){sure=Date.now();return say('Press again to delete all readings on this sheet.')} put({});try{localStorage.removeItem(KEY)}catch(e){} say('The sheet is empty.')});
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o){put(o);say('Your last readings are back.')}}catch(e){}
+count();
+</script>
+</body>
+</html>

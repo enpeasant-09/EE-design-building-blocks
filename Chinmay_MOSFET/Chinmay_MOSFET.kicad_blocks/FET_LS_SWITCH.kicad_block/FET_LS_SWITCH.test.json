@@ -1,0 +1,113 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FET_LS_SWITCH",
+ "family": "Chinmay_MOSFET",
+ "description": "Low-side N-MOSFET switch with flyback diode and gate RC, 24 V 2 A, 3.3 V logic. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "model": {"supplies": {"LS_VLOAD": {"min": 3, "nom": 12, "max": 24, "limit_ma": 100}}},
+ "tests": [
+  {
+   "id": "z.rail.ls-vload",
+   "title": "LS_VLOAD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LS_VLOAD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.ls-in",
+   "title": "LS_IN to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LS_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LS_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.ls-vload",
+   "title": "LS_VLOAD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LS_VLOAD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 12, "max": 24, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.ao3400a-g",
+   "title": "AO3400A.G and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["AO3400A.G", "LS_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.on",
+   "title": "Voltage of the closed switch at 1 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["LS_IN at 3.3 V. 12 ohm from LS_VLOAD to LS_OUT."],
+   "measure": {"quantity": "voltage", "nets": ["LS_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0.04, "max": 0.1, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "About 40 mohm from the 0.15 W at 2 A in the notes."}
+  },
+  {
+   "id": "f.off",
+   "title": "Open switch",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Leave LS_IN open."],
+   "measure": {"quantity": "voltage", "nets": ["LS_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "LS_VLOAD", "min_pct": -2, "max_pct": 1, "nom": 12, "min": 11.76, "max": 12.12},
+   "basis": {"kind": "block-notes", "text": "Off when the input floats."}
+  },
+  {
+   "id": "f.flyback",
+   "title": "Peak voltage with a coil",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Use a 12 V relay. Switch it off and read the peak at LS_OUT."],
+   "measure": {"quantity": "voltage", "nets": ["LS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 13.5, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "12 V plus the drop of the diode and some ringing."}
+  },
+  {
+   "id": "f.speed",
+   "title": "PWM at 50 kHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["12 ohm load. Measure the delay from LS_IN to LS_OUT."],
+   "measure": {"quantity": "time", "nets": ["LS_IN", "LS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"nom": 0.2, "max": 0.6, "unit": "us"},
+   "basis": {"kind": "simulated", "text": "0.2 us in simulation."}
+  }
+ ]
+}

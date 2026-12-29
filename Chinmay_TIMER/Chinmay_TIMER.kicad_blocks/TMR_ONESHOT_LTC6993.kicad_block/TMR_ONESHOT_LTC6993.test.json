@@ -1,0 +1,119 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMR_ONESHOT_LTC6993",
+ "family": "Chinmay_TIMER",
+ "description": "Resistor-programmed one-shot, 1 ms pulse fitted, rising edge. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 2.25, "nom": 3.3, "max": 5.5, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 1.28 Mohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.os-trig",
+   "title": "OS_TRIG to GND: 101 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["OS_TRIG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50500, "nom": 101000, "max": 106000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["OS_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.25, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.ltc6993-1-div",
+   "title": "LTC6993-1.DIV: divider, 721.9 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LTC6993-1.DIV"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.6798, "nom": 0.7219, "max": 0.7489, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and VDD 3.3 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   },
+   "note": "Source resistance 218.8 kohm: a 10 Mohm meter reads about 706.4 mV. The lower limit allows for it."
+  },
+  {
+   "id": "v.node.ltc6993-1-trig",
+   "title": "LTC6993-1.TRIG and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LTC6993-1.TRIG", "OS_TRIG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.pulse",
+   "title": "Pulse length",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply a rising edge to OS_TRIG every 100 ms.", "Measure the pulse at OS_OUT."],
+   "measure": {"quantity": "time", "nets": ["OS_TRIG", "OS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 0.96, "nom": 1.0, "max": 1.04, "unit": "ms"},
+   "basis": {"kind": "calculated", "text": "512 x 97.6 kohm / 50 kohm x 1 us. Limits: IC and 1 % resistor."}
+  },
+  {
+   "id": "f.long-trigger",
+   "title": "A long trigger does not stretch the pulse",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold the trigger active for 50 ms."],
+   "measure": {"quantity": "time", "nets": ["OS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 0.96, "nom": 1.0, "max": 1.04, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "Only the edge counts."}
+  },
+  {
+   "id": "f.power-up",
+   "title": "No pulse at power-up",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold the trigger input at its rest level. Switch VDD on 10 times."],
+   "measure": {"quantity": "logic", "nets": ["OS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "OS_OUT stays at its rest level.",
+   "basis": {"kind": "rule-of-thumb", "text": "A pulse here can start a load by accident."}
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMR_LONG_74HC4060",
+ "family": "Chinmay_TIMER",
+ "description": "Long timer: RC oscillator with 14-stage divider, single run. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["Pulse LT_RST after power-up: the counter can start at any count."],
+ "model": {"supplies": {"VDD": {"min": 3, "nom": 3.3, "max": 6, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.lt-rst",
+   "title": "LT_RST to GND: 101 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LT_RST"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50500, "nom": 101000, "max": 106000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["LT_OSC", "LT_Q10", "LT_Q12", "LT_Q13", "LT_Q14", "LT_Q4", "LT_Q8"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.74hc4060-clr",
+   "title": "74HC4060.CLR and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["74HC4060.CLR", "LT_RST"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.oscillator",
+   "title": "Oscillator",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pulse LT_RST high. Read LT_Q4 (oscillator / 16)."],
+   "measure": {"quantity": "frequency", "nets": ["LT_Q4"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 21, "nom": 27, "max": 34, "unit": "Hz"},
+   "basis": {"kind": "block-notes", "text": "400 to 455 Hz / 16, with 20 % for the capacitor."}
+  },
+  {
+   "id": "f.time",
+   "title": "Time to LT_Q14",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pulse LT_RST high. Measure until LT_Q14 goes high."],
+   "measure": {"quantity": "time", "nets": ["LT_Q14"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 15, "nom": 19.5, "max": 26, "unit": "s"},
+   "basis": {"kind": "block-notes", "text": "18 to 21 s, with 20 % for the capacitor."}
+  },
+  {
+   "id": "f.single-run",
+   "title": "Runs once",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Wait 60 s after LT_Q14 went high."],
+   "measure": {"quantity": "logic", "nets": ["LT_Q14", "LT_Q4"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "LT_Q14 stays high and LT_Q4 stands still.",
+   "basis": {"kind": "block-notes", "text": "The diode stops the oscillator."}
+  }
+ ]
+}

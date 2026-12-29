@@ -1,0 +1,101 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_BALUN",
+ "family": "Chinmay_RF",
+ "description": "Lumped LC lattice balun 50 ohm to 100 ohm differential, 868/915 MHz. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "setup": ["Calibrate the network analyser at the end of its cables. Solder short coaxial leads to the ports, or use the connector."],
+ "model": {"supplies": {}},
+ "tests": [
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["BL_P", "BL_SE"], ["BL_N", "GND"]],
+    "parts": ["L 13nH (BL_P to BL_SE)", "L 13nH (BL_N to GND)"],
+    "instrument": "multimeter"
+   },
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "z.trace.hsdiff-rf900-100d-380ps",
+   "title": "Trace impedance HSDIFF_RF900_100D_380ps: 100 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["BL_N", "BL_P"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 90, "nom": 100, "max": 110, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm (100 ohm differential). 868/915 MHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-rf900-50s-380ps",
+   "title": "Trace impedance SE_RF900_50S_380ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["BL_SE"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm (100 ohm differential). 868/915 MHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "f.loss",
+   "title": "Insertion loss at 868 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Four-port or three-port S-parameters. Enter the loss into the differential mode."],
+   "measure": {"quantity": "insertion loss", "nets": ["BL_SE", "BL_P", "BL_N"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"nom": 0.3, "max": 1.0, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "0.3 dB in simulation. Simulated value with a margin of 0.5 to 1 dB for the parts and the cables."}
+  },
+  {
+   "id": "f.amplitude",
+   "title": "Amplitude difference of the outputs",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["868 MHz and 915 MHz."],
+   "measure": {"quantity": "amplitude balance", "nets": ["BL_P", "BL_N"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": -1.5, "nom": 0, "max": 1.5, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "0.7 dB in simulation."}
+  },
+  {
+   "id": "f.phase",
+   "title": "Phase between the outputs",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["868 MHz and 915 MHz."],
+   "measure": {"quantity": "phase", "nets": ["BL_P", "BL_N"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 168, "nom": 178, "max": 188, "unit": "deg"},
+   "basis": {"kind": "simulated", "text": "178 degrees in simulation."}
+  },
+  {
+   "id": "f.match",
+   "title": "Return loss at 868 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure S11 at 868 MHz with 50 ohm at the other ports. Enter the value without the minus sign."],
+   "measure": {"quantity": "return loss", "nets": ["BL_SE"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 10, "unit": "dB"},
+   "basis": {"kind": "rule-of-thumb", "text": "10 dB or more: less than 10 % of the power is reflected."}
+  }
+ ]
+}

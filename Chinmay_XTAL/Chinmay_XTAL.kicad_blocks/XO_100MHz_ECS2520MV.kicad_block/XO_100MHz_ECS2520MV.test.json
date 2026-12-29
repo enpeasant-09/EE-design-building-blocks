@@ -1,0 +1,127 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "XO_100MHz_ECS2520MV",
+ "family": "Chinmay_XTAL",
+ "description": "100 MHz HCMOS oscillator ECS ECS-2520MV-1000-BN-TR with 100 nF decoupling, 10k OE pull-up and 27R series termination. PCIe ref (non-SSC) / FPGA.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 1.62, "nom": 3.3, "max": 3.63, "limit_ma": 60}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.oe",
+   "title": "OE to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["OE"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CLK", "OE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-clk-50s-2ns",
+   "title": "Trace impedance SE_CLK_50S_2ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["CLK"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm, 27 ohm series resistor at the oscillator. Edge est. 2 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.62, "nom": 3.3, "max": 3.63, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.frequency",
+   "title": "Output frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Wait 1 minute after power-up.", "Read CLK with a counter that is accurate to 1 ppm."],
+   "measure": {"quantity": "frequency", "nets": ["CLK"], "reference": "GND", "instrument": "frequency counter"},
+   "limits": {"min": 99994.0, "nom": 100000.0, "max": 100006.0, "unit": "kHz"},
+   "basis": {"kind": "block-notes", "text": "50 ppm of the oscillator over its temperature range and 10 ppm for the counter."}
+  },
+  {
+   "id": "f.swing",
+   "title": "High and low level",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Probe with a ground spring at the end of the track, with the real load."],
+   "measure": {"quantity": "voltage swing, peak to peak", "nets": ["CLK"], "reference": "GND", "instrument": "oscilloscope of 500 MHz or more"},
+   "limits": {"unit": "V", "relative_to": "VDD", "min_pct": -20, "max_pct": 10, "nom": 3.3, "min": 2.64, "max": 3.63},
+   "basis": {"kind": "data-sheet", "text": "HCMOS output: 10 % and 90 % of the supply. Overshoot is limited by the 27 ohm resistor."}
+  },
+  {
+   "id": "f.duty",
+   "title": "Duty cycle",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure at 50 % of the supply."],
+   "measure": {"quantity": "duty cycle", "nets": ["CLK"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "%"},
+   "basis": {"kind": "data-sheet", "text": "Usual limit of an HCMOS oscillator."}
+  },
+  {
+   "id": "f.disable",
+   "title": "OE turns the output off",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull OE to GND."],
+   "measure": {"quantity": "logic", "nets": ["OE", "CLK"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "CLK is high-impedance and no clock is visible while OE is low.",
+   "basis": {"kind": "block-notes", "text": "OE high or open runs the oscillator."}
+  },
+  {
+   "id": "f.current",
+   "title": "Supply current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the current at 3.3 V without a load on CLK."],
+   "measure": {"quantity": "current", "nets": ["VDD"], "instrument": "multimeter"},
+   "limits": {"max": 40, "unit": "mA"},
+   "basis": {"kind": "block-notes", "text": "Maximum in the notes of the block."}
+  }
+ ]
+}
