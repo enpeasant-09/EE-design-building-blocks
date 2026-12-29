@@ -1,0 +1,54 @@
+{
+  "form_version": 1,
+  "project": {
+    "name": "wireless-sensor",
+    "title": "Wireless sensor",
+    "revision": "A"
+  },
+  "environment": {
+    "ambient_max_c": 45
+  },
+  "power": {
+    "input": {
+      "type": "dc",
+      "vmin": 6.5,
+      "vnom": 7.4,
+      "vmax": 8.4,
+      "reverse_protection": true
+    },
+    "rails": [
+      {
+        "voltage": 3.3,
+        "extra_load_ma": 50
+      }
+    ],
+    "optimise_for": "parts"
+  },
+  "functions": [
+    {
+      "id": "processor",
+      "where": {
+        "wifi": true,
+        "ble": true
+      }
+    },
+    {
+      "id": "usb_device"
+    },
+    {
+      "id": "rtd"
+    },
+    {
+      "id": "bridge"
+    },
+    {
+      "id": "nor_flash",
+      "where": {
+        "mbit": 64
+      }
+    },
+    {
+      "id": "i2c_header"
+    }
+  ]
+}

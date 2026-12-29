@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board generator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top">
+  <h1>Board generator</h1>
+  <select id="examples" aria-label="Load an example"><option value="">Load an example</option></select>
+  <button id="open">Open form file</button>
+  <button id="save">Save form file</button>
+  <button id="clear">Clear</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<div class="page">
+  <form id="form" autocomplete="off"></form>
+  <aside aria-label="Board">
+    <h2>Your board</h2>
+    <ul class="list" id="summary"></ul>
+    <button class="main" id="go" type="button">Generate schematic</button>
+    <label class="check" id="ercbox"><input type="checkbox" id="erc" checked> Run KiCad ERC as well</label>
+    <p class="dim" id="folder"></p>
+    <div id="result" aria-live="polite"></div>
+  </aside>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

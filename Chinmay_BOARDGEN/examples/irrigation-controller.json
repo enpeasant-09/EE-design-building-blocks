@@ -1,0 +1,93 @@
+{
+  "form_version": 1,
+  "project": {
+    "name": "irrigation-controller",
+    "title": "Irrigation controller",
+    "revision": "A"
+  },
+  "environment": {
+    "ambient_max_c": 60
+  },
+  "power": {
+    "input": {
+      "type": "dc",
+      "vmin": 10.8,
+      "vnom": 12,
+      "vmax": 12.6,
+      "imax_a": 3,
+      "reverse_protection": true
+    },
+    "rails": [
+      {
+        "name": "+3V3",
+        "voltage": 3.3,
+        "extra_load_ma": 50
+      }
+    ],
+    "optimise_for": "balanced",
+    "margin_pct": 25
+  },
+  "functions": [
+    {
+      "id": "processor"
+    },
+    {
+      "id": "can"
+    },
+    {
+      "id": "rs485",
+      "where": {
+        "duplex": "half"
+      }
+    },
+    {
+      "id": "usb_device"
+    },
+    {
+      "id": "lora"
+    },
+    {
+      "id": "eeprom"
+    },
+    {
+      "id": "nor_flash"
+    },
+    {
+      "id": "rtc"
+    },
+    {
+      "id": "watchdog"
+    },
+    {
+      "id": "voltage_input"
+    },
+    {
+      "id": "loop_4_20ma",
+      "count": 2
+    },
+    {
+      "id": "current_high_side"
+    },
+    {
+      "id": "low_side_switch",
+      "count": 3,
+      "where": {
+        "load_v": 12,
+        "amps": 0.5
+      }
+    },
+    {
+      "id": "h_bridge",
+      "where": {
+        "amps": 0.8
+      }
+    },
+    {
+      "id": "i2c_header"
+    },
+    {
+      "id": "gpio_header",
+      "count": 3
+    }
+  ]
+}
