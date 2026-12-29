@@ -23,19 +23,22 @@ def chain_parts(x, y, D, FL, RP, RN): return {D: (x, y, 0), FL: (x + 4.6, y, 0),
 def can_parts(x, y, U, C5a, C5b, C3, RS, D, FL, RP, RN, T1, T2, CS, CP, CN):
     return {U: (x, y, 0), C5a: (x - 4.9, y, 90), C5b: (x - 6.6, y, 90), C3: (x + 2.9, y + 4.2, 270), RS: (x + 2.9, y - 4.2, 90), **chain_parts(x + 6.1, y, D, FL, RP, RN),
             T1: (x + 14.3, y - 1.5, 270), T2: (x + 14.3, y + 1.5, 270), CS: (x + 16.8, y, 0), CP: (x + 17.2, y - 3.7, 90), CN: (x + 17.2, y + 3.7, 270)}
-def can_route(k, x, y, stb, U, C5a, C5b, C3, RS, D, FL, RP, RN, T1, T2, CS, CP, CN):
+def can_route(k, x, y, stb, U, C5a, C5b, C3, RS, D, FL, RP, RN, T1, T2, CS, CP, CN, vbus='5V'):
     k.line('CANH_X', (U, 7), (x + 4.4, y - .635), (D, 1)); k.line('CANL_X', (U, 6), (x + 4.4, y + .635), (D, 2)); f = chain(k, x + 6.1, y, 'CANH', 'CANL', D, FL, RP, RN)
     k.line('CANH', (f + 2.25, y - 1.0), (T1, 1), (x + 17.2, y - 2.325)); k.line('CANL', (f + 2.25, y + 1.0), (T2, 2), (x + 17.2, y + 2.325)); k.line('CANH', (CP, 1), (x + 17.2, y - 2.325)); k.line('CANL', (CN, 1), (x + 17.2, y + 2.325))
     k.line('CAN_SPLIT', (T1, 2), (T2, 1)); k.line('CAN_SPLIT', (x + 14.3, y), (CS, 1))
-    k.line('5V', (U, 3), (C5a, 1), w=0.4); k.line('5V', (C5a, 1), (C5b, 1), w=0.4); k.line('GND', (U, 2), (C5a, 2), w=0.4); k.line('GND', (C5a, 2), (C5b, 2), w=0.4); k.vias((x - 5.75, y - .825), (x - 7.6, y - .825)); k.line('GND', (x - 7.6, y - .825), (C5b, 2), w=0.4)
+    k.line(vbus, (U, 3), (C5a, 1), w=0.4); k.line(vbus, (C5a, 1), (C5b, 1), w=0.4); k.line('GND', (U, 2), (C5a, 2), w=0.4); k.line('GND', (C5a, 2), (C5b, 2), w=0.4); k.vias((x - 5.75, y - .825), (x - 7.6, y - .825)); k.line('GND', (x - 7.6, y - .825), (C5b, 2), w=0.4)
     k.net('3V3', (U, 5), (C3, 1), w=0.4); k.net(stb, (U, 8), (RS, 1)); k.gnd((C3, 2), (RS, 2), (CS, 2), (CP, 2), (CN, 2))
     k.text('CANH', x + 20.6, y - 2.0); k.text('CANL', x + 20.6, y + 2.0)
 
-def can(netxml, out):
+def can(netxml, out, vbus='5V'):
     k = Bus(netxml, out, (0, 0, 34.4, 13.4), (10.6, 6.7), 0); a = ('U1', 'C4', 'C5', 'C6', 'R5', 'D1', 'FL1', 'R1', 'R2', 'R3', 'R4', 'C1', 'C2', 'C3')
-    k.place(**can_parts(0, 0, *a)); can_route(k, 0, 0, 'CAN_STB', *a)
-    for s, x, y in (('TXD', -4.9, -2.6), ('RXD', -4.9, 2.6), ('5V', -8.7, 1.0), ('3V3', 0.6, 3.6), ('STB', 0.6, -3.6)): k.text(s, x, y)
+    k.place(**can_parts(0, 0, *a)); can_route(k, 0, 0, 'CAN_STB', *a, vbus=vbus)
+    if vbus == '3V3': k.net('3V3', ('U1', 3), ('U1', 5), w=0.4)      # one supply: join VCC (pin 3) and VIO (pin 5)
+    for s, x, y in (('TXD', -4.9, -2.6), ('RXD', -4.9, 2.6), (vbus, -8.7, 1.0), ('3V3', 0.6, 3.6), ('STB', 0.6, -3.6)): k.text(s, x, y)
     k.done()
+
+def can_3v3(netxml, out): can(netxml, out, '3V3')
 
 def can_mcp2518fd(netxml, out):
     k = Bus(netxml, out, (0, 0, 48.6, 17.8), (9.6, 7.9), 0); X, Y = 15.4, 4.2
@@ -79,5 +82,5 @@ def rs485_full(netxml, out):
     for s, a, b in (('RO', -4.6, -.635), ('DI', -4.6, .635), ('VCC', -5.0, -6.6)): k.text(s, a, b)
     k.done()
 
-LAYOUTS = {'CAN_MCP2562FD': can, 'CAN_TCAN1044AV': can, 'CAN_TJA1057GT3': can, 'CAN_MCP2518FD': can_mcp2518fd, 'RS485_ADM3065E': rs485, 'RS485_THVD1450': rs485, 'RS485_THVD1451': rs485_full}
+LAYOUTS = {'CAN_MCP2562FD': can, 'CAN_TCAN1044AV': can, 'CAN_TJA1057GT3': can, 'CAN_TCAN3413': can_3v3, 'CAN_MCP2518FD': can_mcp2518fd, 'RS485_ADM3065E': rs485, 'RS485_THVD1450': rs485, 'RS485_THVD1451': rs485_full}
 if __name__ == '__main__': LAYOUTS[sys.argv[1]](sys.argv[2], sys.argv[3])

@@ -138,7 +138,7 @@ class DesignRules(unittest.TestCase):
         # with every pin taken, the detect pin must not cost an external CAN controller
         next(f for f in doc['functions'] if f['id'] == 'gpio_header')['count'] = 4
         p = run(self, doc)[2].plan
-        self.assertEqual(p.inst['CAN1'].block, 'CAN_TCAN1044AV')
+        self.assertIn(p.inst['CAN1'].block, ('CAN_TCAN1044AV', 'CAN_TCAN3413'))
         self.assertTrue([w for w in p.warnings if 'VBUS' in w])
         p = run(self, EXAMPLES['usb-instrument'])[2].plan
         self.assertFalse([x for x in p.pinmap if 'DET' in x['net']])
@@ -176,6 +176,7 @@ class DesignRules(unittest.TestCase):
 
     def test_a_new_supply_counts_when_blocks_are_chosen(self):
         cat, doc = build.load(ROOTS), self.field_node({'id': 'can'})
+        cat.entries.pop('CAN_TCAN3413')      # as if every CAN block needed 5 V
         p = run(self, doc, cat)[2].plan
         (w,) = [w for w in p.warnings if w.startswith('+5V: This supply is there only for CAN1')]
         self.assertIn('No other block', w)
@@ -192,6 +193,16 @@ class DesignRules(unittest.TestCase):
         # when the board has 5 V anyway, the cheaper block wins again
         doc['power']['rails'].append({'voltage': 5, 'extra_load_ma': 10})
         self.assertEqual(planner.make_plan(cat, form.parse(doc, cat)).inst['CAN1'].block, first)
+
+    def test_can_from_3v3_needs_no_5v_supply(self):
+        if not CAT.available('CAN_TCAN3413'):
+            self.skipTest('CAN_TCAN3413 is not in the library folder')
+        doc = self.field_node({'id': 'can'})
+        p = run(self, doc)[2].plan
+        self.assertEqual((p.inst['CAN1'].block, list(p.rails)), ('CAN_TCAN3413', ['+3V3']))
+        # a board that has 5 V anyway keeps the 5 V transceiver
+        doc['power']['rails'].append({'voltage': 5, 'extra_load_ma': 10})
+        self.assertEqual(planner.make_plan(CAT, form.parse(doc, CAT)).inst['CAN1'].block, 'CAN_TCAN1044AV')
 
     def test_supply_error_names_the_block(self):
         doc = copy.deepcopy(EXAMPLES['irrigation-controller'])
