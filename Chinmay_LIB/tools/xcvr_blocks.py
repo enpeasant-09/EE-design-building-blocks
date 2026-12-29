@@ -268,7 +268,7 @@ def xblock(outdir, name, libid, st_lib, nets, ic, pas, embeds, notes, desc, kw, 
     f.update(extra_fields or {})
     return finish(b, outdir, name, libs, desc, kw, f, paper=paper)
 
-CANDS = dict(tcan='https://www.ti.com/lit/ds/symlink/tcan1044a-q1.pdf', tja='https://www.nxp.com/docs/en/data-sheet/TJA1057.pdf',
+CANDS = dict(tcan33='https://www.ti.com/lit/ds/symlink/tcan3413.pdf', tcan='https://www.ti.com/lit/ds/symlink/tcan1044a-q1.pdf', tja='https://www.nxp.com/docs/en/data-sheet/TJA1057.pdf',
              mcp='https://www.microchip.com/en-us/product/MCP2562FD', mcpfd='https://www.microchip.com/en-us/product/MCP2518FD')
 SOIC8 = 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm'
 def can_syms():
@@ -279,6 +279,8 @@ def can_syms():
         desc='CAN FD transceiver 5 Mbit/s, VIO 3-5 V, silent mode, SOIC-8 (NXP successor to TJA1051T/3)', mfr='NXP', mpn='TJA1057GT/3J', mfr2='NXP', mpn2='TJA1057GT/3Z')
     s['MCP2562FD'] = variant('Interface_CAN_LIN', 'MCP2562-E-SN', 'MCP2562FD-E-SN', value='MCP2562FD-E/SN', fp=SOIC8, ds=CANDS['mcp'],
         desc='CAN FD transceiver 8 Mbit/s, VIO 1.8-5.5 V, standby, SOIC-8', mfr='Microchip', mpn='MCP2562FD-E/SN', mfr2='Microchip', mpn2='MCP2562FDT-E/SN')
+    s['TCAN3413'] = variant('Interface_CAN_LIN', 'TJA1051T-3', 'TCAN3413', value='TCAN3413DR', fp=SOIC8, ds=CANDS['tcan33'],
+        desc='CAN FD transceiver for a single 3.3 V supply, 5 Mbit/s (8 Mbit/s in simple networks), VIO 1.7-3.6 V, standby with wake-up, +/-58 V bus fault, SOIC-8', mfr='Texas Instruments', mpn='TCAN3413DR', pin_rename={'S': 'STB'})
     s['MCP2518FD'] = variant('Interface_CAN_LIN', 'MCP2517FD-xSL', 'MCP2518FD-xSL', value='MCP2518FD-E/SL', fp='Package_SO:SOIC-14_3.9x8.7mm_P1.27mm', ds=CANDS['mcpfd'],
         desc='External CAN FD controller, SPI up to 20 MHz, 8 Mbit/s data phase, 40/20/4 MHz oscillator, SOIC-14 (pin and function compatible with MCP2517FD)', mfr='Microchip', mpn='MCP2518FD-E/SL', mfr2='Microchip', mpn2='MCP2518FDT-E/SL')
     return s
@@ -287,19 +289,19 @@ def can_emb(pre=''):
     return (f'{OUT}/Chinmay_EMC/Chinmay_EMC.kicad_blocks/EMC_CAN_FD.kicad_block/EMC_CAN_FD.kicad_sch',
             {'TXR_H': pre + 'CANH_X', 'TXR_L': pre + 'CANL_X', 'BUS_H': pre + 'CANH', 'BUS_L': pre + 'CANL', 'CAN_SPLIT': pre + 'CAN_SPLIT'}, 'Reused design block: EMC_CAN_FD', None)
 
-def can_xcvr(outdir, syms, key, name, stb_pin_note, longevity, notes_extra):
+def can_xcvr(outdir, syms, key, name, stb_pin_note, longevity, notes_extra, vbus='5V'):
     st = syms[key]; lt, libid = lib_ref(st, 'Chinmay_CAN')
     vcc = 'VDD' if 'MCP' in key else 'VCC'
-    nets = {'1': 'CAN_TXD', '2': 'GND', '3': '5V', '4': 'CAN_RXD', '5': '3V3', '6': 'CANL_X', '7': 'CANH_X', '8': 'CAN_STB'}
-    ic = dict(mfr=symx.prop(st, 'Manufacturer'), mpn=symx.prop(st, 'MPN1'), mfr2=symx.prop(st, 'MFR2'), mpn2=symx.prop(st, 'MPN2'), fp=SOIC8, ds=symx.prop(st, 'Datasheet'), title=symx.prop(st, 'Description'))
-    pas = [C(C100, '5V', 'GND', f'{vcc} 100 nF at pin 3'), C(C4U7, '5V', 'GND', f'{vcc} 4.7 uF bulk'), C(C100, '3V3', 'GND', 'VIO 100 nF at pin 5'),
+    nets = {'1': 'CAN_TXD', '2': 'GND', '3': vbus, '4': 'CAN_RXD', '5': '3V3', '6': 'CANL_X', '7': 'CANH_X', '8': 'CAN_STB'}
+    ic = dict(mfr=symx.prop(st, 'Manufacturer'), mpn=symx.prop(st, 'MPN1'), mfr2=symx.prop(st, 'MFR2') or '', mpn2=symx.prop(st, 'MPN2') or '', fp=SOIC8, ds=symx.prop(st, 'Datasheet'), title=symx.prop(st, 'Description'))
+    pas = [C(C100, vbus, 'GND', f'{vcc} 100 nF at pin 3'), C(C4U7, vbus, 'GND', f'{vcc} 4.7 uF bulk'), C(C100, '3V3', 'GND', 'VIO 100 nF at pin 5'),
            R(10e3, 'CAN_STB', 'GND', f'{stb_pin_note} pull-down: transceiver in normal mode when the MCU pin floats')]
-    notes = [f'{name} - {ic["mpn"]} CAN FD transceiver. Supplies: 5V on {vcc} (bus driver), 3V3 on VIO (MCU logic level). Labels: CAN_TXD/CAN_RXD/CAN_STB to the MCU, CANH/CANL to the connector.',
+    notes = [f'{name} - {ic["mpn"]} CAN FD transceiver. ' + (f'Supplies: 5V on {vcc} (bus driver), 3V3 on VIO (MCU logic level).' if vbus == '5V' else f'One supply: 3V3 on {vcc} (bus driver) and VIO (MCU logic level), no 5 V needed.') + f' Labels: CAN_TXD/CAN_RXD/CAN_STB to the MCU, CANH/CANL to the connector.',
              f'Bus EMC: reused design block EMC_CAN_FD (ESD2CANFD24 at the transceiver side, ACT1210D-510 51 uH CMC with 0R bypass DNP, split termination DNP, 100 pF DNP). See the CMC analysis in that block.',
              f'{stb_pin_note} (pin 8) has an internal pull-up to VIO (standby/silent when floating): the 10k pull-down selects normal mode; drive it from a GPIO for low-power standby.',
              'Layout: 100 nF on VCC and VIO at the pins; CANH/CANL 120 ohm differential pair; keep TXD/RXD away from the bus pair; ground plane continuous under transceiver and choke.',
              f'Longevity/stock: {longevity}'] + notes_extra
-    return xblock(outdir, name, libid, lt, nets, ic, pas, [can_emb()], notes, f'{ic["mpn"]} CAN FD transceiver with VIO, normal-mode strap and reused EMC_CAN_FD bus front end (ESD, 51 uH CMC, split termination provisions).',
+    return xblock(outdir, name, libid, lt, nets, ic, pas, [can_emb()], notes, f'{ic["mpn"]} CAN FD transceiver with VIO{"" if vbus == "5V" else ", single 3.3 V supply"}, normal-mode strap and reused EMC_CAN_FD bus front end (ESD, 51 uH CMC, split termination provisions).',
                   f'can can-fd transceiver {key.lower()} vio emc cmc esd automotive industrial', {'Reuses': 'EMC_CAN_FD', 'Longevity': longevity})
 
 def can_spi(outdir, syms, xcvr_path):
@@ -438,6 +440,10 @@ def main():
     cs = can_syms(); cd = f'{OUT}/Chinmay_CAN/Chinmay_CAN.kicad_blocks'
     made.append(can_xcvr(cd, cs, 'TCAN1044AV', 'CAN_TCAN1044AV', 'STB', 'TI active, AEC-Q100; DigiKey stock 11,839 (TCAN1044AVDRQ1)', []))
     made.append(can_xcvr(cd, cs, 'TJA1057GT-3', 'CAN_TJA1057GT3', 'S (silent)', 'NXP recommended replacement for TJA1051T/3 (NXP migration table) - VERIFY current stock', []))
+    made.append(can_xcvr(cd, cs, 'TCAN3413', 'CAN_TCAN3413', 'STB', 'TI active (data sheet SLLSFS8A); VERIFY stock', [
+        'Supply current: 50 mA typ, 60 mA max while dominant with a 50 ohm bus, 130 mA max with a bus short. Give the 3V3 regulator that margin.',
+        'Talks to 5 V CAN nodes on the same bus (ISO 11898-2:2016 levels). 5 Mbit/s in normal networks, 8 Mbit/s only in simple ones.',
+        'Same pads and pins as CAN_TCAN1044AV. No second source fits as is: TCAN3414DR (pin 5) = shutdown when high, SN65HVD230 (pin 5) = Vref output.'], vbus='3V3'))
     mcp = can_xcvr(cd, cs, 'MCP2562FD', 'CAN_MCP2562FD', 'STBY', 'Microchip active; VERIFY stock', []); made.append(mcp)
     made.append(can_spi(cd, cs, mcp))
     write_lib(f'{OUT}/Chinmay_CAN/Chinmay_CAN.kicad_sym', list(cs.values()))
