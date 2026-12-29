@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 from boardgen import build, form, library, planner, sexpr, verify  # noqa: E402
 from boardgen.server import make_server  # noqa: E402
+from boardgen.writer import netclasses  # noqa: E402
 
 ROOTS = [os.environ['BOARDGEN_LIB']] if 'BOARDGEN_LIB' in os.environ else None
 CAT = build.load(ROOTS)
@@ -79,6 +80,35 @@ class Generate(unittest.TestCase):
         refs = [str(sexpr.prop(s, 'Reference')) for sh in p.sheets.values() for s in sexpr.kids(sh['tree'], 'symbol') if sexpr.val(s, 'unit', '1') == '1']
         self.assertEqual(len(refs), len(set(refs)))
         self.assertFalse([r for r in refs if '?' in r])
+
+
+class NetClasses(unittest.TestCase):
+    """The autorouter reads stage, impedance, edge speed and current from the net class of each net."""
+    def test_every_class_on_the_sheets_is_defined_in_the_project(self):
+        for name, doc in EXAMPLES.items():
+            with self.subTest(name):
+                files, _, p = run(self, doc)
+                pro = json.loads(files[f'{p.name}.kicad_pro'])
+                used = {c for t in files.values() for c in netclasses.used_in(t)}
+                rows = sorted(pro['net_settings']['classes'], key=lambda c: c['priority'])
+                self.assertEqual([c['name'] for c in rows], [c['name'] for c in sorted(map(netclasses.parse, used), key=netclasses.order)] + ['Default'])
+                ohm = {t['profile_name']: t['target_impedance'] for t in pro['tuning_profiles']['tuning_profiles_impedance_geometric']}
+                self.assertEqual(ohm, {c: netclasses.parse(c)['impedance_ohm'] for c in used if netclasses.parse(c)['impedance_ohm']})
+
+    def test_a_supply_has_one_class_with_its_load(self):
+        _, _, p = run(self, EXAMPLES['usb-instrument'])
+        for name, sheet in p.sheets.items():
+            for f, n, k in [(f, n, k) for s, f, n, k in p._class_homes() if s == name]:
+                if k in p.global_nets:
+                    self.assertEqual(sexpr.prop(f, 'Netclass'), 'PWR_GND', f'{name} {k}')
+        for n, r in p.plan.rails.items():
+            amps = netclasses.parse(p.rail_class[n])['current_a']
+            self.assertTrue(r['load'] - 1e-9 <= amps < r['load'] + 0.1 + 1e-9 or amps == 0.1, n)
+
+    def test_impedance_stays_with_the_interface(self):
+        _, _, p = run(self, EXAMPLES['usb-instrument'])
+        usb = {k for _, f, _, k in p._class_homes() if sexpr.prop(f, 'Netclass') == 'DIFF_USB2FS_90D_4ns'}
+        self.assertEqual(usb, {'USB1_D_P', 'USB1_D_N'})
 
 
 class DesignRules(unittest.TestCase):

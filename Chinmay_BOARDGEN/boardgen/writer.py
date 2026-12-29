@@ -6,11 +6,16 @@ import json
 import math
 import os
 import re
+import sys
 import uuid
 from collections import Counter, OrderedDict, defaultdict
 
 from . import library
 from .library import key, lib_name, power_symbols
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'Chinmay_LIB', 'tools'))
+import netclass_rules  # noqa: E402
+import netclasses  # noqa: E402
 
 sx = library.sx
 Q = sx.Q
@@ -120,7 +125,9 @@ class Project:
         for k, i in enumerate(real, 1):
             self._block_sheet(i, k)
         self._connector_sheet(len(real) + 1)
+        homes = self._class_homes()
         self._power_flags()
+        self._net_classes(homes)
         self._root()
         return self
 
@@ -157,7 +164,7 @@ class Project:
         self._fit(tree, inst)
         self._annotate(tree, inst.name, sid, index)
         self._finish(tree, inst.name, f'{inst.name} - {inst.block}', b.description)
-        members = [str(sx.val(e, 'uuid')) for e in tree if isinstance(e, list) and e[0] in ('symbol', 'wire', 'junction', 'no_connect', *library.LABELS)]
+        members = [str(sx.val(e, 'uuid')) for e in tree if isinstance(e, list) and e[0] in ('symbol', 'wire', 'junction', 'no_connect', 'netclass_flag', *library.LABELS)]
         # the group links the sheet to its design block, so that KiCad can apply the ready-made layout
         group = ['group', Q(inst.name), ['uuid', Q(self.uid('group', inst.name))], ['lib_id', Q(f'{b.family}:{b.name}')], ['members'] + [Q(m) for m in members]]
         self._insert(tree, [group])
@@ -544,6 +551,50 @@ class Project:
             tree.remove(w)
             p = pts[-1] if pts[0] == p else pts[0]
 
+    # --- net classes ------------------------------------------------------------------------------------------
+    def _class_homes(self):
+        """[(sheet, directive label, sheet net, board net)] for the net classes that the design blocks bring along."""
+        out = []
+        for name, sh in self.sheets.items():
+            spots = {}
+            for n, k in self._net_keys(name, sh):
+                for x, y in netclass_rules.points(sh['tree'], n):
+                    spots[key(x, y)] = (n, k)
+            for f in sx.kids(sh['tree'], 'netclass_flag'):
+                spot = spots.get(key(*sx.kid(f, 'at')[1:3]))
+                if not spot:
+                    raise WriteError(f'{name}: the net class {sx.prop(f, "Netclass")} is not on a net')
+                out.append((name, f, *spot))
+        return out
+
+    def _net_classes(self, homes):
+        """A supply of the board gets one class with its real load, on the root sheet. All other classes stay in the blocks."""
+        rows = defaultdict(lambda: defaultdict(set))
+        for name, f, n, k in homes:
+            tree, cls = self.sheets[name]['tree'], str(sx.prop(f, 'Netclass'))
+            if k in self.global_nets and netclasses.parse(cls)['stage'] == 'PWR' and k != 'GND':
+                tree.remove(f)
+                continue
+            here = {str(sx.val(p[0], 'uuid')): p for p in n.pins}
+            now = next(m for m in library.extract_nets(tree) if any(str(sx.val(p[0], 'uuid')) in here and p[1] == here[str(sx.val(p[0], 'uuid'))][1] for p in m.pins))
+            spots = netclass_rules.points(tree, now)
+            if key(*sx.kid(f, 'at')[1:3]) not in {key(*p) for p in spots}:   # its wire stub went away with a supply flag
+                sx.kid(f, 'at')[1:3] = [num(v) for v in min(spots)]
+            rows[name][cls].add(min(now.power or now.labels or {netclass_rules.unnamed(now)}))
+        for name, sh in self.sheets.items():
+            for t in sx.kids(sh['tree'], 'text'):
+                if str(t[1]).startswith('NET CLASSES'):
+                    t[1] = Q(netclass_rules.table(rows[name], 'Supply rails have their class on the root sheet.'))
+        self.rail_class = {n: netclasses.rail(a) for n, a in self._rail_amps().items()}
+        self.rail_class['GND'] = 'PWR_GND'
+        self.classes = set(self.rail_class.values()) | {c for r in rows.values() for c in r}
+
+    def _rail_amps(self):
+        """The load of every supply net: the rails from the power tree, the input nets from the current at the lowest input voltage."""
+        vin = self.plan.input
+        total = max(vin['amps'] * vin['vnom'] / vin['vmin'], vin.get('imax_a') or 0)
+        return {n: self.plan.rails[n]['load'] if n in self.plan.rails else total for n in self.global_nets if n != 'GND'}
+
     # --- root sheet -------------------------------------------------------------------------------------------
     def _root(self):
         boxes = []
@@ -606,6 +657,8 @@ class Project:
             else:
                 items.append(wire((27.94, ly), (end, ly), self.uid('rw1', n)))
             items.append(label('label', n, end, ly, 0, self.uid('rlabel', n)))
+            items.append(netclass_rules.flag(self.rail_class[n], end, ly, 0, self.uid('rclass', n)))
+            items.append(text(self.rail_class[n], 60.96, ly - 1.27, self.uid('rcname', n)))
             ly += 7.62
         for page, b in enumerate(boxes, 2):
             name, sh = b['name'], self.sheets[b['name']]
@@ -643,16 +696,11 @@ class Project:
         return out
 
     def _pro(self):
-        base = {'bus_width': 12, 'clearance': 0.15, 'diff_pair_gap': 0.2, 'diff_pair_via_gap': 0.25, 'diff_pair_width': 0.2, 'line_style': 0,
-                'microvia_diameter': 0.3, 'microvia_drill': 0.1, 'name': 'Default', 'pcb_color': 'rgba(0, 0, 0, 0.000)', 'priority': 2147483647,
-                'schematic_color': 'rgba(0, 0, 0, 0.000)', 'track_width': 0.2, 'via_diameter': 0.6, 'via_drill': 0.3, 'wire_width': 6}
-        power = {**base, 'name': 'Power', 'priority': 0, 'track_width': 0.3}
-        return {'erc': {'rule_severities': {'isolated_pin_label': 'ignore'}, 'meta': {'version': 0}},
-                'meta': {'filename': f'{self.name}.kicad_pro', 'version': 3},
-                'net_settings': {'classes': [base, power], 'meta': {'version': 4},
-                                 'netclass_patterns': [{'netclass': 'Power', 'pattern': n} for n in sorted(self.global_nets)]},
-                'schematic': {'legacy_lib_dir': '', 'legacy_lib_list': []},
-                'sheets': [[self.root_uuid, 'Root']] + [[s['uuid'], n] for n, s in self.sheets.items()], 'text_variables': {}}
+        pro = {'erc': {'rule_severities': {'isolated_pin_label': 'ignore'}, 'meta': {'version': 0}},
+               'meta': {'filename': f'{self.name}.kicad_pro', 'version': 3},
+               'schematic': {'legacy_lib_dir': '', 'legacy_lib_list': []},
+               'sheets': [[self.root_uuid, 'Root']] + [[s['uuid'], n] for n, s in self.sheets.items()], 'text_variables': {}}
+        return netclasses.add_to_project(pro, self.classes)
 
     def _bom(self):
         rows = OrderedDict()

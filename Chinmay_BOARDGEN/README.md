@@ -35,6 +35,11 @@ From a terminal in this folder:
 Each project has the KiCad files, `report.html`, `bom.csv`, `plan.json` and the form as `requirements.json`.
 Files that you edited are never overwritten, unless you ask for it. Then a backup is kept.
 
+## Net classes
+
+The [net classes](../Chinmay_LIB/NETCLASSES.md) of the blocks stay on their nets, and the project defines them with impedance and routing order.
+Each supply rail has one class on the root sheet with its current from the power budget. For the input it is the current at the lowest input voltage.
+
 ## Limits
 
 - The block currents in `catalog/*.json` are budget estimates, not measurements. Check them before you trust a tight supply.
