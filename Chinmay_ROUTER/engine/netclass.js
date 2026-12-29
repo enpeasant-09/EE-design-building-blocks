@@ -14,7 +14,12 @@ const merge = L => { // a net can carry the classes of several blocks
 
 // The partner of a differential net. `names` is a Set of all net names.
 const PAIR = [['_P', '_N'], ['+', '-'], ['_DP', '_DM'], ['DP', 'DM'], ['D+', 'D-'], ['CANH', 'CANL'], ['_H', '_L'], ['TXP', 'TXN'], ['RXP', 'RXN'], ['_A', '_B'], ['A', 'B'], ['P', 'N']];
-export function pairOf(name, names) { for (const [p, n] of PAIR) for (const [a, b, s] of [[p, n, 1], [n, p, -1]]) { let i = -1; while ((i = name.indexOf(a, i + 1)) >= 0) { const end = i + a.length, next = name[end]; if (next !== undefined && !/[_.\d/)]/.test(next)) continue; const q = name.slice(0, i) + b + name.slice(end); if (names.has(q)) return { other: q, positive: s > 0 }; } } return null; }
+// The same rules as Chinmay_LIB/tools/netclasses.py: [pattern, partner, 1 for the positive half]. PAIR is for other boards' names.
+const RULE = [[/^(.*)\+$/, '$1-', 1], [/^(.*)-$/, '$1+', -1], [/^(.*[_\d])P(_[A-Z]+)?$/, '$1N$2', 1], [/^(.*[_\d])N(_[A-Z]+)?$/, '$1P$2', -1], [/^(.*[DR])P(_[A-Z]+|\d+)?$/, '$1M$2|$1N$2', 1], [/^(.*[DRT])M(_[A-Z]+|\d+)?$/, '$1P$2', -1], [/^(.*[RT]X)P(\d*)$/, '$1N$2|$1M$2', 1], [/^(.*[RT]X)[NM](\d*)$/, '$1P$2', -1], [/^(.*[RT]D)N$/, '$1P', -1],
+  [/^(.*(?:CAN|BUS_|TXR_))H(_[A-Z]+)?$/, '$1L$2', 1], [/^(.*(?:CAN|BUS_|TXR_))L(_[A-Z]+)?$/, '$1H$2', -1], [/^(.*SR)P$/, '$1N', 1], [/^(.*SR)N$/, '$1P', -1], [/^(.*_K)P$/, '$1N', 1], [/^(.*_K)N$/, '$1P', -1], [/^(.*_AC)0$/, '$11', 1], [/^(.*_AC)1$/, '$10', -1],
+  [/^((?:.*[_/])?)A(_X)?$/, '$1B$2', 1], [/^((?:.*[_/])?)B(_X)?$/, '$1A$2', -1], [/^((?:.*[_/])?)Y(_X)?$/, '$1Z$2', 1], [/^((?:.*[_/])?)Z(_X)?$/, '$1Y$2', -1]];
+export function pairOf(name, names) { for (const [re, to, sign] of RULE) { const m = name.match(re); if (m) for (const t of to.split('|')) { const other = t.replace(/\$([12])/g, (_, k) => m[k] || ''); if (names.has(other)) return { other, positive: sign > 0 }; } } return byName(name, names); }
+function byName(name, names) { for (const [p, n] of PAIR) for (const [a, b, s] of [[p, n, 1], [n, p, -1]]) { let i = -1; while ((i = name.indexOf(a, i + 1)) >= 0) { const end = i + a.length, next = name[end]; if (next !== undefined && !/[_.\d/)]/.test(next)) continue; const q = name.slice(0, i) + b + name.slice(end); if (names.has(q)) return { other: q, positive: s > 0 }; } } return null; }
 
 export function readProject(json) { // the net class part of a .kicad_pro
   const d = typeof json === 'string' ? JSON.parse(json) : json, s = d.net_settings || {}, r = ((d.board || {}).design_settings || {}).rules || {}, prof = {};
