@@ -23,10 +23,12 @@ From a terminal in this folder:
 2. **Choose blocks** (`planner.py`): blocks that miss a requirement drop out. The cheapest valid set wins, where the cost
    is the block's rank in the catalogue plus 0.05 for each part. The report says why each other block was not used.
 3. **Assign processor pins** (`pins.py`): each processor is tried with the real alternate functions of its pins.
+   Every PWM signal gets its own timer channel.
 4. **Build the power tree** (`power.py`): every way to feed each rail from the input or another rail is compared by
    losses, junction temperature and part count.
 5. **Write** (`writer.py`): one sheet for each block, a connector sheet and a root sheet. Output voltages are set from the
-   table printed on the regulator block. Each I2C bus gets one set of pull-ups.
+   table printed on the regulator block. Each I2C bus gets one set of pull-ups. Half-duplex
+   RS-485 gets its receiver pull-up, and a USB board with its own supply gets a VBUS detect pin when one is free.
 6. **Check** (`verify.py`): the files are read back and every connection is compared with the plan. This also finds shorts,
    supplies without a source and changes inside a block.
 

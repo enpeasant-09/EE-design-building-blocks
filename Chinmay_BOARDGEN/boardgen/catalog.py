@@ -41,6 +41,7 @@ def _ports(entry):
     if mcu:
         out.add(mcu['reset'])
         out |= {v for k, v in mcu.get('console', {}).items() if k != 'unit'}
+    out |= {p for pair in entry.get('fit', []) for p in pair}
     if 'vref' in entry:
         out.add(entry['vref'])
     return out

@@ -73,6 +73,8 @@ class Planner:
         self.avoid = set(form['preferences']['avoid'])
         self.prefer = set(form['preferences']['prefer'])
         self.decisions, self.actions, self.warnings = [], [], []
+        # a board with its own supply must know when a USB host is plugged in
+        self.sense = form['power']['input']['type'] != 'usb_c'
 
     # --- candidates -------------------------------------------------------------------------------------------
     def cost(self, name):
@@ -133,18 +135,46 @@ class Planner:
                 req.append((f'{n}/{h["cs"]}', 'gpio', ('x',)))
             for label, k in h.get('gpio', {}).items():
                 req.append((f'{n}/{label}', KIND[k], ('x',)))
+        if self.usb_detect:
+            req.append(('USB/detect', 'int', ('x',)))
         signals = [(n, l) for n, _, b in picks for l in ent[b].get('analog', {}).get('out', [])]
         for n, l in signals[len(chans):]:
             req.append((f'{n}/{l}', 'adc', ('x',)))
         return req, bus
 
     def choose(self):
+        """The VBUS detect pin is useful, but not worth a larger processor or an external controller."""
+        start, first, error = list(self.decisions), None, None
+        try:
+            first = self._choose()
+        except PlanError as e:
+            error = e
+        if not getattr(self, 'usb_detect', False):
+            if error:
+                raise error
+            return first[1:]
+        kept, self.sense, self.decisions = self.decisions, False, start
+        try:
+            second = self._choose()
+        except PlanError as e:
+            raise error or e from None
+        if first and first[0] <= second[0] + 2:
+            self.sense = self.usb_detect = True
+            self.decisions = kept
+            return first[1:]
+        self.warnings.append('USB1: VBUS detection is not connected, because that pin would need a larger processor or one more chip. '
+                             'Remove one spare pin from the form to get it. Without it, the board can feed D+ while no USB host is there.')
+        return second[1:]
+
+    def _choose(self):
         """Processor and block for every function, at the lowest total cost that has a valid pin assignment."""
         funcs, wanted = [f for f in self.form['functions'] if f['id'] not in ('processor', 'usb_device')], []
         proc = next((f for f in self.form['functions'] if f['id'] == 'processor'), None)
         self.usb_device = any(f['id'] == 'usb_device' for f in self.form['functions'])
         if self.usb_device and proc is None:
             raise PlanError('A USB device port needs a processor')
+        port = self.candidates('usb_port', {})[0][:1]
+        self.usb_detect = bool(self.usb_device and self.sense and port and 'detect' in self.cat.entries[port[0]]['usb'])
         number = {}
         for f in funcs:
             good, bad = self.candidates(f['id'], f['where'], f['use'])
@@ -162,7 +192,7 @@ class Planner:
         if proc is None:
             picks = [(w[0], w[1]['id'], w[2][0]) for w in wanted]
             self._record(wanted, picks)
-            return None, picks, None, self.host_requests(picks)
+            return 0, None, picks, None, self.host_requests(picks)
         good, bad = self.candidates('processor', proc['where'], proc['use'])
         results, notes = [], list(bad)
         if not good:
@@ -181,7 +211,7 @@ class Planner:
         notes = [{'block': r[1], 'why': f'total cost {r[0]:g} against {total:g}'} for r in results[1:]] + notes
         self.decisions.append({'function': 'Processor', 'where': proc['where'], 'chosen': name, 'others': notes})
         self._record(wanted, picks)
-        return m, picks, fit, req
+        return total, m, picks, fit, req
 
     def _record(self, wanted, picks):
         for (inst, f, _, good, bad), (_, _, b) in zip(wanted, picks):
@@ -277,7 +307,7 @@ class Planner:
             f = self.fit[key]
             p = f['pins'][sig]
             self.inst['MCU'].nets[p] = net
-            self.pinmap.append({'pin': p, 'net': net, 'use': note + (f' ({f["unit"]} {sig})' if f['unit'] else '')})
+            self.pinmap.append({'pin': p, 'net': net, 'use': note + (f' ({f["unit"]} {sig})'.replace(' x)', ')') if f['unit'] else '')})
         else:
             self.pinmap.append({'pin': '', 'net': net, 'use': note})
 
@@ -372,6 +402,10 @@ class Planner:
                 for a, net in (('dp', f'{n}_D_P'), ('dm', f'{n}_D_N')):
                     p.nets[u[a]] = net
                     i.nets[ports[a]] = net
+                if i.name == 'MCU' and self.usb_detect:
+                    p.nets[u['detect']] = f'{n}_VBUS_DET_N'
+                    self.pin('USB/detect', 'x', f'{n}_VBUS_DET_N', f'{n} VBUS detect, low when a host is plugged in')
+                    self.actions.append(f'{n}: Turn on the internal pull-up of the VBUS detect pin, and enable the USB pull-up only while it reads low.')
                 if ports.get('vbus'):
                     i.nets[ports['vbus']] = vbus
 
@@ -453,7 +487,8 @@ class Planner:
                     net = rail_name(s['nom'])
                     if net in rails:
                         raise PlanError(f'{i.name} needs {s["nom"]:g} V, but a rail named {net} has {rails[net]["volts"]:g} V')
-                    rails[net] = {'volts': s['nom'], 'ma': 0, 'why': f'needed by {i.name}', 'loads': []}
+                    rails[net] = {'volts': s['nom'], 'ma': 0, 'why': f'needed by {i.name}', 'loads': [],
+                                  'note': f'{net} was added for {i.name}: {i.block} allows {s["min"]:g} to {s["max"]:g} V, the input goes from {vin["vmin"]:g} to {vin["vmax"]:g} V'}
                 if s.get('prefer') == 'input' and want is None and net != vname:
                     self.warnings.append(f'{i.name}: no load voltage given and the input range does not suit {i.block}, so it runs from {net}.')
                 i.nets[port] = net
@@ -467,7 +502,12 @@ class Planner:
         regs = Regulators(self.cat, self.avoid, self.prefer, self.form['environment']['ambient_max_c'], pw['margin_pct'], pw['optimise_for'])
         inp = {'name': vname, 'vmin': vin['vmin'], 'vnom': vin['vnom'], 'vmax': vin['vmax'], 'imax_a': vin.get('imax_a'),
                'direct_a': sum(ma for _, ma in direct) / 1000}
-        tree = solve_tree(regs, inp, {n: (r['volts'], r['ma'] / 1000) for n, r in rails.items()})
+        notes = {n: r.pop('note') for n, r in rails.items() if 'note' in r}
+        try:
+            tree = solve_tree(regs, inp, {n: (r['volts'], r['ma'] / 1000) for n, r in rails.items()})
+        except PowerError as e:
+            text = str(e)
+            raise PowerError(' | '.join([text.split(' | ')[0]] + [t for n, t in notes.items() if f'{n} at ' in text] + text.split(' | ')[1:])) from None
         if inp['imax_a'] and tree['input_a'] > inp['imax_a']:
             raise PlanError(f'The board draws {tree["input_a"]:.2f} A, above the {inp["imax_a"]:g} A limit of the input')
         self.rails, self.input = rails, {**inp, 'direct': direct, 'amps': tree['input_a']}
@@ -494,10 +534,13 @@ class Planner:
                 raw = 'VIN_RAW'
                 p.nets[p.entry['protect']['in']], p.nets[p.entry['protect']['out']] = raw, vname
             self.connectors.insert(0, {'name': 'POWER', 'title': 'Power input', 'style': 'terminal', 'pins': [('V+', raw), ('GND', 'GND')]})
-            self.actions.append(f'POWER: No fuse or surge protection was placed at the input. Add it if the {vin["vnom"]:g} V source is not already protected.')
+            what = 'fuse' if vin['reverse_protection'] else 'fuse or surge protection'
+            self.actions.append(f'POWER: No {what} was placed at the input. Add it if the {vin["vnom"]:g} V source is not already protected.')
             self.sources = [raw]
         else:
             self.sources = [vname]
+            for i in self.inst.values():
+                self.actions += [f'{i.name}: {a}' for a in i.entry.get('actions_powered', [])]
         # extra blocks may use only nets that exist, apart from nets that they share with each other
         nets = {}
         for i in self.inst.values():

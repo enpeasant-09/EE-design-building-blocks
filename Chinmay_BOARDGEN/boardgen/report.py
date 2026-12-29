@@ -82,6 +82,9 @@ def report(project, check):
         body.append('<section><h2>Pin map</h2>' + table(('Pin', 'Net', 'Use'), [(code(p['pin'] or 'header'), code(p['net']), e(p['use'])) for p in plan.pinmap]) + '</section>')
     if plan.connectors:
         body.append('<section><h2>Connectors</h2>' + table(('Connector', 'Pins'), [(e(c['title']), ', '.join(f'{k} {e(t)}' for k, (t, _) in enumerate(c['pins'], 1))) for c in plan.connectors]) + '</section>')
+    if project.open_signals():
+        body.append('<section><h2>Block signals that nothing uses</h2>' + table(('Sheet', 'Block', 'Signals'),
+                    [(e(n), code(b), ', '.join(code(s) for s in ls)) for n, b, ls in project.open_signals()]) + '</section>')
     if project.changes:
         body.append('<section><h2>Values changed inside blocks</h2>' + table(('Sheet', 'Part', 'Was', 'Now', 'Reason'),
                     [(e(n), code(r), e(a), e(b), e(d)) for n, r, a, b, d in project.changed_refs()]) + '</section>')

@@ -81,6 +81,54 @@ class Generate(unittest.TestCase):
         self.assertFalse([r for r in refs if '?' in r])
 
 
+class DesignRules(unittest.TestCase):
+    """Flaws found in the review of the irrigation controller demo."""
+
+    @staticmethod
+    def symbol(project, sheet, a, b):
+        """The two-pin part between two nets of a sheet."""
+        tree = project.sheets[sheet]['tree']
+        return [s for s, (x, y) in project._two_pin(library.extract_nets(tree), tree)
+                if any(a in p.labels | p.power and b in q.labels | q.power for p, q in ((x, y), (y, x)))]
+
+    def test_receiver_output_never_floats(self):
+        p = run(self, SMALL)[2]
+        (r,) = self.symbol(p, 'RS485_1', 'RS485_RO', 'VCC_485')
+        self.assertEqual(sexpr.val(r, 'dnp'), 'no')
+
+    def test_changed_resistors_have_a_second_source(self):
+        from boardgen.writer import panasonic
+        for v, mpn in (('95.3k', 'ERJ-3EKF9532V'), ('53.6R', 'ERJ-3EKF53R6V'), ('100R', 'ERJ-3EKF1000V'), ('1M', 'ERJ-3EKF1004V'), ('124R', 'ERJ-3EKF1240V'), ('280k', 'ERJ-3EKF2803V')):
+            self.assertEqual(panasonic(v)['MPN2'], mpn)
+
+    def test_usb_host_is_detected_on_boards_with_their_own_supply(self):
+        doc = copy.deepcopy(EXAMPLES['irrigation-controller'])
+        p = run(self, doc)[2].plan
+        self.assertTrue([x for x in p.pinmap if x['net'] == 'USB1_VBUS_DET_N' and x['pin']])
+        # with every pin taken, the detect pin must not cost an external CAN controller
+        next(f for f in doc['functions'] if f['id'] == 'gpio_header')['count'] = 4
+        p = run(self, doc)[2].plan
+        self.assertEqual(p.inst['CAN1'].block, 'CAN_TCAN1044AV')
+        self.assertTrue([w for w in p.warnings if 'VBUS' in w])
+        p = run(self, EXAMPLES['usb-instrument'])[2].plan
+        self.assertFalse([x for x in p.pinmap if 'DET' in x['net']])
+
+    def test_pwm_outputs_have_their_own_channel(self):
+        doc = {**EXAMPLES['motor-driver'], 'functions': [{'id': 'processor'}, {'id': 'h_bridge', 'count': 2, 'where': {'amps': 1}}, {'id': 'gate_driver', 'count': 2}]}
+        fit = run(self, doc)[2].plan.fit
+        used = [v['unit'] for k, v in fit.items() if k.split('/')[-1] in ('HB_A_LO', 'HB_B_LO', 'GD_IN')]
+        self.assertEqual((len(used), len(set(used))), (6, 6), used)
+        self.assertEqual(fit['HBRIDGE1/HB_A_LO']['unit'].split('_')[0], fit['HBRIDGE1/HB_B_LO']['unit'].split('_')[0])
+
+    def test_supply_error_names_the_block(self):
+        doc = copy.deepcopy(EXAMPLES['irrigation-controller'])
+        run(self, doc)
+        doc['power']['input']['vmax'] = 14.4
+        with self.assertRaises(planner.PlanError) as c:
+            build.generate(doc, CAT)
+        self.assertIn('HBRIDGE1', c.exception.details[0])
+
+
 class Requirements(unittest.TestCase):
     def test_every_problem_is_reported(self):
         with self.assertRaises(form.FormError) as c:

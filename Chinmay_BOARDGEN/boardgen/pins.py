@@ -20,6 +20,7 @@ class Mcu:
     def __init__(self, name, entry, block):
         m = entry['mcu']
         self.name, self.spec, self.caps, self.adc, self.pwm = name, m, {}, set(), set()
+        self.timer = {}                       # pin -> timer channels, where two pins can share one channel
         rx = re.compile(m['pins'])
         self.pins = sorted((l for l in block.labels if rx.match(l) and l not in m['avoid']), key=natural)
         self.console = m.get('console')
@@ -63,6 +64,7 @@ class Mcu:
                                 self.adc.add(label)
                             if re.match(r'^TIM\d+_CH\d$', base):
                                 self.pwm.add(label)
+                                self.timer.setdefault(label, []).append(base)
         for k in self.caps:
             self.caps[k] = sorted(set(self.caps[k]), key=natural)
 
@@ -79,6 +81,8 @@ class Mcu:
             self.caps[('I2C', unit, sig)] = pins(first, 4)
         self.adc = {'GPIO26', 'GPIO27', 'GPIO28', 'GPIO29'}
         self.pwm = set(self.pins)
+        # 8 slices with two channels: GPIO0 and GPIO16 are the same output
+        self.timer = {q: [f'PWM{int(q[4:]) // 2 % 8}_CH{"AB"[int(q[4:]) % 2]}'] for q in self.pins}
 
     def units(self, bus):
         u = sorted({k[1] for k in self.caps if k[0] == bus}, key=natural)
@@ -91,7 +95,7 @@ class NoFit(Exception):
     pass
 
 
-def assign(mcu, requests, limit=60000):
+def assign(mcu, requests, limit=8000):
     """requests: [(key, kind, signals)] with kind SPI, I2C, UART, CAN, adc, pwm, gpio or int.
 
     Returns {key: {'unit': unit, 'pins': {signal: pin}}}. The search backtracks, always visits the options in the
@@ -110,7 +114,7 @@ def assign(mcu, requests, limit=60000):
         raise NoFit(f'needs {total} pins, has {len(mcu.pins)}')
 
     used, units, result, steps = set(), set(), {}, [0]
-    exti = set()
+    exti, failed = set(), set()
 
     def options(req):
         key, kind, sigs = req
@@ -135,6 +139,12 @@ def assign(mcu, requests, limit=60000):
                 out += [(sum(mcu.weight[q] for q in c.values()), order, unit, c) for c in combos]
             out.sort(key=lambda o: (o[0], o[1], [natural(q) for q in o[3].values()]))
             return [(o[2], o[3]) for o in out]
+        if kind == 'pwm' and mcu.timer:
+            # one timer channel can drive only one signal. Signals of one block share a timer when that is possible
+            mine = {r['unit'].split('_')[0] for k, r in result.items() if r['unit'] and k.split('/')[0] == key.split('/')[0]}
+            out = [(bool(mine) and ch.split('_')[0] not in mine, mcu.weight[q], natural(q), natural(ch), ch, q)
+                   for q in mcu.pwm if q not in used for ch in mcu.timer[q] if (kind, ch) not in units]
+            return [(o[4], {sigs[0]: o[5]}) for o in sorted(out)]
         pool = mcu.adc if kind == 'adc' else mcu.pwm if kind == 'pwm' else mcu.pins
         free = [q for q in pool if q not in used]
         clash = (lambda q: natural(q)[-2] in exti) if kind == 'int' and mcu.spec['family'] == 'stm32' else (lambda q: False)
@@ -150,6 +160,10 @@ def assign(mcu, requests, limit=60000):
             raise NoFit('no pin assignment found within the search limit')
         if not todo:
             return True
+        # requests of one kind are alike: a set of taken pins that failed once fails in every order
+        state = (frozenset(used), frozenset(units), tuple(sorted(requests[i][1] for i in todo)))
+        if state in failed:
+            return False
         # the bus or pin with the fewest options goes first
         best = None
         for i in todo:
@@ -157,6 +171,7 @@ def assign(mcu, requests, limit=60000):
                 break
             o = options(requests[i])
             if not o:
+                failed.add(state)
                 return False
             if best is None or len(o) < best[0]:
                 best = (len(o), i, o)
@@ -182,6 +197,7 @@ def assign(mcu, requests, limit=60000):
                 units.discard((kind, unit))
             if fresh:
                 exti.discard(num)
+        failed.add(state)
         return False
 
     if not solve(order):

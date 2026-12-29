@@ -75,6 +75,19 @@ def yageo(v):
     return f'RC0603FR-07{m[1]}{m[3].upper()}{m[2] or ""}L'
 
 
+def panasonic(v):
+    """Second source for the same value: 95.3k -> ERJ-3EKF9532V, 53.6R -> ERJ-3EKF53R6V."""
+    r = ohms(v)
+    if not 10 <= r <= 1e6:
+        return {}
+    if r < 100:
+        code = f'{r:.1f}'.replace('.', 'R')
+    else:
+        e = math.floor(math.log10(r) + 1e-9) - 2
+        code = f'{round(r / 10 ** e)}{e}'
+    return {'MFR2': 'Panasonic', 'MPN2': f'ERJ-3EKF{code}V'}
+
+
 class Project:
     def __init__(self, plan, form, catalog):
         self.plan, self.form, self.cat = plan, form, catalog
@@ -141,6 +154,7 @@ class Project:
         if inst.vout is not None:
             self._set_vout(tree, inst)
         self._pullups(tree, inst)
+        self._fit(tree, inst)
         self._annotate(tree, inst.name, sid, index)
         self._finish(tree, inst.name, f'{inst.name} - {inst.block}', b.description)
         members = [str(sx.val(e, 'uuid')) for e in tree if isinstance(e, list) and e[0] in ('symbol', 'wire', 'junction', 'no_connect', *library.LABELS)]
@@ -269,6 +283,28 @@ class Project:
                 if e[0] == 'pin' and (str(d[1]), str(sx.val(e, 'number'))) in hit:
                     e[1] = 'tri_state'
 
+    def _fit(self, tree, inst):
+        """Optional resistors that this tool's way of wiring needs, such as the pull-up on a receiver output that is switched off."""
+        for a, b in inst.entry.get('fit', []):
+            b = {b, inst.nets.get(b, b)}
+            hit = [s for s, (x, y) in self._two_pin(library.extract_nets(tree), tree) if str(sx.prop(s, 'Reference')).startswith('R')
+                   and any(a in p.labels and b & (q.labels | q.power) for p, q in ((x, y), (y, x)))]
+            if len(hit) != 1:
+                raise WriteError(f'{inst.block}: expected one resistor from {a} to {sorted(b)}, found {len(hit)}')
+            sx.kid(hit[0], 'dnp')[1] = 'no'
+
+    def open_signals(self):
+        """[(sheet, block, [signals])]: block signals with a single part pin that nothing on the board uses."""
+        out = []
+        for name, sh in self.sheets.items():
+            if name in ('MCU', 'CONNECTORS'):
+                continue
+            free = sorted({l for n in library.extract_nets(sh['tree']) if len(n.pins) == 1 and not n.power and not n.labels & set(sh['ports'])
+                           for l in n.labels if l in self.cat.lib[sh['block']].labels})
+            if free:
+                out.append((name, sh['block'], free))
+        return out
+
     def _set_vout(self, tree, inst):
         """Programs the output voltage from the table that is printed on the block itself."""
         from .power import vout_table
@@ -290,7 +326,7 @@ class Project:
                 raise WriteError(f'{inst.block}: cannot find the {pos} feedback resistor {fitted[pos]}')
             if row[pos] != fitted[pos]:
                 v, s = row[pos], hit[0]
-                self._change(inst, s, v, IPN=f'RES-0603-{v}-1%', Manufacturer='Yageo', MPN1=yageo(v), Description=f'{v} 1% 0603 - feedback for {inst.vout:g} V')
+                self._change(inst, s, v, IPN=f'RES-0603-{v}-1%', Manufacturer='Yageo', MPN1=yageo(v), **panasonic(v), Description=f'{v} 1% 0603 - feedback for {inst.vout:g} V')
         if row is fitted:
             return
         for t in sx.kids(tree, 'text'):                # the notes on the sheet must not contradict the parts

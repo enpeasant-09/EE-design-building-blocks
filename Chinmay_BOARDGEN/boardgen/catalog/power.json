@@ -19,8 +19,8 @@
   "IDEAL_PFET":    {"function": "reverse_protection", "rank": 1, "params": {"amps": 5, "volts": 28}, "protect": {"in": "IDEAL_IN", "out": "IDEAL_OUT", "vmin": 5}},
   "IDEAL_LM74700": {"function": "reverse_protection", "rank": 2, "params": {"amps": 5, "volts": 28}, "protect": {"in": "PV_IN", "out": "PV_OUT", "vmin": 5}},
 
-  "GPU_USBC_DEV": {"function": "usb_port", "rank": 1, "usb": {"dp": "UC_DP", "dm": "UC_DM", "vbus": "UC_VBUS"},
-    "actions": ["The ready-made USB-C layout sizes VBUS for detection only. Widen the VBUS copper if the board is powered from this port."]},
+  "GPU_USBC_DEV": {"function": "usb_port", "rank": 1, "usb": {"dp": "UC_DP", "dm": "UC_DM", "vbus": "UC_VBUS", "detect": "UC_VBUS_DET_N"},
+    "actions_powered": ["The ready-made USB-C layout sizes VBUS for detection only. Widen the VBUS copper."]},
   "EMC_USB2_HS": {"function": "usb_port", "rank": 4, "usb": {"dp": "TXR_DP", "dm": "TXR_DM", "vbus": "BUS_VBUS"},
     "field": {"title": "USB", "style": "header", "pins": [["VBUS", "BUS_VBUS"], ["D-", "BUS_DM"], ["D+", "BUS_DP"], ["GND", "GND"]]},
     "actions": ["This USB port ends on a pin header because no USB connector block was found in the library."]},
