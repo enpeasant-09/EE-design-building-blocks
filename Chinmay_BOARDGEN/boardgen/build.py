@@ -124,10 +124,10 @@ def kicad_cli():
 
 
 def erc(folder, project, cli=None):
-    """Runs KiCad's own ERC. Returns [(severity, type, sheet, text, open input)] or None when KiCad was not found.
+    """Runs KiCad's own ERC. Returns [(severity, type, sheet, text, inside a block)] or None when KiCad was not found.
 
-    "open input" marks optional input pins that a library block leaves open on purpose, such as straps with an internal
-    pull-up. The plan does not touch those nets, so the same message appears on the block by itself.
+    "inside a block" marks messages about the library block itself: optional input pins that it leaves open on purpose, such as
+    straps with an internal pull-up, and two power pins of one part that belong together, such as VCAP. The plan does not touch those nets, so the same message appears on the block by itself.
     """
     name = project.name
     cli = cli or kicad_cli()
@@ -145,5 +145,6 @@ def erc(folder, project, cli=None):
         for v in s['violations']:
             text = '; '.join(i['description'] for i in v['items'])
             m = re.match(r'Symbol (\S+) Pin (\S+) ', text)
-            out.append((v['severity'], v['type'], s['path'], text, bool(v['type'] == 'pin_not_driven' and m and (m[1], m[2]) not in used)))
+            one_part = len({re.match(r'Symbol (\S+) |', i['description'])[1] for i in v['items']}) == 1       # two output pins of one part, joined in its block
+            out.append((v['severity'], v['type'], s['path'], text, bool(m and (v['type'] == 'pin_not_driven' and (m[1], m[2]) not in used or v['type'] == 'pin_to_pin' and one_part))))
     return out

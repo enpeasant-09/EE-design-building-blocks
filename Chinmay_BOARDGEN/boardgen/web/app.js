@@ -205,14 +205,14 @@ async function generate(replace) {
       const errs = r.erc ? r.erc.errors : [];
       box.replaceChildren(h('div', { class: 'result' + (bad ? ' bad' : '') }, h('h2', {}, bad ? 'Do not use this schematic' : 'Schematic ready'),
         h('p', {}, `${r.stats.sheets} sheets, ${r.stats.parts} parts, ${r.stats.connections} connections ${bad ? 'planned' : 'checked'}.`),
-        r.erc ? h('p', {}, `KiCad ERC: ${errs.length} errors, ${r.erc.open.length} optional inputs left open in library blocks, ${r.erc.warnings} warnings.`) : null,
+        r.erc ? h('p', {}, `KiCad ERC: ${errs.length} errors, ${r.erc.open.length} messages about the inside of library blocks, ${r.erc.warnings} warnings.`) : null,
         h('div', { class: 'actions' }, h('a', { href: `result/${r.id}/report.html`, target: '_blank' }, 'Open report'), h('a', { href: `result/${r.id}/project.zip` }, 'Download zip')),
         h('p', { class: 'path' }, 'Open in KiCad: ', `${r.folder}${r.folder.includes('\\') ? '\\' : '/'}${r.name}.kicad_pro`),
         r.backup ? h('p', { class: 'path dim' }, `Your old files are in ${r.backup}`) : null,
         h('p', {}, '\u00a0'), bullets('Problems', r.errors), bullets('ERC errors', errs.map(e => `${e[2]} ${e[1].replaceAll('_', ' ')}: ${e[3]}`)),
         bullets('Check these choices', r.warnings), bullets('To do before layout', r.actions),
         bullets('Possible optimizations', r.advice.proposals.map(p => `${p.change}. ${p.saves}`)), h('p', { class: 'dim' }, r.advice.about),
-        bullets('Optional inputs left open in library blocks (ERC lists them as errors)', r.erc ? r.erc.open.map(e => `${e[2]} ${e[3]}`) : [])));
+        bullets('Inside library blocks: optional inputs left open, or power pins of one part joined (ERC lists them as errors)', r.erc ? r.erc.open.map(e => `${e[2]} ${e[3]}`) : [])));
     }
   } catch {
     box.replaceChildren(h('div', { class: 'result bad' }, h('h2', {}, 'No answer from the tool'), h('p', {}, 'Its window was closed or it stopped. Start it again, then press Generate.')));

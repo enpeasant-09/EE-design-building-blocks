@@ -46,8 +46,8 @@ Files that you edited are never overwritten, unless you ask for it. Then a backu
 - Connectors are generic headers and screw terminals. Changed inductors have the value but no part number.
 - Read the to-do list in the report before layout. The result still needs a design review.
 
-ERC notes: some library blocks leave optional inputs open (W5500 `PMODE`, GNSS `EXTINT`), which KiCad lists as errors on the
-block itself too. The tool shows them apart from real errors. MISO pins that a symbol calls "output" become "tri-state"
+ERC notes: some library blocks leave optional inputs open (W5500 `PMODE`, GNSS `EXTINT`) or join
+two power outputs of one part (STM32H533 `VCAP`), which KiCad lists as errors on the block itself too. The tool shows them apart from real errors. MISO pins that a symbol calls "output" become "tri-state"
 on the sheet, because they float when the chip select is high. The rule for labels with one pin is off, because it
 would list every unused processor pin.
 

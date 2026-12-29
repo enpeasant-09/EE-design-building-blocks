@@ -69,7 +69,7 @@ def main(argv=None):
             print('Written to', folder + (f' (old files in {back})' if back else ''))
             if o.erc:
                 r = erc(folder, project)
-                print('KiCad was not found, ERC skipped' if r is None else f'KiCad ERC: {sum(x[0] == "error" and not x[4] for x in r)} errors, {sum(x[4] for x in r)} optional inputs left open inside library blocks, '
+                print('KiCad was not found, ERC skipped' if r is None else f'KiCad ERC: {sum(x[0] == "error" and not x[4] for x in r)} errors, {sum(x[4] for x in r)} messages about the inside of library blocks, '
                                                                                       f'{sum(x[0] == "warning" for x in r)} warnings (erc.json)')
                 for x in r or ():
                     if x[0] == 'error' and not x[4]:
