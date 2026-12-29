@@ -47,4 +47,11 @@ class Placer(unittest.TestCase):
         with open(p, 'w') as f: f.write('10 10 2 0 0 0\n9 9 1\n9 9 1\n\n')
         self.assertFalse(pb.run(p, 'hybrid', 0.3, 1)[0]['legal'])
 
+    def test_a_net_leaves_a_block_where_its_track_ends(self):
+        def part(ref, sheet): return dict(ref=ref, sheet=sheet, fp='x:y', box=[-1, -1, 1, 1], pads=[dict(num='1', x=0, y=0, w=1, h=1, net='/RGMII_TXC', type='')])
+        macro = dict(parts={'U1': [5, 5, 0]}, box=[0, 0, 10, 10]); other = dict(parts={'U2': [5, 5, 0]}, box=[0, 0, 10, 10], exits={'/RGMII_TXC': [(10, 2)]})
+        b = pb.Board(dict(name='t', parts={'U1': part('U1', 'A'), 'U2': part('U2', 'B')}, macros={'A': macro, 'B': other}, blocks={'A': 'X', 'B': 'Y'}))
+        self.assertEqual(b.weight['/RGMII_TXC'], 2.0)
+        self.assertEqual([m[3][0][:2] for m in b.modules('blocks')], [(0, 0), (5, -3)])
+
 if __name__ == '__main__': unittest.main()

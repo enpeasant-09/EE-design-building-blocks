@@ -39,8 +39,9 @@ def read_project(folder, lib, tmp):
     name = next(os.path.basename(f)[:-10] for f in sorted(glob.glob(os.path.join(folder, '*.kicad_pro'))))
     net = os.path.join(tmp, name + '.net')
     subprocess.run([kicad_cli(), 'sch', 'export', 'netlist', '--format', 'kicadsexpr', '-o', net, os.path.join(folder, name + '.kicad_sch')], check=True, capture_output=True)
-    tree = parse(open(net, encoding='utf-8').read()); pad = {}; kind = {}
+    tree = parse(open(net, encoding='utf-8').read()); pad = {}; kind = {}; classes = {}
     for n in kids(kids(tree, 'nets')[0], 'net'):
+        classes[val(n, 'name')] = val(n, 'class')
         for d in kids(n, 'node'): pad[val(d, 'ref'), val(d, 'pin')] = val(n, 'name'); kind[val(d, 'ref'), val(d, 'pin')] = val(d, 'pintype')
     fps = footprint_folders(lib); parts = {}; symbol = {}
     for c in kids(kids(tree, 'components')[0], 'comp'):
@@ -81,14 +82,28 @@ def read_project(folder, lib, tmp):
         edges += [sides(t.GetBoundingBox()) for t in brd.GetTracks()]; edges = [e for e in edges if e[2] > e[0]]
         box = [f(e[i] for e in edges) for i, f in enumerate((min, min, max, max))]
         if set(pos) != refs: missing.append(f'{blk} (its layout does not match the schematic: {sorted(refs - set(pos))[:4]})'); continue
-        macros[inst] = dict(pcb=where[blk], parts=pos, box=box, nets={k: v.most_common(1)[0][0] for k, v in seen.items()})
-    return dict(name=name, folder=folder, parts=parts, blocks=blocks, macros=macros, missing=missing, fps=fps)
+        nets = {k: v.most_common(1)[0][0] for k, v in seen.items()}
+        macros[inst] = dict(pcb=where[blk], parts=pos, box=box, nets=nets, layers=brd.GetCopperLayerCount(), exits=exits(brd, nets))
+    return dict(name=name, folder=folder, parts=parts, blocks=blocks, macros=macros, missing=missing, fps=fps, classes=classes, layers=4 if any(m['layers'] > 2 for m in macros.values()) else 2)
+
+def exits(brd, nets):
+    """{net: points where the block's own tracks end in the open}: the place where a connection to the rest of the board starts."""
+    ends = collections.Counter(); at = {}; out = collections.defaultdict(list); tracks = [t for t in brd.GetTracks() if t.GetClass() != 'PCB_VIA']; vias = [t for t in brd.GetTracks() if t.GetClass() == 'PCB_VIA']
+    for t in tracks:
+        for q in (t.GetStart(), t.GetEnd()): k = (q.x, q.y, t.GetLayer()); ends[k] += 1; at[k] = t
+    pads = collections.defaultdict(list); lines = collections.defaultdict(list)
+    for q in brd.GetPads(): pads[q.GetNetname()].append(q)
+    for t in tracks + vias: lines[t.GetNetname()].append(t)
+    for (x, y, l), n in ends.items():
+        t = at[x, y, l]; name = t.GetNetname(); q = pn.VECTOR2I(x, y)
+        if n == 1 and nets.get(name) and not any(d.IsOnLayer(l) and d.HitTest(q) for d in pads[name]) and not any(u.IsOnLayer(l) and u.HitTest(q) for u in lines[name] if u.m_Uuid.AsString() != t.m_Uuid.AsString()): out[nets[name]].append((to_mm(x), to_mm(y)))
+    return dict(out)
 
 # -------- board
-def write_board(prj, folder, out, W, top, bottom, pos, stamp, holes):
+def write_board(prj, folder, out, W, top, bottom, pos, stamp, holes, layers=2):
     """pos: {ref: (x, y, angle)}, stamp: blocks whose tracks are copied (name, centre x, y, turn), holes: M3 centres."""
     V = lambda x, y: pn.VECTOR2I(mm(x + ORIGIN), mm(y + ORIGIN))
-    b = pn.NewBoard(out); b.SetCopperLayerCount(2)
+    b = pn.NewBoard(out); b.SetCopperLayerCount(layers)
     nets = {}
     def net(n):
         if n not in nets: nets[n] = pn.NETINFO_ITEM(b, n); b.Add(nets[n])
@@ -112,27 +127,52 @@ def write_board(prj, folder, out, W, top, bottom, pos, stamp, holes):
     for i, (x, y) in enumerate(holes):
         f = load('MountingHole:MountingHole_3.2mm_M3'); f.SetReference(f'H{i + 1}'); f.SetAttributes(f.GetAttributes() | pn.FP_BOARD_ONLY | pn.FP_EXCLUDE_FROM_BOM | pn.FP_EXCLUDE_FROM_POS_FILES)
         f.Reference().SetVisible(False); b.Add(f); f.SetPosition(V(x, y))
+    pads = collections.Counter(q['net'] for p in prj['parts'].values() for q in p['pads'])
     for s, x, y, a in stamp:
         m = prj['macros'][s]; src = pn.LoadBoard(m['pcb']); cx, cy = mm((m['box'][0] + m['box'][2]) / 2), mm((m['box'][1] + m['box'][3]) / 2); o = V(x, y)
         T = lambda q: turned(q.x - cx, q.y - cy, a, o)
-        for t in list(src.GetTracks()) + [z for z in src.Zones() if z.GetNetname() != 'GND']:
-            n = m['nets'].get(t.GetNetname()); kind = t.GetClass()
-            if not n: continue
+        for t in list(src.GetTracks()) + [z for z in src.Zones() if z.GetNetname() != 'GND' or z.IsOnLayer(pn.F_Cu)]:
+            n = m['nets'].get(t.GetNetname()); kind = t.GetClass(); area = kind == 'ZONE' and t.GetIsRuleArea()
+            if not area and (not n or (kind != 'ZONE' and pads[n] < 2)): continue             # tracks of unused pins are left out
             if kind == 'PCB_VIA': k = pn.PCB_VIA(b); k.SetPosition(T(t.GetPosition())); k.SetDrill(t.GetDrillValue()); k.SetWidth(t.GetWidth(pn.F_Cu))
             elif kind in ('PCB_TRACK', 'PCB_ARC'):
                 k = (pn.PCB_ARC if kind == 'PCB_ARC' else pn.PCB_TRACK)(b); k.SetStart(T(t.GetStart())); k.SetEnd(T(t.GetEnd())); k.SetWidth(t.GetWidth()); k.SetLayer(t.GetLayer())
                 if kind == 'PCB_ARC': k.SetMid(T(t.GetMid()))
             else:
-                k = pn.ZONE(b); k.SetLayer(t.GetLayer()); k.SetLocalClearance(mm(0.2)); k.SetMinThickness(t.GetMinThickness()); k.SetPadConnection(t.GetPadConnection()); k.SetAssignedPriority(5 + t.GetAssignedPriority())
+                k = pn.ZONE(b); k.SetLayerSet(t.GetLayerSet()); k.SetLocalClearance(mm(0.15) if m['layers'] > 2 else mm(0.2)); k.SetMinThickness(t.GetMinThickness()); k.SetPadConnection(t.GetPadConnection()); k.SetAssignedPriority(5 + t.GetAssignedPriority())
                 for i in range(t.Outline().OutlineCount()):
                     k.Outline().NewOutline(); l = t.Outline().Outline(i)
                     for j in range(l.PointCount()): q = T(l.CPoint(j)); k.Outline().Append(q.x, q.y)
-            k.SetNet(net(n)); b.Add(k)
-    ground(b, pn.B_Cu); b.Save(out)
+                if area: k.SetIsRuleArea(True); k.SetDoNotAllowTracks(t.GetDoNotAllowTracks()); k.SetDoNotAllowVias(t.GetDoNotAllowVias()); k.SetDoNotAllowPads(t.GetDoNotAllowPads()); k.SetDoNotAllowFootprints(t.GetDoNotAllowFootprints()); k.SetDoNotAllowZoneFills(t.GetDoNotAllowZoneFills())
+            if not area: k.SetNet(net(n))
+            b.Add(k)
+    plane(b, pn.B_Cu, 'GND')
+    if layers > 2:                                        # ground on the second layer, the most used supply on the third
+        rails = [n for n in pads if re.match(r'^(/.*)?\+\d', n)]
+        plane(b, pn.In1_Cu, 'GND', 0.15)
+        if rails: plane(b, pn.In2_Cu, max(rails, key=lambda n: (pads[n], n)), 0.15)
+    b.Save(out)
     pro = json.load(open(os.path.join(folder, prj['name'] + '.kicad_pro'), encoding='utf-8'))
     d = pro.setdefault('board', {}).setdefault('design_settings', {}); d.setdefault('rules', {}).update(RULES)
     def rules(): json.dump(pro, open(out[:-10] + '.kicad_pro', 'w', encoding='utf-8'), indent=2)
     rules(); b = pn.LoadBoard(out); pn.ZONE_FILLER(b).Fill(b.Zones()); b.Save(out); rules()      # saving a board rewrites the project file
+    gap = tightest(out); low = RULES['min_clearance']
+    if gap is not None and gap >= low - 1e-6:             # the rule must not be stricter than the copper inside the blocks
+        gap = max(low, int(gap * 1000) / 1000)
+        for c in pro.get('net_settings', {}).get('classes', []):
+            if c.get('clearance') and c['clearance'] > gap: c['clearance'] = gap
+        rules()
+    else: gap = None
+    return gap
+
+def tightest(out):
+    """Smallest clearance that breaks a net class rule, or None. Before routing, all of them lie inside the block layouts."""
+    f = out[:-10] + '.check.json'
+    try:
+        subprocess.run([kicad_cli(), 'pcb', 'drc', '--format', 'json', '--severity-error', '-o', f, out], check=True, capture_output=True)
+        return min((float(m.group(1)) for v in json.load(open(f, encoding='utf-8'))['violations'] if v['type'] == 'clearance' for m in [re.search(r'actual ([\d.]+) mm', v['description'])] if m), default=None)
+    finally:
+        if os.path.exists(f): os.remove(f)
 
 def texts(b, prj, pos, stamp, V):
     """Reference texts go to a free spot beside their part, or are hidden when there is none. Edge connectors get their function and pin names."""
@@ -175,9 +215,9 @@ def turned(u, v, a, o):
     u, v = {0: (u, v), 90: (v, -u), 180: (-u, -v), 270: (-v, u)}[round(a) % 360]
     return pn.VECTOR2I(int(o.x + u), int(o.y + v))
 
-def ground(b, layer):
-    """Ground pour over the whole board on one layer."""
-    r = b.GetBoardEdgesBoundingBox(); d = mm(0.4); z = pn.ZONE(b); z.SetLayer(layer); z.SetNet(b.FindNet('GND')); z.SetLocalClearance(mm(0.25)); z.SetMinThickness(mm(0.2))
+def plane(b, layer, net, gap=0.25):
+    """Copper area over the whole board on one layer."""
+    r = b.GetBoardEdgesBoundingBox(); d = mm(0.4); z = pn.ZONE(b); z.SetLayer(layer); z.SetNet(b.FindNet(net)); z.SetLocalClearance(mm(gap)); z.SetMinThickness(mm(0.2))
     z.SetPadConnection(pn.ZONE_CONNECTION_THERMAL); z.SetThermalReliefGap(mm(0.25)); z.SetThermalReliefSpokeWidth(mm(0.3)); z.Outline().NewOutline()
     for x, y in ((r.GetLeft() + d, r.GetTop() + d), (r.GetRight() - d, r.GetTop() + d), (r.GetRight() - d, r.GetBottom() - d), (r.GetLeft() + d, r.GetBottom() - d)): z.Outline().Append(x, y)
     b.Add(z); return z

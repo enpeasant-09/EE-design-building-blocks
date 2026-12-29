@@ -7,6 +7,8 @@ FILL = {'blocks': 0.75, 'parts': 0.50}       # share of the core area that the m
 NOISY = re.compile(r'^(BUCK|FET_HBRIDGE)'); USB_LIP = 1.125      # the USB-C shell hangs over the board edge by this much
 QUIET = re.compile(r'^(AFE|ADC|RF)_')
 
+FAST = re.compile(r'RGMII|RMII|ULPI|QSPI|OCTOSPI|SDMMC|HSDIFF|HSML|SE_CLK|MDI\d|HSUSB|PCIE', re.I)    # net name or net class of a fast bus
+
 def turn(x, y, deg):
     a = math.radians(deg); c, s = math.cos(a), math.sin(a)
     return x * c + y * s, -x * s + y * c     # KiCad: y points down, positive angles turn anticlockwise
@@ -28,7 +30,7 @@ class Board:
             if not n or n == 'GND' or cnt[n] < 2: return 0
             if is_rail(n): return 0.3
             if n in L & Uu: return 3.0
-            if n in Y: return 2.0
+            if n in Y or FAST.search(n) or FAST.search(prj.get('classes', {}).get(n, '')): return 2.0
             return 1.0
         self.weight = {n: w(n) for n in cnt}
         # every bypass capacitor belongs to one supply pin of a chip in its own block
@@ -116,6 +118,7 @@ class Board:
                 b = m['box']; by = collections.defaultdict(list)
                 for r in m['parts']:
                     for i, x, y, q in self.pads(r, *self.macro_pos(s, r)): by[q['net']].append((x, y))
+                for n, v in m.get('exits', {}).items(): by[n] = [(x - (b[0] + b[2]) / 2, y - (b[1] + b[3]) / 2) for x, y in v]      # a net leaves the block where its track ends, not at its pad
                 pins = [(sum(p[0] for p in v) / len(v), sum(p[1] for p in v) / len(v), n, None, None) for n, v in by.items() if self.weight.get(n)]
                 out.append((s, b[2] - b[0] + 2 * h, b[3] - b[1] + 2 * h, pins))
         else:

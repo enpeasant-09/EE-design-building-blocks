@@ -21,6 +21,7 @@ The block library is the folder above this one by default. The project needs `pl
 | `--seconds 10` | search effort |
 | `--fill 0.75` | share of the core area that is used. A higher value gives a smaller board that is harder to route |
 | `--algorithm NAME` | `hybrid` (default), `bstar`, `seqpair`, `slicing`, `coord`, `cluster`, `policy`, `genetic`, `mincut`, `quadratic`, `electro` |
+| `--layers 4` | force the number of copper layers, 2 or 4 |
 | `--no-holes` | leave out the four M3 holes |
 
 ## What it does
@@ -29,10 +30,13 @@ The block library is the folder above this one by default. The project needs `pl
    schematic is refused.
 2. Puts the connectors on the top and bottom edges, in the order that suits their nets. USB opens outwards.
 3. Places the blocks. The cost is wire length plus a penalty for switching supplies and motor drivers close to analog and
-   radio blocks. Supply nets count 0.3, crystals 2, switch nodes 3, and ground 0 because it is a plane. In `parts` level each
+   radio blocks. Supply nets count 0.3, crystals and fast buses (RGMII, ULPI, QSPI, USB, Ethernet pairs) 2, switch nodes 3, and ground 0 because it is a plane. In `parts` level each
    bypass capacitor is tied to one supply pin.
-4. Writes the board: 2 layers, JLCPCB rules, block tracks, ground pour on the bottom, reference texts beside their parts and
-   pin names at the connectors.
+4. Writes the board: JLCPCB rules, block tracks, ground pour on the bottom, reference texts beside their parts and pin names at
+   the connectors. When a block layout has 4 layers, so does the board: ground on the second, the most used supply on the third,
+   with the block's own supply areas in it. Tracks of unused pins are left out.
+5. Runs KiCad's check. If a block layout has a smaller gap than the net classes allow, their clearance is lowered to that gap, but
+   not below the 0.127 mm JLCPCB can make. The output line shows the new value as `clearance_mm`.
 
 It does not route between blocks. Add the top ground pour after routing.
 
@@ -69,8 +73,9 @@ fewer vias. On blocks the algorithm made no clear difference, and every board wa
 - Heat and enclosure are not considered. A radio module with a built-in antenna is not moved to the board edge.
 
 - At `parts` level some references are hidden for lack of room, and a few sit inside the outline of a larger part.
-- The block layouts are copied as they are. `BUCK_MAX17761` has a ground track 0.1447 mm from a pad, so the check against the
-  0.15 mm net class reports it.
+- An RJ45 jack inside a block is placed like any other block. Check that it ends up at the board edge.
+- The comparison above was made before fast buses got the higher weight and before nets were measured from the end of a block's own
+  track.
 
 ## Files
 
