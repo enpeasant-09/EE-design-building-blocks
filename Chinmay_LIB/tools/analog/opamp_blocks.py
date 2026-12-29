@@ -1,6 +1,6 @@
 """Chinmay_OPAMP design blocks: op amp circuits for sensing, instrumentation and measurement.
 Run: KISYM=<symbols dir> python3 opamp_blocks.py <repo root> [annotated twin dir]"""
-import sys, os, json
+import re, sys, os, json
 from anasch import *
 S23, SO8, SO14, SOT = 'Package_TO_SOT_SMD:SOT-23-5', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'Package_SO:SOIC-14_3.9x8.7mm_P1.27mm', 'Package_TO_SOT_SMD:SOT-23'
 AO = 'Amplifier_Operational:'
@@ -278,6 +278,10 @@ INFO['AFE_SE2DIFF'] = ('Single-ended to differential ADC driver, dual op amp, co
 BLOCKS = {'AFE_VSENSE': vsense, 'AFE_DIFF': diff, 'AFE_ISENSE_LO': isns_lo, 'AFE_ISENSE_HI': isns_hi, 'AFE_INA3': ina3, 'AFE_BRIDGE': bridge, 'AFE_TIA': tia, 'AFE_LPF4': lpf4, 'AFE_NOTCH': notch, 'AFE_RECT': rect,
           'AFE_CHARGE': charge, 'AFE_ISRC': isrc, 'AFE_THERMOCOUPLE': tc, 'AFE_RX_4_20MA': rx420, 'AFE_VMID': vmid, 'AFE_SE2DIFF': se2diff}
 NOTE_AT = {}
+def ports(f):
+    """names the power nets that the schematic really uses"""
+    v = sorted({re.search(r'"Value" "([^"]*)"', b)[1] for b in re.findall(r'\(lib_id "power:.*?"Footprint"', open(f, encoding='utf-8').read(), re.S)}, key=lambda k: (k.startswith('GND'), k))
+    return f'Power port {v[0]} is global: rename it per instance.' if len(v) == 1 else f"Power ports {', '.join(v[:-1])} and {v[-1]} are global: rename them per instance."
 def emit(fam, blocks, notes, info, root, twin=None):
     for n, f in blocks.items():
         for ann, d in ((False, f'{root}/Chinmay_{fam}/Chinmay_{fam}.kicad_blocks/{n}.kicad_block'), (True, twin)):
@@ -285,6 +289,6 @@ def emit(fam, blocks, notes, info, root, twin=None):
             os.makedirs(d, exist_ok=True); s = f(ann); yb = max(p[1] for p in s.netpins) / U + 5
             s.head(n, 12, 7); s.note(notes[n] + ('' if 'POWER NETS:' in notes[n] else '\n' + SUP), 12, yb, 130 if s.paper == 'A4' else 170); s.write(f'{d}/{n}.kicad_sch')
         t, k, p = info[n]; d = f'{root}/Chinmay_{fam}/Chinmay_{fam}.kicad_blocks/{n}.kicad_block'
-        open(f'{d}/{n}.json', 'w').write(json.dumps({'description': t + '. Power ports VDDA and GND are global: rename them per instance.', 'keywords': k + ' analog instrumentation', 'fields': {'MPN1': p['mpn'], 'Manufacturer': p['mfr'], 'MPN2': p['mpn2'], 'Package': p['fp'].split(':')[1].split('_')[0]}}, indent=2) + '\n')
+        open(f'{d}/{n}.json', 'w').write(json.dumps({'description': t + '. ' + ports(f'{d}/{n}.kicad_sch'), 'keywords': k + ' analog instrumentation', 'fields': {'MPN1': p['mpn'], 'Manufacturer': p['mfr'], 'MPN2': p['mpn2'], 'Package': p['fp'].split(':')[1].split('_')[0]}}, indent=2) + '\n')
     print(fam, len(blocks), 'blocks')
 if __name__ == '__main__': emit('OPAMP', BLOCKS, NOTES, INFO, *sys.argv[1:])

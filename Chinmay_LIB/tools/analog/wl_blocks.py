@@ -20,6 +20,13 @@ GN = M('MAX-M10S', 'Chinmay_Footprints:ublox_MAX', 'u-blox', 'MAX-M10S-00B', 'u-
 SIM = M('nano SIM', 'Connector_Card:nanoSIM_Hinged_CUI_NSIM-2-C', 'CUI Devices', 'NSIM-2-C', 'Same Sky', 'NSIM-2-C', 'Nano SIM card holder, hinged')
 BULK = M('100uF', 'Capacitor_SMD:C_1210_3225Metric', 'Murata', 'GRM32ER60J107ME20L', 'Samsung', 'CL32A107MQVNNNE', '100 uF 6.3 V X5R 1210')
 SIMESD = M('SRV05-4', 'Package_TO_SOT_SMD:SOT-23-6', 'Semtech', 'SRV05-4.TCT', 'Littelfuse', 'SRV05-4HTG', 'Four-line ESD array, low capacitance, SOT-23-6, pin-compatible parts from many makers')
+def _so8():
+    """KiCad's ST25DV symbol is the UFDFPN8 one, pin 9 is its exposed pad. SO8 has pins 1 to 8 only, same order."""
+    b = stock('RF_NFC:ST25DV04K-IER8C3').replace('RF_NFC:', '').replace('ST25DV04K-IER8C3', 'ST25DV04K-IER6S3')
+    i = b.index('\t\t\t(pin no_connect line'); j = b.index('\n\t\t\t)\n', i) + 6; assert '(number "9"' in b[i:j] and b[i:j].count('(number ') == 1; b = b[:i] + b[j:]
+    for k, v in (('Footprint', NFC['fp']), ('Description', NFC['desc']), ('ki_fp_filters', 'SOIC*3.9x4.9mm*P1.27mm*')): b = re.sub(rf'(\(property "{k}" )"[^"]*"', lambda m: f'{m[1]}"{v}"', b)
+    return b
+SO8SYM = _so8(); EXTRA['Chinmay_RF:ST25DV04K-IER6S3'] = SO8SYM.replace('(symbol "ST25DV04K-IER6S3"', '(symbol "Chinmay_RF:ST25DV04K-IER6S3"', 1)
 class W(R.R):
     def __init__(s, n, a, **k): super().__init__(n, a, paper=k.pop('paper', 'A3'), vdd=k.pop('vdd', '+3V3'))
     def mod(s, lib, part, x, y, m, ra, pre='U'):
@@ -95,7 +102,7 @@ def uwb(a):
     s.mod('RF_Module:DWM3000', UWB, 30, 25, m, (32, 37)); s.dn('R', r(100e3), n + 'IRQ', 54, 15); s.dn('R', r(100e3), n + 'WAKEUP', 66, 15); s.pu(n + 'CS_N', 100e3, 74, 15); s.caps(54, 26, ['10U', '100N', '100N']); return s
 def nfc(a):
     s = W('RF_NFC_ST25DV', a, paper='A4'); n = 'NT_'; m = {'8': 'P', '4': 'G', '5': n + 'SDA', '6': n + 'SCL', '7': n + 'GPO', '1': n + 'VEH', '2': n + 'AC0', '3': n + 'AC1'}
-    q = s.mod('RF_NFC:ST25DV04K-IER8C3', NFC, 26, 20, dict(m, **{'9': ''}), (28, 23.6)); s.pu(n + 'GPO', 10e3, 42, 13); s.pu(n + 'SDA', 4700, 52, 13); s.pu(n + 'SCL', 4700, 62, 13)
+    q = s.mod('Chinmay_RF:ST25DV04K-IER6S3', NFC, 26, 20, m, (28, 23.6)); s.uid(); s.uid(); s.pu(n + 'GPO', 10e3, 42, 13); s.pu(n + 'SDA', 4700, 52, 13); s.pu(n + 'SCL', 4700, 62, 13)
     s.L(n + 'AC0', 40, 24, 180); s.W((40, 24), (52, 24)); s.V('C', dict(R.rc(10), value='DNP'), 44, 24, dnp=True); s.L(n + 'AC1', 40, 27, 180); s.W((40, 27), (52, 27)); j = s.sym('Connector_Generic:Conn_01x02', 'J', 54, 25, dict(R.UFL, value='coil', fp='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical', mpn='M20-9990245', mfr='Harwin', mpn2='61300211121', mfr2='Wurth Elektronik', desc='Antenna coil connection, 2 pins 2.54 mm'), ra=(55.5, 25), va=(55.5, 26)); s.W(j['1'], (52, j['1'][1]), (52, 24)); s.W(j['2'], (52, j['2'][1]), (52, 27)); s.caps(64, 24, ['100N']); s.caps(74, 24, ['100N'], n + 'VEH'); return s
 def cell(a):
     s = W('RF_CELL_BG95', a, paper='A2', vdd='+3V8'); n = 'CE_'
@@ -131,3 +138,4 @@ BLOCKS = {'RF_WIFI_ESP32C3': c3, 'RF_WIFI_ESP32S3': s3, 'RF_WIFI6_ESP32C6': c6, 
 if __name__ == '__main__':
     from wl_notes import N, I
     O.SUP = 'POWER NETS: +3V3 and GND are global: rename them per instance. All other nets are local labels with a block prefix.'; O.emit('RF', BLOCKS, N, I, *sys.argv[1:])
+    open(sys.argv[1] + '/Chinmay_RF/Chinmay_RF.kicad_sym', 'w', encoding='utf-8').write('(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "kicad_symbol_editor")\n\t(generator_version "10.0")\n\t' + SO8SYM.strip() + '\n)\n')

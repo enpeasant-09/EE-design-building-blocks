@@ -5,7 +5,7 @@
 	(uuid "14ff54b3-9ea7-54fd-afe0-dcf420f71c72")
 	(paper "A4")
 	(lib_symbols
-		(symbol "RF_NFC:ST25DV04K-IER8C3"
+		(symbol "Chinmay_RF:ST25DV04K-IER6S3"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -21,7 +21,7 @@
 				)
 			)
 		)
-		(property "Value" "ST25DV04K-IER8C3"
+		(property "Value" "ST25DV04K-IER6S3"
 			(at 10.795 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31,7 +31,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:DFN-8-1EP_3x2mm_P0.5mm_EP1.36x1.46mm"
+		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53,7 +53,7 @@
 				)
 			)
 		)
-		(property "Description" "Dynamic NFC/RFID tag IC with 4-Kbit EEPROM, UFDFPN-8"
+		(property "Description" "NFC type 5 tag with I2C and energy harvesting, SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -75,7 +75,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DFN*3x2mm*P0.5mm*"
+		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86,7 +86,7 @@
 				)
 			)
 		)
-		(symbol "ST25DV04K-IER8C3_1_1"
+		(symbol "ST25DV04K-IER6S3_1_1"
 			(rectangle
 				(start -7.62 5.08)
 				(end 7.62 -5.08)
@@ -235,25 +235,6 @@
 					)
 				)
 				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at 2.54 5.08 270)
-				(length 2.54)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -973,7 +954,7 @@
 	)
 	)
 	(symbol
-		(lib_id "RF_NFC:ST25DV04K-IER8C3")
+		(lib_id "Chinmay_RF:ST25DV04K-IER6S3")
 		(at 66.04 50.8 0)
 		(unit 1)
 		(body_style 1)
@@ -1059,7 +1040,6 @@
 		(pin "6" (uuid "722d8b69-f013-55e1-81f5-dc8aba4dbb22"))
 		(pin "7" (uuid "c20629ce-d038-5b26-bce1-c86b3ddbc7d8"))
 		(pin "8" (uuid "8f6e08fa-dbfe-53a9-88f7-c4aa77081634"))
-		(pin "9" (uuid "8d6c39f9-a021-50db-ae4f-007c845ae61c"))
 		(instances
 			(project "block"
 				(path "/14ff54b3-9ea7-54fd-afe0-dcf420f71c72"
@@ -1079,7 +1059,7 @@
 		(on_board no)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "2ff3ec63-e408-5c39-bb2c-53ead998438f")
+		(uuid "8d6c39f9-a021-50db-ae4f-007c845ae61c")
 		(property "Reference" "#PWR?"
 			(at 66.04 55.88 0)
 			(show_name no)
@@ -1114,7 +1094,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(pin "1" (uuid "6514278a-b1a9-55a0-9a28-3e222bf27b06"))
+		(pin "1" (uuid "2ff3ec63-e408-5c39-bb2c-53ead998438f"))
 		(instances
 			(project "block"
 				(path "/14ff54b3-9ea7-54fd-afe0-dcf420f71c72"
@@ -1127,36 +1107,32 @@
 	(label "NT_SDA"
 		(at 50.8 48.26 180)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
-		(uuid "d2483dc5-f96b-50fb-b451-5f39c646a378")
+		(uuid "6514278a-b1a9-55a0-9a28-3e222bf27b06")
 	)
 	(label "NT_SCL"
 		(at 50.8 50.8 180)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
-		(uuid "7fd46787-a1ea-59e0-8e07-05dacf182410")
+		(uuid "d2483dc5-f96b-50fb-b451-5f39c646a378")
 	)
 	(label "NT_GPO"
 		(at 50.8 53.34 180)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
-		(uuid "f2002731-502d-5d04-ab2d-b0636b973a0a")
+		(uuid "7fd46787-a1ea-59e0-8e07-05dacf182410")
 	)
 	(label "NT_VEH"
 		(at 81.28 48.26 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "22df4207-135b-52eb-8f44-bc3e61f31c89")
+		(uuid "f2002731-502d-5d04-ab2d-b0636b973a0a")
 	)
 	(label "NT_AC0"
 		(at 81.28 50.8 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "8f77b886-a4a8-5d6d-8ca2-83c4818171a1")
+		(uuid "22df4207-135b-52eb-8f44-bc3e61f31c89")
 	)
 	(label "NT_AC1"
 		(at 81.28 53.34 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "b1b16454-8113-51b4-8df3-2e0b497955aa")
-	)
-	(no_connect
-		(at 68.58 45.72)
-		(uuid "e9bbd623-1c59-5b9f-8652-e093fb46fe30")
+		(uuid "8f77b886-a4a8-5d6d-8ca2-83c4818171a1")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -1168,7 +1144,7 @@
 		(on_board no)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bb92f50f-21a1-5c19-831b-f5872f56ef69")
+		(uuid "b1b16454-8113-51b4-8df3-2e0b497955aa")
 		(property "Reference" "#PWR?"
 			(at 66.04 38.1 0)
 			(show_name no)
@@ -1203,7 +1179,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(pin "1" (uuid "8054f323-d03c-5e6d-8449-5c0d3b49ef5c"))
+		(pin "1" (uuid "e9bbd623-1c59-5b9f-8652-e093fb46fe30"))
 		(instances
 			(project "block"
 				(path "/14ff54b3-9ea7-54fd-afe0-dcf420f71c72"
