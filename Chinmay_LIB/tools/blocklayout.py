@@ -8,6 +8,7 @@ OX, OY = 100.0, 100.0                       # block origin on the sheet
 
 class Layout:
     novip = False
+    viagap = False                              # keep new vias 0.85 mm from all others, reuse a via of the same net
     CLR = 0.2
     def __init__(self, netxml, box, step=0.1, prefix='MPPT_'):
         self.prefix = prefix
@@ -72,7 +73,7 @@ class Layout:
         o = z.Outline(); o.NewOutline()
         for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)): o.Append(MM(OX + x), MM(OY + y))
         self.b.Add(z)
-    def fill(self): pcbnew.ZONE_FILLER(self.b).Fill(self.b.Zones()); self.b.BuildConnectivity()
+    def fill(self): self.b.BuildConnectivity(); pcbnew.ZONE_FILLER(self.b).Fill(self.b.Zones()); self.b.BuildConnectivity()
     # ---- grid router
     def _stamp(self, grid, poly, name):
         bb = poly.BBox(); s, W = self.s, self.W
@@ -122,6 +123,14 @@ class Layout:
                     for j in range(int((y1 - r - OY - self.y0) / s), int((y2 + r - OY - self.y0) / s) + 2):
                         for i in range(int((x1 - r - OX - self.x0) / s), int((x2 + r - OX - self.x0) / s) + 2): own.add((i, j))
         cell = lambda p: (int(round((p[0] - self.x0) / s)), int(round((p[1] - self.y0) / s)))
+        have = set()
+        if self.viagap:
+            for t in self.b.GetTracks():
+                if not isinstance(t, pcbnew.PCB_VIA): continue
+                c = cell((pcbnew.ToMM(t.GetPosition().x) - OX, pcbnew.ToMM(t.GetPosition().y) - OY))
+                own |= {(c[0] + i, c[1] + j) for i in range(-9, 10) for j in range(-9, 10) if math.hypot(i, j) * s < .85}
+                if t.GetNetname() == nm: have.add(c)
+            own -= have
         ca, cb = cell(a), cell(b)
         st, go = (ca[0], ca[1], la), (cb[0], cb[1], lb)
         okT = lambda i, j, L: 0 <= i < W and 0 <= j < H and T[L].get(j * W + i, nm) == nm
@@ -154,7 +163,7 @@ class Layout:
         seg = [a]; cur = path[0][2]
         for u, v in zip(path, path[1:]):
             if u[2] != v[2]:
-                seg.append(xy(u)); self._poly(net, seg, w, u[2]); self.via(net, *xy(u), d=vd); seg = [xy(v)]; cur = v[2]
+                seg.append(xy(u)); self._poly(net, seg, w, u[2]); (u[:2] in have) or self.via(net, *xy(u), d=vd); seg = [xy(v)]; cur = v[2]
             else: seg.append(xy(v))
         seg.append(b); self._poly(net, seg, w, cur); return True
     def _poly(self, net, pts, w, L):
@@ -166,11 +175,11 @@ class Layout:
                 if abs((x1 - x0) * (p[1] - y1) - (y1 - y0) * (p[0] - x1)) < 1e-9 and (x1 - x0) * (p[0] - x1) + (y1 - y0) * (p[1] - y1) > 0: o.pop()
             o.append(p)
         self.track(net, o, w, L)
-    def gnd_vias(self, pads, d=0.6, reach=2.2, net='GND'):
+    def gnd_vias(self, pads, d=0.6, reach=2.2, net='GND', w=0.4):
         """one via next to each GND pad, linked by a short track"""
         for ref, num in pads:
             zones = [z for z in self.b.Zones() if z.GetNetname() != 'GND' and not z.GetIsRuleArea()]
-            T, VV = self._maps(0.4, d, zones); x, y = self.pos(ref, num); best = None
+            T, VV = self._maps(w, d, zones); x, y = self.pos(ref, num); best = None
             p = self.pad(ref, num); ps = pcbnew.SHAPE_POLY_SET(); p.TransformShapeToPolygon(ps, F, MM(d / 2 + 0.05), MM(0.01), pcbnew.ERROR_OUTSIDE)
             for j in range(self.H):
                 yy = self.y0 + j * self.s
@@ -179,12 +188,12 @@ class Layout:
                     xx = self.x0 + i * self.s; r = math.hypot(xx - x, yy - y)
                     if r > reach or (best and r >= best[0]): continue
                     k = j * self.W + i
-                    if VV.get(k, 'GND') != 'GND' or ps.Contains(V(OX + xx, OY + yy)): continue
+                    if VV.get(k, net) != net or ps.Contains(V(OX + xx, OY + yy)): continue
                     if any(isinstance(t, pcbnew.PCB_VIA) and math.hypot(pcbnew.ToMM(t.GetPosition().x) - OX - xx, pcbnew.ToMM(t.GetPosition().y) - OY - yy) < 0.85 for t in self.b.GetTracks()): continue
                     n = max(2, int(r / 0.1))
-                    if all(T[F].get(int(round((y + (yy - y) * t / n - self.y0) / self.s)) * self.W + int(round((x + (xx - x) * t / n - self.x0) / self.s)), 'GND') == 'GND' for t in range(n + 1)):
+                    if all(T[F].get(int(round((y + (yy - y) * t / n - self.y0) / self.s)) * self.W + int(round((x + (xx - x) * t / n - self.x0) / self.s)), net) == net for t in range(n + 1)):
                         best = (r, xx, yy)
-            if best: self.via(net, best[1], best[2], d); self.track(net, [(x, y), best[1:]], 0.4)
+            if best: self.via(net, best[1], best[2], d); self.track(net, [(x, y), best[1:]], w)
             else: print('NO GND VIA', ref, num)
     def text(self, s, x, y, size=1.0, th=0.15):
         t = pcbnew.PCB_TEXT(self.b); t.SetText(s); t.SetPosition(V(OX + x, OY + y)); t.SetLayer(pcbnew.F_SilkS)
@@ -204,8 +213,9 @@ class Layout:
             self.via('GND', x, y, d); n += 1
         print('stitching vias', n)
     # ---- silkscreen references
-    def refs(self, size=0.8, th=0.15, manual={}):
+    def refs(self, size=0.8, th=0.15, manual={}, clear_text=False):
         obs = []
+        if clear_text: obs += [g.GetBoundingBox() for g in self.b.GetDrawings() if isinstance(g, pcbnew.PCB_TEXT)]
         for f in self.b.GetFootprints():
             for p in f.Pads(): obs.append(p.GetBoundingBox())
             for g in f.GraphicalItems():
@@ -228,6 +238,8 @@ class Layout:
                     if any(r[0] < o[2] and r[2] > o[0] and r[1] < o[3] and r[3] > o[1] for o in obs): continue
                     sc = abs(out) * 2 + 0.3 * math.hypot(x - cx, y - cy)
                     if best is None or sc < best[0]: best = (sc, x, y, r)
-            if ref in manual: x, y = manual[ref]; x += OX; y += OY; best = (0, x, y, (x - w, y - q, x + w, y + q))
+            if ref in manual:
+                x, y, *a = manual[ref]; x += OX; y += OY; best = (0, x, y, (x - w, y - q, x + w, y + q))
+                if a: t.SetTextAngleDegrees(a[0]); best = (0, x, y, (x - q, y - w, x + q, y + w))
             if best: t.SetPosition(V(best[1], best[2])); obs.append(best[3])
             else: print('no room for ref', ref); t.SetLayer(pcbnew.F_Fab)
