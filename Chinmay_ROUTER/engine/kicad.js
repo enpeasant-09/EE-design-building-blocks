@@ -76,12 +76,16 @@ export function readBoard(text, name = 'board') {
   const netId = e => { if (!e) return 0; let s = e.length > 2 ? e[2] : e[1]; if (e.length === 2 && byNumber && s in numbered) s = numbered[s]; if (!s) return 0; if (!(s in id)) { id[s] = nets.length + 1; nets.push({ id: nets.length + 1, name: s }); } return id[s]; };
   const maskOf = names => { let m = 0; for (const n of names) if (n === '*.Cu' || n === 'F&B.Cu') m |= n === '*.Cu' ? all : 1 | 1 << (L - 1); else { const k = layers.indexOf(n); if (k >= 0) m |= 1 << k; } return m; };
   const th = kid(root, 'general'), B = { name, text, layers, L, nets, byNumber, numOf, parts: [], pads: [], tracks: [], vias: [], zones: [], keepouts: [], edges: [], thickness: th ? num(th, 'thickness', 1.6) : 1.6, cut: [] };
+  B.art = []; // copper without a net: text and drawings on copper layers
+  const text2 = (o, s, at) => { const m = maskOf([(kid(o, 'layer') || [])[1]]), ef = kid(o, 'effects'), fo = ef && kid(ef, 'font'), sz = fo && kid(fo, 'size'), t = kid(o, 'at'); if (!m || !s || !sz || !t || /\(hide yes\)/.test(text.slice(o.a, o.b))) return; const h = +sz[1], w = +sz[2], th = num(fo, 'thickness', 0.15), ju = (kid(ef, 'justify') || []).slice(1), rows = String(s).split('\n'), mir = ju.includes('mirror') ? -1 : 1, W = Math.max(...rows.map(r => r.length)) * w * 1.16 + th, H = h * (1 + (rows.length - 1) * 1.62) * 1.36 + th, x0 = ju.includes('left') ? 0 : ju.includes('right') ? -W : -W / 2, y0 = ju.includes('top') ? 0 : ju.includes('bottom') ? -H : -H / 2, a = +(t[3] || 0) ; const p = [[x0, y0], [x0 + W, y0], [x0 + W, y0 + H], [x0, y0 + H]].map(q => { const v = rot(q[0] * mir, q[1], a), c = at ? rot(+t[1], +t[2], at.a) : [+t[1], +t[2]]; return [v[0] + c[0], v[1] + c[1]]; }); B.art.push({ mask: m, p, r: 0, part: at ? at.i : -1 }); };
+  const draw = (o, at) => { const m = maskOf([(kid(o, 'layer') || [])[1]].concat((kid(o, 'layers') || []).slice(1))); if (!m) return; const st = kid(o, 'stroke'), r = (st ? num(st, 'width', 0) : num(o, 'width', 0)) / 2, t = o[0].slice(3), P = p => at ? rot(p[0], p[1], at.a) : p, add = (p, q = r) => B.art.push({ mask: m, p: p.map(P), r: q, part: at ? at.i : -1, net: netId(kid(o, 'net')) }); if (t === 'line') add([xy(o, 'start'), xy(o, 'end')]); else if (t === 'arc' && kid(o, 'mid')) { const q = arcPts(xy(o, 'start'), xy(o, 'mid'), xy(o, 'end')); for (let i = 1; i < q.length; i++) add([q[i - 1], q[i]]); } else if (t === 'rect') { const a = xy(o, 'start'), b = xy(o, 'end'); add([a, [b[0], a[1]], b, [a[0], b[1]]]); } else if (t === 'poly') add(ptsOf(o)); else if (t === 'circle') { const c = xy(o, 'center'), e = xy(o, 'end'); add([c], r + Math.hypot(c[0] - e[0], c[1] - e[1])); } };
   const zone = (z, f) => {
+    if (/\(teardrop\b/.test(text.slice(z.a, Math.min(z.b, z.a + 400)))) { B.cut.push([z.a, z.b, 'track']); return; } // KiCad makes teardrops again from the tracks
     const lay = kid(z, 'layers') || kid(z, 'layer') || [], mask = maskOf(lay.slice(1)), ko = kid(z, 'keepout'), polys = kids(z, 'polygon').map(ptsOf), no = k => ko && (kid(ko, k) || [])[1] === 'not_allowed';
     const cp = kid(z, 'connect_pads'), fill = kid(z, 'fill');
     for (const p of polys) if (p.length > 2) {
       if (ko) B.keepouts.push({ mask, p, tracks: no('tracks'), vias: no('vias'), pour: no('copperpour') });
-      else B.zones.push({ net: netId(kid(z, 'net_name') ? ['net', kid(z, 'net_name')[1]] : kid(z, 'net')), mask, p, clr: cp ? num(cp, 'clearance', 0.2) : 0.2, min: num(z, 'min_thickness', 0.25), pri: num(z, 'priority', 0), gap: fill ? num(fill, 'thermal_gap', 0.25) : 0.25, solid: !!(cp && cp[1] === 'yes') });
+      else B.zones.push({ net: netId(kid(z, 'net_name') ? ['net', kid(z, 'net_name')[1]] : kid(z, 'net')), mask, p, clr: cp ? num(cp, 'clearance', 0.2) : 0.2, min: num(z, 'min_thickness', 0.25), pri: num(z, 'priority', 0), gap: fill ? num(fill, 'thermal_gap', 0.25) : 0.25, solid: !!(cp && cp[1] === 'yes'), join: cp && cp[1] === 'no' ? 0 : cp && cp[1] === 'yes' ? 2 : cp && cp[1] === 'thru_hole_only' ? 3 : 1, spoke: fill ? num(fill, 'thermal_bridge_width', 0.25) : 0.25 });
     }
     for (const q of kids(z, 'filled_polygon')) B.cut.push([q.a, q.b, 'fill']);
   };
@@ -105,15 +109,16 @@ export function readBoard(text, name = 'board') {
           const mask = type === 'np_thru_hole' ? all : maskOf((kid(g, 'layers') || []).slice(1));
           if (!mask) continue; // paste or mask apertures only
           part.pads.push(B.pads.length);
-          B.pads.push({ i: B.pads.length, part: B.parts.length, num: g[1], net: type === 'np_thru_hole' ? 0 : netId(kid(g, 'net')), th: type === 'thru_hole', np: type === 'np_thru_hole', mask, dx, dy, hole, w: +sz[1], h: +sz[2], sh });
+          B.pads.push({ i: B.pads.length, part: B.parts.length, num: g[1], net: type === 'np_thru_hole' ? 0 : netId(kid(g, 'net')), th: type === 'thru_hole', np: type === 'np_thru_hole', mask, dx, dy, a: ang, join: num(g, 'zone_connect', num(o, 'zone_connect', -1)), tgap: num(g, 'thermal_gap', 0), hole, w: +sz[1], h: +sz[2], sh });
         } else if (/^fp_(line|rect|poly|circle|arc)$/.test(g[0])) {
           const lay = (kid(g, 'layer') || [])[1];
           if (lay === 'Edge.Cuts') edge(g, [fx, fy, fa]);
-          else if (/CrtYd$/.test(lay || '')) { const t = g[0].slice(3); let q = t === 'line' ? [xy(g, 'start'), xy(g, 'end')] : t === 'poly' ? ptsOf(g) : null; if (t === 'rect') { const a = xy(g, 'start'), b = xy(g, 'end'); q = [a, [b[0], a[1]], b, [a[0], b[1]], a]; } if (t === 'circle') { const c = xy(g, 'center'), e = xy(g, 'end'), r = Math.hypot(c[0] - e[0], c[1] - e[1]); q = []; for (let i = 0; i <= 24; i++) q.push([c[0] + r * Math.cos(i * Math.PI / 12), c[1] + r * Math.sin(i * Math.PI / 12)]); } if (q) part.outline.push(q.map(p => rot(p[0], p[1], fa))); }
-        } else if (g[0] === 'zone') zone(g);
+          else if (/\.Cu$/.test(lay || '')) draw(g, { a: fa, i: B.parts.length }); else if (/CrtYd$/.test(lay || '')) { const t = g[0].slice(3); let q = t === 'line' ? [xy(g, 'start'), xy(g, 'end')] : t === 'poly' ? ptsOf(g) : null; if (t === 'rect') { const a = xy(g, 'start'), b = xy(g, 'end'); q = [a, [b[0], a[1]], b, [a[0], b[1]], a]; } if (t === 'circle') { const c = xy(g, 'center'), e = xy(g, 'end'), r = Math.hypot(c[0] - e[0], c[1] - e[1]); q = []; for (let i = 0; i <= 24; i++) q.push([c[0] + r * Math.cos(i * Math.PI / 12), c[1] + r * Math.sin(i * Math.PI / 12)]); } if (q) part.outline.push(q.map(p => rot(p[0], p[1], fa))); }
+        } else if (g[0] === 'zone') zone(g); else if (g[0] === 'fp_text') text2(g, g[2], { a: fa, i: B.parts.length });
       }
       B.parts.push(part);
-    } else if (/^gr_(line|rect|poly|circle|arc)$/.test(o[0])) { if ((kid(o, 'layer') || [])[1] === 'Edge.Cuts') edge(o); }
+    } else if (/^gr_(line|rect|poly|circle|arc)$/.test(o[0])) { if ((kid(o, 'layer') || [])[1] === 'Edge.Cuts') edge(o); else draw(o); }
+    else if (o[0] === 'gr_text') text2(o, o[1]);
     else if (o[0] === 'segment' || o[0] === 'arc') {
       const q = o[0] === 'arc' ? arcPts(xy(o, 'start'), xy(o, 'mid'), xy(o, 'end')) : [xy(o, 'start'), xy(o, 'end')], l = layers.indexOf((kid(o, 'layer') || [])[1]), w = num(o, 'width', 0.2), n = netId(kid(o, 'net'));
       for (let i = 1; i < q.length; i++) B.tracks.push({ net: n, l, w, a: q[i - 1], b: q[i] }); B.cut.push([o.a, o.b, 'track']);

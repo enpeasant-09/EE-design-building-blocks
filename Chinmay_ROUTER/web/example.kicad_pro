@@ -1,0 +1,130 @@
+{
+  "erc": {
+    "meta": {
+      "version": 0
+    },
+    "rule_severities": {
+      "isolated_pin_label": "ignore"
+    }
+  },
+  "meta": {
+    "filename": "field-node.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Power",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      }
+    ],
+    "meta": {
+      "version": 4
+    },
+    "netclass_patterns": [
+      {
+        "netclass": "Power",
+        "pattern": "+3V3"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VIN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VIN_RAW"
+      }
+    ]
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [
+    [
+      "28cd8ece-31c5-5c52-a86b-2499f509ef8c",
+      "Root"
+    ],
+    [
+      "455954b2-1f66-5142-9931-29682a853122",
+      "INPUT"
+    ],
+    [
+      "ceab4348-3bce-52ee-b683-0b28f1f89827",
+      "REG_5V"
+    ],
+    [
+      "031be9a5-2952-5d7e-b6c0-9f0c5d8b9b1c",
+      "REG_3V3"
+    ],
+    [
+      "c1a70512-6955-554f-bc07-81819fc83e9d",
+      "MCU"
+    ],
+    [
+      "34768d80-17e8-5ae0-8ec0-fbd27e9eb5e9",
+      "CAN1"
+    ],
+    [
+      "5690684c-4e54-5bf9-b313-21172ce814a3",
+      "RS485_1"
+    ],
+    [
+      "af74da7f-ff6e-5767-b8ca-d2dcb0a74874",
+      "EEPROM1"
+    ],
+    [
+      "48647f43-3b43-5ac1-ac00-223a76291d38",
+      "VIN_SENSE1"
+    ],
+    [
+      "e5a27d53-5c43-590f-932b-5f2d04aa3c5b",
+      "LSW1"
+    ],
+    [
+      "6f9f53ca-410b-5860-b4bd-f53c6d4b2dde",
+      "CONNECTORS"
+    ]
+  ],
+  "text_variables": {}
+}
