@@ -20,6 +20,8 @@ The stage, impedance, edge speed and current of a net come from its net class: s
 
 Tracks that were on the board before count as yours. The add-on remembers which ones it made, so a second start does not mix them up.
 
+Very dense boards can take long. `node route.mjs board.kicad_pcb --minutes 15` stops in time and keeps what is routed; the rest stays open for you. The board is also saved after every stage. In the page and the add-on, Stop does the same.
+
 Known limit: on a board with teardrops KiCad reports an incomplete undo, because it rebuilds the teardrops itself. Save before you send.
 
 ## Use it without KiCad

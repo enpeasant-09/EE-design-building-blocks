@@ -109,7 +109,7 @@ export function readBoard(text, name = 'board') {
           const mask = type === 'np_thru_hole' ? all : maskOf((kid(g, 'layers') || []).slice(1));
           if (!mask) continue; // paste or mask apertures only
           part.pads.push(B.pads.length);
-          B.pads.push({ i: B.pads.length, part: B.parts.length, num: g[1], net: type === 'np_thru_hole' ? 0 : netId(kid(g, 'net')), th: type === 'thru_hole', np: type === 'np_thru_hole', mask, dx, dy, a: ang, join: num(g, 'zone_connect', num(o, 'zone_connect', -1)), tgap: num(g, 'thermal_gap', 0), hole, w: +sz[1], h: +sz[2], sh });
+          B.pads.push({ i: B.pads.length, part: B.parts.length, num: g[1], net: type === 'np_thru_hole' ? 0 : netId(kid(g, 'net')), th: type === 'thru_hole', np: type === 'np_thru_hole', mask, dx, dy, a: ang, join: num(g, 'zone_connect', num(o, 'zone_connect', -1)), tgap: num(g, 'thermal_gap', 0), clr: num(g, 'clearance', num(o, 'clearance', 0)), hole, w: +sz[1], h: +sz[2], sh });
         } else if (/^fp_(line|rect|poly|circle|arc)$/.test(g[0])) {
           const lay = (kid(g, 'layer') || [])[1];
           if (lay === 'Edge.Cuts') edge(g, [fx, fy, fa]);

@@ -29,13 +29,15 @@ export function readProject(json) { // the net class part of a .kicad_pro
 }
 const glob = p => new RegExp('^' + p.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
 
+const either = p => { let re = null; if (/[\\[(|]|\.\*/.test(p)) try { re = new RegExp('^(?:' + p + ')$'); } catch { } const g = glob(p); return { test: s => g.test(s) || !!re && re.test(s) }; }; // KiCad takes both wildcards and regular expressions
+
 // Decides stage, impedance, rise time and current for every net. `over` = {net name or pattern: class name} wins over the project.
 export function classify(nets, project, over = {}) {
-  const P = project || { classes: {}, assign: {}, patterns: [] }, names = new Set(nets.map(n => n.name)), pats = P.patterns.map(p => [glob(p.pattern), p.netclass]), ov = Object.entries(over).map(([k, v]) => [glob(k), v]), out = [];
+  const P = project || { classes: {}, assign: {}, patterns: [] }, names = new Set(nets.map(n => n.name)), pats = P.patterns.map(p => [either(p.pattern), p.netclass]), ov = Object.entries(over).map(([k, v]) => [glob(k), v]), out = [];
   for (const n of nets) {
-    let cl = []; for (const [re, c] of ov) if (re.test(n.name)) { cl = [c]; } if (!cl.length) { const a = P.assign[n.name]; cl = a ? [].concat(a).flatMap(s => s.split(',')) : []; for (const [re, c] of pats) if (re.test(n.name)) cl.push(...c.split(',')); cl = [...new Set(cl)]; }
+    const a = P.assign[n.name]; let own = a ? [].concat(a).flatMap(s => s.split(',')) : []; for (const [re, c] of pats) if (re.test(n.name)) own.push(...c.split(',')); own = [...new Set(own)]; let cl = own; for (const [re, c] of ov) if (re.test(n.name)) cl = [c];
     const kc = cl.map(c => P.classes[c]).filter(Boolean), pc = cl.map(parseClass).filter(Boolean).map(c => ({ ...c, z: (P.classes[c.name] || {}).z || c.z })), c = pc.length ? merge(pc) : { name: cl.join(',') || 'Default', stage: 'SE', ground: false, label: '', z: 0, tr: 0, rate: 0, amps: 0, plain: true };
-    c.kicad = kc.sort((a, b) => (a.priority ?? 1e9) - (b.priority ?? 1e9))[0] || P.classes.Default || null; c.net = n.id; c.pair = 0;
+    c.kicad = kc.sort((a, b) => (a.priority ?? 1e9) - (b.priority ?? 1e9))[0] || P.classes.Default || null; c.space = Math.max(0, ...[...cl, ...own].map(q => P.classes[q]?.clearance || 0)); c.net = n.id; c.pair = 0; // KiCad checks the spacing of the project's own class, also when `over` names another one
     if (c.stage === 'HSML' || c.stage === 'HSDIFF' || c.stage === 'DIFF') { const q = pairOf(n.name, names); if (q) { c.pair = nets.find(m => m.name === q.other).id; c.positive = q.positive; } }
     if (/(^|\/)(P|A|D|S|C)?GND(A|D|PWR|S)?$|^(\/)?(VSS|0V)$/i.test(n.name)) c.ground = true, c.stage = 'PWR'; out.push(c);
   }

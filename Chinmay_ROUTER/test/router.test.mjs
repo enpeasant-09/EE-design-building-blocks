@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { readBoard, writeBoard } from '../engine/kicad.js'; import { parseClass, pairOf } from '../engine/netclass.js'; import { solveSection, widthFor } from '../engine/impedance.js'; import { Staged } from '../engine/stages.js'; import { runStage, check, ipcWidth } from '../engine/physics.js'; import { makeCase } from '../engine/case.js'; import { segDist } from '../engine/router.js'; import { createHost } from '../web/host.js';
+import { readBoard, writeBoard } from '../engine/kicad.js'; import { parseClass, pairOf, classify } from '../engine/netclass.js'; import { solveSection, widthFor } from '../engine/impedance.js'; import { Staged } from '../engine/stages.js'; import { runStage, check, ipcWidth } from '../engine/physics.js'; import { makeCase } from '../engine/case.js'; import { segDist } from '../engine/router.js'; import { createHost } from '../web/host.js';
 import { board, pad, gndZone, track } from './board.mjs';
 const near = (a, b, tol, m) => assert.ok(Math.abs(a / b - 1) <= tol, `${m || ''} ${a} is not within ${tol * 100} % of ${b}`);
 const run = (B, classes = {}, opt = {}) => { const R = new Staged(B, { classes }); if (opt.keep) R.adopt(B.tracks, B.vias); for (let k = 0; k < 5; k++) for (const s of runStage(R, k, { loads: {}, ...opt })); return R; };
@@ -51,4 +51,25 @@ test('voltage drop of a known track', () => {
 test('page engine: run a stage, stop, undo, save', async () => {
   const got = [], h = createHost(m => got.push(m)), last = k => got.filter(m => m.is === k).pop(), text = fs.readFileSync(new URL('../web/example.kicad_pcb', import.meta.url), 'utf8');
   await h({ do: 'open', name: 'x.kicad_pcb', text, project: null, keep: false, classes: {} }); await h({ do: 'run', from: 0, to: 0 }); assert.ok(last('stageDone')); await h({ do: 'save' }); assert.ok(readBoard(last('file').text).tracks.length > 10); assert.ok(!got.some(m => m.is === 'error'));
+});
+test('a stop at any moment leaves no short', () => {
+  const text = fs.readFileSync(new URL('../web/example.kicad_pcb', import.meta.url), 'utf8');
+  for (const stop of [3, 20, 60, 150]) { const R = new Staged(readBoard(text, 'x'), {}); let i = 0; out: for (let k = 0; k < 5; k++) for (const s of runStage(R, k, { loads: {} })) if (++i > stop) { R.settle(); break out; } assert.equal(R.exact().length, 0); for (const n of R.nets) assert.equal(R.conflicts(n, false), 0, n.name); }
+});
+test('with a plane inside, a pour on the bottom is not a plane', () => {
+  const B = readBoard(board([30, 20], [{ ref: 'J1', x: 5, y: 10, pads: [pad(1, 0, 0, 'CLK'), pad(2, 0, 4, 'GND')] }, { ref: 'U1', x: 24, y: 10, pads: [pad(1, 0, 0, 'CLK'), pad(2, 0, 4, 'GND')] }], gndZone(30, 20, 'In1.Cu') + gndZone(30, 20, 'B.Cu'), ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'])), R = run(B, { CLK: 'SE_CLK_50S_300ps' }), n = R.nets.find(m => m.name === 'CLK'), g = R.nets.find(m => m.name === 'GND');
+  const at = B.layers.indexOf('In1.Cu'); assert.deepEqual(R.planes.map((p, i) => p ? i : -1).filter(i => i >= 0), [at]); assert.equal(g.plane, at + 1); assert.ok(n.zl[B.L - 1] > 20); assert.equal(R.open().length, 0);
+});
+test('the spacing of a class in the project counts, also when another class is given', () => {
+  const nets = ['+3V3', 'in4', 'X'].map((name, i) => ({ id: i + 1, name })), P = { classes: { Default: { clearance: 0.2 }, pwr: { clearance: 0.23 }, io: { clearance: 0.3 } }, assign: {}, patterns: [{ pattern: '+?V?', netclass: 'pwr' }, { pattern: 'in\\d+', netclass: 'io' }], rules: {} };
+  assert.deepEqual(classify(nets, P, { '+3V3': 'PWR_3V3_1A' }).map(c => c.space), [0.23, 0.3, 0]);
+});
+test('fan-out tracks: a pair starts at their ends and stays together', () => {
+  const f = (n, x, y, d) => track(n, `${x} ${y}`, `${x + d} ${y}`, 0.15), B = readBoard(board([40, 20], [{ ref: 'U1', x: 6, y: 10, pads: [pad(1, 0, -1.5, 'D_P', 0.3, 0.3), pad(2, 0, 1.5, 'D_N', 0.3, 0.3)] }, { ref: 'U2', x: 34, y: 10, pads: [pad(1, 0, -1.5, 'D_P', 0.3, 0.3), pad(2, 0, 1.5, 'D_N', 0.3, 0.3)] }],
+    f('D_P', 6, 8.5, 5) + track('D_P', '11 8.5', '12 9.7', 0.15) + f('D_N', 6, 11.5, 5) + track('D_N', '11 11.5', '12 10.3', 0.15) + f('D_P', 34, 8.5, -5) + track('D_P', '29 8.5', '28 9.7', 0.15) + f('D_N', 34, 11.5, -5) + track('D_N', '29 11.5', '28 10.3', 0.15) + gndZone(40, 20, 'B.Cu'))), R = run(B, { 'D_*': 'HSDIFF_USB2HS_90D_500ps' }, { keep: true }), P = R.nets.find(n => n.name === 'D_P'), N = R.nets.find(n => n.name === 'D_N');
+  assert.equal(R.open().length, 0); assert.ok(P.paths.some(p => p.pairOf)); assert.ok(Math.abs(R.length(P) - R.length(N)) < 1); assert.ok(R.length(P) < 32); assert.ok(gap(R) > 0.1);
+});
+test('groups of vias keep the drill spacing', () => {
+  const B = readBoard(board([20, 20], [{ ref: 'J1', x: 5, y: 10, pads: [pad(1, 0, 0, 'A'), pad(2, 0, 4, 'GND')] }]));
+  for (const [via, drill] of [[0.45, 0.3], [0.6, 0.3]]) { const R = new Staged(B, { rules: { via, drill } }); for (const v of [1, 2]) { const S = R.viaSpots(v), r = Math.max(...S.map(q => Math.hypot(...q))) + via / 2; for (const a of S) for (const b of S) if (a !== b) assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) - drill >= R.R.holeGap - 1e-9); assert.ok(R.vr[v] >= r - 1e-9); } }
 });
