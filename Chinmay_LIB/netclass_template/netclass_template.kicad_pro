@@ -1,0 +1,906 @@
+{
+ "meta": {
+  "filename": "netclass_template.kicad_pro",
+  "version": 3
+ },
+ "net_settings": {
+  "meta": {
+   "version": 5
+  },
+  "classes": [
+   {
+    "name": "Default",
+    "priority": 2147483647,
+    "clearance": 0.15,
+    "track_width": 0.2,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "diff_pair_width": 0.2,
+    "diff_pair_gap": 0.2,
+    "diff_pair_via_gap": 0.25,
+    "bus_width": 12,
+    "wire_width": 6,
+    "line_style": 0,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": ""
+   },
+   {
+    "name": "PWR_GND",
+    "priority": 0,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_20A",
+    "priority": 1,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_15A",
+    "priority": 2,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_8A",
+    "priority": 3,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_6A",
+    "priority": 4,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_5A",
+    "priority": 5,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_4A",
+    "priority": 6,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_3A",
+    "priority": 7,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_2p5A",
+    "priority": 8,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_2A",
+    "priority": 9,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_1p5A",
+    "priority": 10,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_1A",
+    "priority": 11,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_0p3A",
+    "priority": 12,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_SW_0p1A",
+    "priority": 13,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_GATE",
+    "priority": 14,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": ""
+   },
+   {
+    "name": "PWR_RAIL_50A",
+    "priority": 15,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_20A",
+    "priority": 16,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_15A",
+    "priority": 17,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_12A",
+    "priority": 18,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_10A",
+    "priority": 19,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_8A",
+    "priority": 20,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_6A",
+    "priority": 21,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_5A",
+    "priority": 22,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_4A",
+    "priority": 23,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_3A",
+    "priority": 24,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_2p5A",
+    "priority": 25,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_2A",
+    "priority": 26,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_1p5A",
+    "priority": 27,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_1p1A",
+    "priority": 28,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_1A",
+    "priority": 29,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_0p8A",
+    "priority": 30,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_0p6A",
+    "priority": 31,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_0p5A",
+    "priority": 32,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_0p3A",
+    "priority": 33,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_0p2A",
+    "priority": 34,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL_0p1A",
+    "priority": 35,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "PWR_RAIL",
+    "priority": 36,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "",
+    "track_width": 0.3
+   },
+   {
+    "name": "HSML_PCIE5_85D_10ps",
+    "priority": 37,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSML_PCIE5_85D_10ps"
+   },
+   {
+    "name": "HSML_PCIE4_85D_19ps",
+    "priority": 38,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSML_PCIE4_85D_19ps"
+   },
+   {
+    "name": "HSML_DP_100D_37ps",
+    "priority": 39,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSML_DP_100D_37ps"
+   },
+   {
+    "name": "HSML_HDMI2_100D_42p5ps",
+    "priority": 40,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSML_HDMI2_100D_42p5ps"
+   },
+   {
+    "name": "HSML_CSI_100D_50ps",
+    "priority": 41,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSML_CSI_100D_50ps"
+   },
+   {
+    "name": "HSML_GBE_100D_4ns",
+    "priority": 42,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSML_GBE_100D_4ns"
+   },
+   {
+    "name": "HSDIFF_PCIE4_85D_19ps",
+    "priority": 43,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSDIFF_PCIE4_85D_19ps"
+   },
+   {
+    "name": "HSDIFF_PCIE3_85D_38ps",
+    "priority": 44,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSDIFF_PCIE3_85D_38ps"
+   },
+   {
+    "name": "HSDIFF_USB3_90D_60ps",
+    "priority": 45,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSDIFF_USB3_90D_60ps"
+   },
+   {
+    "name": "HSDIFF_PCIECLK_100D_300ps",
+    "priority": 46,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSDIFF_PCIECLK_100D_300ps"
+   },
+   {
+    "name": "HSDIFF_PCIECLK_85D_300ps",
+    "priority": 47,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSDIFF_PCIECLK_85D_300ps"
+   },
+   {
+    "name": "HSDIFF_RF900_100D_380ps",
+    "priority": 48,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSDIFF_RF900_100D_380ps"
+   },
+   {
+    "name": "HSDIFF_USB2HS_90D_500ps",
+    "priority": 49,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "HSDIFF_USB2HS_90D_500ps"
+   },
+   {
+    "name": "DIFF_ETH100_100D_3ns",
+    "priority": 50,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "DIFF_ETH100_100D_3ns"
+   },
+   {
+    "name": "DIFF_RS485_120D_3ns",
+    "priority": 51,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "DIFF_RS485_120D_3ns"
+   },
+   {
+    "name": "DIFF_USB2FS_90D_4ns",
+    "priority": 52,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "DIFF_USB2FS_90D_4ns"
+   },
+   {
+    "name": "DIFF_CANFD_120D_28ns",
+    "priority": 53,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "DIFF_CANFD_120D_28ns"
+   },
+   {
+    "name": "DIFF_ANALOG",
+    "priority": 54,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": ""
+   },
+   {
+    "name": "DIFF_DPAUX_100D",
+    "priority": 55,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "DIFF_DPAUX_100D"
+   },
+   {
+    "name": "DIFF_NFC",
+    "priority": 56,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": ""
+   },
+   {
+    "name": "DIFF_SENSE",
+    "priority": 57,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": ""
+   },
+   {
+    "name": "SE_RF3G_50S_120ps",
+    "priority": 58,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_RF3G_50S_120ps"
+   },
+   {
+    "name": "SE_CELL_50S_160ps",
+    "priority": 59,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_CELL_50S_160ps"
+   },
+   {
+    "name": "SE_GNSS_50S_220ps",
+    "priority": 60,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_GNSS_50S_220ps"
+   },
+   {
+    "name": "SE_RF900_50S_380ps",
+    "priority": 61,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_RF900_50S_380ps"
+   },
+   {
+    "name": "SE_RGMII_50S_750ps",
+    "priority": 62,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_RGMII_50S_750ps"
+   },
+   {
+    "name": "SE_QSPI_50S_1ns",
+    "priority": 63,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_QSPI_50S_1ns"
+   },
+   {
+    "name": "SE_RMII_50S_1ns",
+    "priority": 64,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_RMII_50S_1ns"
+   },
+   {
+    "name": "SE_XTAL",
+    "priority": 65,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": ""
+   },
+   {
+    "name": "SE_ULPI_50S_1p5ns",
+    "priority": 66,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_ULPI_50S_1p5ns"
+   },
+   {
+    "name": "SE_CLK_50S_2ns",
+    "priority": 67,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_CLK_50S_2ns"
+   },
+   {
+    "name": "SE_RS485TTL_50S_2ns",
+    "priority": 68,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_RS485TTL_50S_2ns"
+   },
+   {
+    "name": "SE_NAND_50S_3ns",
+    "priority": 69,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_NAND_50S_3ns"
+   },
+   {
+    "name": "SE_SPI_50S_3ns",
+    "priority": 70,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_SPI_50S_3ns"
+   },
+   {
+    "name": "SE_DEBUG_50S_5ns",
+    "priority": 71,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_DEBUG_50S_5ns"
+   },
+   {
+    "name": "SE_I2S_50S_5ns",
+    "priority": 72,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_I2S_50S_5ns"
+   },
+   {
+    "name": "SE_CANTTL_50S_10ns",
+    "priority": 73,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_CANTTL_50S_10ns"
+   },
+   {
+    "name": "SE_MDIO_50S_10ns",
+    "priority": 74,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "tuning_profile": "SE_MDIO_50S_10ns"
+   }
+  ]
+ },
+ "tuning_profiles": {
+  "meta": {
+   "version": 0
+  },
+  "tuning_profiles_impedance_geometric": [
+   {
+    "profile_name": "HSML_PCIE5_85D_10ps",
+    "type": 1,
+    "target_impedance": 85.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSML_PCIE4_85D_19ps",
+    "type": 1,
+    "target_impedance": 85.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSML_DP_100D_37ps",
+    "type": 1,
+    "target_impedance": 100.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSML_HDMI2_100D_42p5ps",
+    "type": 1,
+    "target_impedance": 100.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSML_CSI_100D_50ps",
+    "type": 1,
+    "target_impedance": 100.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSML_GBE_100D_4ns",
+    "type": 1,
+    "target_impedance": 100.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSDIFF_PCIE4_85D_19ps",
+    "type": 1,
+    "target_impedance": 85.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSDIFF_PCIE3_85D_38ps",
+    "type": 1,
+    "target_impedance": 85.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSDIFF_USB3_90D_60ps",
+    "type": 1,
+    "target_impedance": 90.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSDIFF_PCIECLK_100D_300ps",
+    "type": 1,
+    "target_impedance": 100.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSDIFF_PCIECLK_85D_300ps",
+    "type": 1,
+    "target_impedance": 85.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSDIFF_RF900_100D_380ps",
+    "type": 1,
+    "target_impedance": 100.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "HSDIFF_USB2HS_90D_500ps",
+    "type": 1,
+    "target_impedance": 90.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "DIFF_ETH100_100D_3ns",
+    "type": 1,
+    "target_impedance": 100.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "DIFF_RS485_120D_3ns",
+    "type": 1,
+    "target_impedance": 120.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "DIFF_USB2FS_90D_4ns",
+    "type": 1,
+    "target_impedance": 90.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "DIFF_CANFD_120D_28ns",
+    "type": 1,
+    "target_impedance": 120.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "DIFF_DPAUX_100D",
+    "type": 1,
+    "target_impedance": 100.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_RF3G_50S_120ps",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_CELL_50S_160ps",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_GNSS_50S_220ps",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_RF900_50S_380ps",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_RGMII_50S_750ps",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_QSPI_50S_1ns",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_RMII_50S_1ns",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_ULPI_50S_1p5ns",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_CLK_50S_2ns",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_RS485TTL_50S_2ns",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_NAND_50S_3ns",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_SPI_50S_3ns",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_DEBUG_50S_5ns",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_I2S_50S_5ns",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_CANTTL_50S_10ns",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   },
+   {
+    "profile_name": "SE_MDIO_50S_10ns",
+    "type": 0,
+    "target_impedance": 50.0,
+    "enable_time_domain_tuning": false,
+    "layer_entries": [],
+    "via_prop_delay": 0,
+    "via_overrides": []
+   }
+  ]
+ }
+}

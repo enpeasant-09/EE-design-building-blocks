@@ -1,0 +1,75 @@
+{
+  "sections": ["Processor", "Communication", "Wireless", "Memory and time", "Inputs", "Outputs", "Expansion headers", "Internal"],
+  "functions": {
+    "processor": {"section": "Processor", "label": "Processor", "single": true, "params": {
+      "flash_kb": {"label": "Flash at least", "unit": "KB", "op": ">=", "type": "number"},
+      "ram_kb": {"label": "RAM at least", "unit": "KB", "op": ">=", "type": "number"},
+      "mhz": {"label": "Clock at least", "unit": "MHz", "op": ">=", "type": "number"},
+      "wifi": {"label": "Wi-Fi", "op": "flag", "type": "bool"},
+      "ble": {"label": "Bluetooth LE", "op": "flag", "type": "bool"},
+      "thread": {"label": "Thread / Zigbee radio", "op": "flag", "type": "bool"}}},
+    "can": {"section": "Communication", "label": "CAN port", "params": {
+      "fd": {"label": "CAN FD data rate", "op": "flag", "type": "bool"}}},
+    "rs485": {"section": "Communication", "label": "RS-485 / RS-422 port", "params": {
+      "duplex": {"label": "Wiring", "op": "==", "type": "choice", "choices": ["half", "full"], "default": "half"}}},
+    "ethernet": {"section": "Communication", "label": "Ethernet 10/100", "params": {}},
+    "usb_device": {"section": "Communication", "label": "USB device port", "single": true, "params": {}},
+    "usb_uart": {"section": "Communication", "label": "USB to UART bridge", "params": {}},
+    "lora": {"section": "Wireless", "label": "LoRa radio (SPI, own protocol)", "params": {}},
+    "lorawan": {"section": "Wireless", "label": "LoRaWAN module (UART)", "params": {}},
+    "fsk_radio": {"section": "Wireless", "label": "Sub-GHz FSK radio", "params": {}},
+    "gnss": {"section": "Wireless", "label": "GNSS receiver", "params": {}},
+    "ble_module": {"section": "Wireless", "label": "Bluetooth LE module (UART)", "params": {}},
+    "zigbee_module": {"section": "Wireless", "label": "Zigbee module (UART)", "params": {}},
+    "uwb": {"section": "Wireless", "label": "UWB ranging module", "params": {}},
+    "nfc_tag": {"section": "Wireless", "label": "NFC tag", "params": {}},
+    "eeprom": {"section": "Memory and time", "label": "EEPROM", "params": {
+      "kbit": {"label": "Size at least", "unit": "Kbit", "op": ">=", "type": "number"},
+      "mac": {"label": "Factory MAC address", "op": "flag", "type": "bool"}}},
+    "nor_flash": {"section": "Memory and time", "label": "NOR flash", "params": {
+      "mbit": {"label": "Size at least", "unit": "Mbit", "op": ">=", "type": "number"}}},
+    "nand_flash": {"section": "Memory and time", "label": "SPI NAND flash", "params": {
+      "gbit": {"label": "Size at least", "unit": "Gbit", "op": ">=", "type": "number"}}},
+    "rtc": {"section": "Memory and time", "label": "Real-time clock", "params": {}},
+    "watchdog": {"section": "Memory and time", "label": "Watchdog and reset supervisor", "single": true, "params": {
+      "threshold_v": {"label": "Reset threshold at least", "unit": "V", "op": ">=", "type": "number"}}},
+    "adc": {"section": "Inputs", "label": "External ADC", "params": {
+      "bits": {"label": "Resolution at least", "unit": "bit", "op": ">=", "type": "number"},
+      "channels": {"label": "Channels at least", "op": ">=", "type": "number"},
+      "ksps": {"label": "Sample rate at least", "unit": "kSPS", "op": ">=", "type": "number"}}},
+    "voltage_input": {"section": "Inputs", "label": "DC voltage input", "params": {
+      "volts": {"label": "Range at least", "unit": "V", "op": ">=", "type": "number"}}},
+    "loop_4_20ma": {"section": "Inputs", "label": "4-20 mA input", "params": {}},
+    "thermocouple": {"section": "Inputs", "label": "Thermocouple input", "params": {}},
+    "rtd": {"section": "Inputs", "label": "RTD input (PT100, 24 bit)", "params": {}},
+    "bridge": {"section": "Inputs", "label": "Bridge / load cell input", "params": {}},
+    "current_high_side": {"section": "Inputs", "label": "High-side current sense", "params": {
+      "amps": {"label": "Range at least", "unit": "A", "op": ">=", "type": "number"}}},
+    "current_low_side": {"section": "Inputs", "label": "Low-side current sense", "params": {
+      "amps": {"label": "Range at least", "unit": "A", "op": ">=", "type": "number"}}},
+    "photodiode": {"section": "Inputs", "label": "Photodiode input", "params": {}},
+    "metering_adc": {"section": "Inputs", "label": "4-channel metering ADC", "params": {}},
+    "low_side_switch": {"section": "Outputs", "label": "Low-side switch (relay, valve, LED)", "params": {
+      "load_v": {"label": "Load voltage", "unit": "V", "op": "supply", "type": "number"},
+      "amps": {"label": "Current at least", "unit": "A", "op": ">=", "type": "number"}}},
+    "high_side_switch": {"section": "Outputs", "label": "High-side switched supply", "params": {
+      "load_v": {"label": "Load voltage", "unit": "V", "op": "supply", "type": "number"},
+      "amps": {"label": "Current at least", "unit": "A", "op": ">=", "type": "number"}}},
+    "h_bridge": {"section": "Outputs", "label": "DC motor H-bridge", "params": {
+      "load_v": {"label": "Load voltage", "unit": "V", "op": "supply", "type": "number"},
+      "amps": {"label": "Current at least", "unit": "A", "op": ">=", "type": "number"}}},
+    "gate_driver": {"section": "Outputs", "label": "MOSFET gate driver", "params": {
+      "load_v": {"label": "Gate supply", "unit": "V", "op": "supply", "type": "number"}}},
+    "i2c_header": {"section": "Expansion headers", "label": "I2C header", "params": {}},
+    "uart_header": {"section": "Expansion headers", "label": "UART header", "params": {}},
+    "spi_header": {"section": "Expansion headers", "label": "SPI header", "params": {}},
+    "gpio_header": {"section": "Expansion headers", "label": "Spare GPIO (one pin each)", "params": {}},
+    "adc_header": {"section": "Expansion headers", "label": "Spare analog input (one pin each)", "params": {}},
+    "reverse_protection": {"section": "Internal", "label": "Reverse polarity protection", "params": {
+      "amps": {"label": "Current", "unit": "A", "op": ">=", "type": "number"},
+      "volts": {"label": "Voltage", "unit": "V", "op": ">=", "type": "number"}}},
+    "usb_port": {"section": "Internal", "label": "USB connector", "params": {}},
+    "vref_mid": {"section": "Internal", "label": "Analog mid-supply reference", "params": {}},
+    "regulator": {"section": "Internal", "label": "Voltage regulator", "params": {}}
+  }
+}

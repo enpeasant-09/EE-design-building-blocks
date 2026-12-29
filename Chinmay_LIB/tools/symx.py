@@ -25,3 +25,16 @@ def pins(sym):
 def prop(sym, k):
     m = re.search(r'\(property "%s" "([^"]*)"' % k, sym)
     return m.group(1) if m else None
+def extract_txt(s, name):
+    """same as extract, from a symbol text instead of a library file"""
+    i = s.index('(symbol "%s"' % name); d = 0; j = i
+    while True:
+        c = s[j]
+        if c == '"':
+            j += 1
+            while s[j] != '"': j += 2 if s[j] == '\\' else 1
+        elif c == '(': d += 1
+        elif c == ')':
+            d -= 1
+            if d == 0: return s[i:j + 1]
+        j += 1

@@ -1,0 +1,75 @@
+# Board generator
+
+Fill in a requirements form, get a KiCad 10 schematic made from the design blocks in this repository.
+The tool uses fixed rules only: no language model, no network, no random choices. The same form and the same
+library always give the same files, byte for byte.
+
+## Start
+
+Double-click `start.bat`. It uses the Python that comes with KiCad 10, so there is nothing to install.
+The form opens in your browser and projects are saved in `Documents\boardgen`.
+
+From a terminal in this folder:
+
+    python -m boardgen serve                                   the form
+    python -m boardgen generate examples/bus-expansion.json -o C:\boards --erc
+    python -m boardgen check my-board.json                     test a form, write nothing
+    python -m boardgen blocks                                  blocks the tool can place, and catalogue problems
+    python -m boardgen --lib FOLDER ...                        use another block library folder
+
+## What it does
+
+1. **Parse** (`form.py`): every field is checked. All problems are listed at once and nothing is guessed.
+2. **Choose blocks** (`planner.py`): blocks that miss a requirement drop out. The cheapest valid set wins, where the cost
+   is the block's rank in the catalogue plus 0.05 for each part, and 2 for each supply that the set adds to the board. The
+   report says why each other block was not used, and when a whole supply is there for one block only.
+3. **Assign processor pins** (`pins.py`): each processor is tried with the real alternate functions of its pins.
+   Every PWM signal gets its own timer channel.
+4. **Build the power tree** (`power.py`): every way to feed each rail from the input or another rail is compared by
+   losses, junction temperature and part count.
+5. **Write** (`writer.py`): one sheet for each block, a connector sheet and a root sheet. Output voltages are set from the
+   table printed on the regulator block. Each I2C bus gets one set of pull-ups. Half-duplex
+   RS-485 gets its receiver pull-up, and a USB board with its own supply gets a VBUS detect pin when one is free.
+6. **Check** (`verify.py`): the files are read back and every connection is compared with the plan. This also finds shorts,
+   supplies without a source and changes inside a block.
+
+Each project has the KiCad files, `report.html`, `bom.csv`, `plan.json` and the form as `requirements.json`.
+Files that you edited are never overwritten, unless you ask for it. Then a backup is kept.
+
+## Net classes
+
+The [net classes](../Chinmay_LIB/NETCLASSES.md) of the blocks stay on their nets, and the project defines them with impedance and routing order.
+Each supply rail has one class on the root sheet with its current from the power budget. For the input it is the current at the lowest input voltage.
+
+## Limits
+
+- The block currents in `catalog/*.json` are budget estimates, not measurements. Check them before you trust a tight supply.
+- Availability and price are not part of the choice. Use the `avoid` and `prefer` lists.
+- Blocks are chosen before the power tree. If no regulator fits the result, change the form or avoid the block named in the message.
+- The tool makes a schematic, not a layout. Each block is a KiCad group with its library link, meant for applying
+  existing block layouts in the PCB editor.
+- Connectors are generic headers and screw terminals. Changed inductors have the value but no part number.
+- Read the to-do list in the report before layout. The result still needs a design review.
+
+ERC notes: some library blocks leave optional inputs open (W5500 `PMODE`, GNSS `EXTINT`), which KiCad lists as errors on the
+block itself too. The tool shows them apart from real errors. MISO pins that a symbol calls "output" become "tri-state"
+on the sheet, because they float when the chip select is high. The rule for labels with one pin is off, because it
+would list every unused processor pin.
+
+## Add a block
+
+Any block can be placed by name in the form under "Place any other block". To let the tool choose a new block by itself,
+put `<block>.boardgen.json` next to its `.kicad_sch`:
+
+    {"function": "eeprom", "rank": 2, "params": {"kbit": 256},
+     "supply": {"VDD": {"min": 1.8, "max": 5.5, "nom": 3.3, "ma": 5}},
+     "host": {"i2c": {"scl": "SCL", "sda": "SDA", "addr": [80]}}}
+
+The functions and their parameters are in `boardgen/catalog/functions.json`, and the other files there show every kind of
+entry. `python -m boardgen blocks` reports names that do not match the block.
+
+## Tests
+
+    python -m unittest discover -s tests
+
+Tests that need a block which is not in the library are skipped.

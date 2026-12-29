@@ -1,0 +1,48 @@
+{
+  "form_version": 1,
+  "project": {
+    "name": "usb-instrument",
+    "title": "USB measuring instrument",
+    "revision": "A"
+  },
+  "environment": {
+    "ambient_max_c": 45
+  },
+  "power": {
+    "input": {
+      "type": "usb_c"
+    },
+    "rails": [
+      {
+        "voltage": 3.3,
+        "extra_load_ma": 50
+      }
+    ]
+  },
+  "functions": [
+    {
+      "id": "processor"
+    },
+    {
+      "id": "usb_device"
+    },
+    {
+      "id": "adc",
+      "where": {
+        "bits": 16
+      }
+    },
+    {
+      "id": "voltage_input"
+    },
+    {
+      "id": "photodiode"
+    },
+    {
+      "id": "eeprom"
+    },
+    {
+      "id": "i2c_header"
+    }
+  ]
+}

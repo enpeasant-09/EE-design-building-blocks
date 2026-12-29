@@ -1,0 +1,12 @@
+{
+  "form_version": 1,
+  "project": {"name": "bus-expansion", "title": "CAN, RS-485 and memory expansion board", "revision": "A"},
+  "power": {"input": {"type": "dc", "vmin": 10, "vnom": 12, "vmax": 14}, "rails": [{"voltage": 3.3, "extra_load_ma": 50}]},
+  "functions": [
+    {"id": "can"},
+    {"id": "rs485"},
+    {"id": "eeprom", "where": {"kbit": 64}},
+    {"id": "nor_flash", "where": {"mbit": 64}},
+    {"id": "watchdog"}
+  ]
+}
