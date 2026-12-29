@@ -1,5 +1,6 @@
 """Turns a parsed form into a complete plan: blocks, nets, rails, pins and connectors. No randomness, no model."""
 import heapq
+import math
 import re
 from collections import OrderedDict
 
@@ -25,11 +26,43 @@ KIND = {'in': 'int', 'out': 'gpio', 'od': 'gpio', 'io': 'gpio', 'pwm': 'pwm'}
 SPI, I2C, UART, CAN = ('SCK', 'MOSI', 'MISO'), ('SCL', 'SDA'), ('TX', 'RX'), ('TX', 'RX')
 
 
+NEW_RAIL = 2          # cost of one more supply on the board, on the same scale as the catalogue ranks
+
+
+def place_supply(s, where, rails, vin):
+    """Net that feeds one supply pin of a block: 'input', the name of a rail in {name: volts}, or None when no net suits it.
+
+    Also returns the limits after the load voltage from the form is applied, and what stops the load from using the input.
+    """
+    want = where.get('load_v') if s.get('prefer') == 'input' else None
+    in_ok, clash = s['min'] <= vin['vmin'] and vin['vmax'] <= s['max'], False
+    if want is not None:
+        # the load says what it needs: the input or a rail within 5 % of it, otherwise a new rail
+        close = abs(vin['vnom'] - want) <= 0.05 * want
+        in_ok, clash = close, close and not in_ok
+        s = {**s, 'nom': want, 'min': max(s['min'], want * 0.92), 'max': min(s['max'], want * 1.08)}
+    fits = sorted((abs(v - s['nom']), n) for n, v in rails.items()
+                  if s['min'] <= v * 0.97 + 1e-9 and v * 1.03 <= s['max'] + 1e-9 or v == s['nom'])
+    if s.get('prefer') == 'input' and in_ok:
+        return 'input', s, clash
+    if fits and (not in_ok or fits[0][0] <= abs(vin['vnom'] - s['nom'])):
+        return fits[0][1], s, clash
+    return 'input' if in_ok else None, s, clash
+
+
+def e96_below(r):
+    """Largest E96 value that is not above r, as text: 296842 -> 294k."""
+    e = math.floor(math.log10(r) + 1e-12) - 2
+    k = next(k for k in range(95, -1, -1) if round(100 * 10 ** (k / 96)) <= r / 10 ** e + 1e-9)
+    v = round(100 * 10 ** (k / 96)) * 10.0 ** e
+    return f'{v / 1000:g}k' if v >= 1000 else f'{v:g}R'
+
+
 class Instance:
     def __init__(self, name, block, entry, where=None):
         self.name, self.block, self.entry, self.where = name, block, entry or {}, where or {}
         self.nets = OrderedDict()          # block label or supply -> board net
-        self.vout = None
+        self.vout = self.scale = None
         self.fit_pullups = set()
 
     @property
@@ -181,18 +214,18 @@ class Planner:
             if not good:
                 raise PlanError(f'No block in the library meets the requirement "{self.cat.functions[f["id"]]["label"]}" {f["where"] or ""}'.strip(),
                                 [f'{b["block"]}: {b["why"]}' for b in bad])
-            # one candidate for each way of connecting to the processor: the others can only cost more
+            # one candidate for each way of connecting to the processor and each need for a new supply: the others can only cost more
             kinds = OrderedDict()
             for n in good:
                 h = self.cat.entries[n].get('host', {})
-                kinds.setdefault(tuple(k for k in ('can', 'spi', 'i2c', 'uart') if k in h), n)
+                kinds.setdefault((tuple(k for k in ('can', 'spi', 'i2c', 'uart') if k in h), tuple(self.new_rails([(n, f['where'])]))), n)
             for _ in range(f['count']):
                 number[f['id']] = number.get(f['id'], 0) + 1
                 wanted.append((SHORT[f['id']] + str(number[f['id']]), f, list(kinds.values()), good, bad))
         if proc is None:
-            picks = [(w[0], w[1]['id'], w[2][0]) for w in wanted]
+            _, picks, req, _ = self._fit(None, wanted)
             self._record(wanted, picks)
-            return 0, None, picks, None, self.host_requests(picks)
+            return 0, None, picks, None, req
         good, bad = self.candidates('processor', proc['where'], proc['use'])
         results, notes = [], list(bad)
         if not good:
@@ -210,32 +243,57 @@ class Planner:
         total, name, m, (_, picks, req, fit) = results[0]
         notes = [{'block': r[1], 'why': f'total cost {r[0]:g} against {total:g}'} for r in results[1:]] + notes
         self.decisions.append({'function': 'Processor', 'where': proc['where'], 'chosen': name, 'others': notes})
-        self._record(wanted, picks)
+        self._record(wanted, picks, name)
         return total, m, picks, fit, req
 
-    def _record(self, wanted, picks):
-        for (inst, f, _, good, bad), (_, _, b) in zip(wanted, picks):
-            others = [{'block': n, 'why': f'cost {self.cost(n):g} against {self.cost(b):g}' if self.cost(n) >= self.cost(b)
-                       else 'the processor has no free port for it'} for n in good if n != b]
+    def new_rails(self, blocks):
+        """Names of the supplies that these blocks add to the board: blocks = [(block, what the form asks of it)]."""
+        pw = self.form['power']
+        rails, new = {r['name']: r['voltage'] for r in pw['rails']}, []
+        for b, where in blocks:
+            for s in self.cat.entries[b].get('supply', {}).values():
+                net, s, _ = place_supply(s, where, rails, pw['input'])
+                if net is None:
+                    new.append(rail_name(s['nom']))
+                    rails[new[-1]] = s['nom']
+        return new
+
+    def _record(self, wanted, picks, mcu=None):
+        blocks = ([(mcu, {})] if mcu else []) + [(p[2], w[1]['where']) for w, p in zip(wanted, picks)]
+        now, at = self.new_rails(blocks), len(blocks) - len(wanted)
+        for k, ((inst, f, _, good, bad), (_, _, b)) in enumerate(zip(wanted, picks)):
+            others = []
+            for n in good:
+                if n == b:
+                    continue
+                swap = self.new_rails(blocks[:at + k] + [(n, f['where'])] + blocks[at + k + 1:])
+                ours, theirs = self.cost(b), round(self.cost(n) + NEW_RAIL * (len(swap) - len(now)), 4)
+                more = [r for r in swap if r not in now]
+                others.append({'block': n, 'why': 'the processor has no free port for it' if theirs < ours else
+                               f'cost {theirs:g} against {ours:g}' + (f', with the {" and ".join(more)} {"supply" if len(more) == 1 else "supplies"} that it would add' if more else '')})
             self.decisions.append({'function': f'{self.cat.functions[f["id"]]["label"]} ({inst})', 'where': f['where'], 'chosen': b, 'others': others + bad})
 
     def _fit(self, m, wanted):
         """Cheapest combination of blocks that fits this processor: (cost, picks, requests, assignment) or a reason."""
-        first = tuple(0 for _ in wanted)
+        first, best = tuple(0 for _ in wanted), None
 
         def total(ix):
             return round(sum(self.cost(w[2][i]) for w, i in zip(wanted, ix)), 4)
         heap, seen, why, tried = [(total(first), first)], {first}, None, 0
         while heap and tried < 400:
             c, ix = heapq.heappop(heap)
+            if best and c >= best[0]:
+                break                          # block costs only rise from here, and supplies never make a set cheaper
             tried += 1
             picks = [(w[0], w[1]['id'], w[2][i]) for w, i in zip(wanted, ix)]
+            c = round(c + NEW_RAIL * len(self.new_rails(([(m.name, {})] if m else []) + [(p[2], w[1]['where']) for w, p in zip(wanted, picks)])), 4)
             try:
-                fd = [w[0] for w, p in zip(wanted, picks) if w[1]['where'].get('fd') and 'can' in self.cat.entries[p[2]].get('host', {})]
+                fd = m and [w[0] for w, p in zip(wanted, picks) if w[1]['where'].get('fd') and 'can' in self.cat.entries[p[2]].get('host', {})]
                 if fd and not m.spec.get('can_fd'):
                     raise pinlib.NoFit('its CAN controller has no CAN FD')
-                req = self.host_requests(picks)
-                return c, picks, req, pinlib.assign(m, req[0])
+                if not best or c < best[0]:
+                    req = self.host_requests(picks)
+                    best = c, picks, req, m and pinlib.assign(m, req[0])
             except pinlib.NoFit as e:
                 why = why or str(e)
             for k, w in enumerate(wanted):
@@ -244,7 +302,7 @@ class Planner:
                     if nx not in seen:
                         seen.add(nx)
                         heapq.heappush(heap, (total(nx), nx))
-        return why
+        return best or why
 
     # --- the plan ---------------------------------------------------------------------------------------------
     def plan(self):
@@ -295,6 +353,8 @@ class Planner:
         self._extras()
         self._field()
         self._power()
+        self._single_use_rails()
+        self._ranges()
         self._pullups()
         for i in inst.values():
             for a in i.entry.get('actions', []):
@@ -460,36 +520,25 @@ class Planner:
         for i in self.inst.values():
             for port, s in i.entry.get('supply', {}).items():
                 ma = s['ma']
-                want = i.where.get('load_v') if s.get('prefer') == 'input' else None
+                asked = s
                 if 'load_param' in s:
                     amps = i.where.get(s['load_param'])
                     if amps is None:
                         self.warnings.append(f'{i.name}: no load current given, so it is not in the power budget.')
                     ma = 1000 * (amps or 0)
-                in_ok = s['min'] <= vin['vmin'] and vin['vmax'] <= s['max']
-                if want is not None:
-                    # the load says what it needs: the input or a rail within 5 % of it, otherwise a new rail
-                    close = abs(vin['vnom'] - want) <= 0.05 * want
-                    if close and not in_ok:
-                        raise PlanError(f'{i.name}: the {want:g} V load would run from the input, which goes from {vin["vmin"]:g} to {vin["vmax"]:g} V, '
-                                        f'but {i.block} allows {s["min"]:g} to {s["max"]:g} V', ['Narrow the input range, or choose another load voltage.'])
-                    in_ok = close
-                    s = {**s, 'nom': want, 'min': max(s['min'], want * 0.92), 'max': min(s['max'], want * 1.08)}
-                fits = sorted((abs(r['volts'] - s['nom']), n) for n, r in rails.items()
-                              if s['min'] <= r['volts'] * 0.97 + 1e-9 and r['volts'] * 1.03 <= s['max'] + 1e-9 or r['volts'] == s['nom'])
-                if s.get('prefer') == 'input' and in_ok:
+                net, s, clash = place_supply(s, i.where, {n: r['volts'] for n, r in rails.items()}, vin)
+                if clash:
+                    raise PlanError(f'{i.name}: the {i.where["load_v"]:g} V load would run from the input, which goes from {vin["vmin"]:g} to {vin["vmax"]:g} V, '
+                                    f'but {i.block} allows {asked["min"]:g} to {asked["max"]:g} V', ['Narrow the input range, or choose another load voltage.'])
+                if net == 'input':
                     net = vname
-                elif fits and (not in_ok or fits[0][0] <= abs(vin['vnom'] - s['nom'])):
-                    net = fits[0][1]
-                elif in_ok:
-                    net = vname
-                else:
+                elif net is None:
                     net = rail_name(s['nom'])
                     if net in rails:
                         raise PlanError(f'{i.name} needs {s["nom"]:g} V, but a rail named {net} has {rails[net]["volts"]:g} V')
                     rails[net] = {'volts': s['nom'], 'ma': 0, 'why': f'needed by {i.name}', 'loads': [],
                                   'note': f'{net} was added for {i.name}: {i.block} allows {s["min"]:g} to {s["max"]:g} V, the input goes from {vin["vmin"]:g} to {vin["vmax"]:g} V'}
-                if s.get('prefer') == 'input' and want is None and net != vname:
+                if s.get('prefer') == 'input' and i.where.get('load_v') is None and net != vname:
                     self.warnings.append(f'{i.name}: no load voltage given and the input range does not suit {i.block}, so it runs from {net}.')
                 i.nets[port] = net
                 if net == vname:
@@ -554,6 +603,45 @@ class Planner:
                 for port, net in i.nets.items():
                     if len(nets[net]) < 2 and net != 'GND':
                         self.warnings.append(f'{i.name}: net {net} on port {port} connects to nothing else.')
+
+    def _single_use_rails(self):
+        """Says so when a whole supply is there for one kind of block, because another block or another form could save it."""
+        asked = {r['name'] for r in self.form['power']['rails']}
+        for n, r in self.rails.items():
+            users = [self.inst[x] for x, _ in r['loads'] if x in self.inst]
+            if n in asked or not users or any(u.where.get('load_v') == r['volts'] for u in users) or len({u.block for u in users}) > 1:
+                continue
+            names = list(OrderedDict((u.name, 1) for u in users))
+            fid = users[0].entry.get('function')
+            r['why'] = f'needed only by {" and ".join(names)}'
+            text = f'{n}: This supply is there only for {" and ".join(names)} ({r["ma"]:g} mA). It adds {self.cat.parts(r["block"])} parts.'
+            if fid in self.cat.functions and fid != 'processor':
+                keep = [(i.block, i.where) for i in self.inst.values() if i not in users and i.entry.get('function') in SHORT]
+                free = [b for b in self.candidates(fid, users[0].where)[0] if n not in self.new_rails(keep + [(b, users[0].where)])]
+                text += (f' {" and ".join(free)} would not need it, but cost{"s" if len(free) == 1 else ""} more or does not fit the processor.' if free else
+                         ' No other block in the library that meets this requirement can do without it.')
+            self.warnings.append(text)
+
+    def _ranges(self):
+        """Scales an analog input to the range that the form asks for, or says how little of its range the signal uses."""
+        for i in self.inst.values():
+            c = i.entry.get('scale')
+            if not c:
+                continue
+            out, full, ask = i.entry['analog']['max_v'], i.entry['params'][c['param']], i.where.get(c['param'])
+            unit = {'volts': 'V', 'amps': 'A'}[c['param']]
+            if ask and 'resistor' in c and ask < full:
+                r = e96_below(min(c['max_ohm'], c['top_ohm'] * out / (ask - out) if ask > out else c['max_ohm']))
+                ohm = float(r[:-1]) * (1000 if r[-1] == 'k' else 1)
+                full = out * (c['top_ohm'] + ohm) / ohm
+                hz = (1 / ohm + 1 / c['top_ohm']) / (2 * math.pi * c['filter_f'])
+                i.scale = {'resistor': r, 'full': round(full, 2), 'out': out, 'filter_hz': round(hz), 'unit': unit}
+            for p in self.pinmap:
+                if p['net'] in {i.nets.get(l) for l in i.entry['analog']['out']}:
+                    p['use'] += f', {out:g} V at {full:.3g} {unit}'
+            if ask and ask < 0.4 * full:
+                self.warnings.append(f'{i.name}: {ask:g} {unit} gives only {out * ask / full:.2f} V at the ADC, because {i.block} reads up to {full:.3g} {unit}. '
+                                     + ('Fit a larger shunt if you need more resolution.' if unit == 'A' else 'Fit a smaller series resistor pair if you need more resolution.'))
 
     def _pullups(self):
         for u, names in sorted(self.i2c.items()):

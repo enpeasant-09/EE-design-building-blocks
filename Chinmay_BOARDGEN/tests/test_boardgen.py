@@ -120,6 +120,49 @@ class DesignRules(unittest.TestCase):
         self.assertEqual((len(used), len(set(used))), (6, 6), used)
         self.assertEqual(fit['HBRIDGE1/HB_A_LO']['unit'].split('_')[0], fit['HBRIDGE1/HB_B_LO']['unit'].split('_')[0])
 
+    def field_node(self, *functions):
+        return {**SMALL, 'functions': [{'id': 'processor'}, *functions],
+                'power': {'input': {'type': 'dc', 'vmin': 10, 'vnom': 12, 'vmax': 14}, 'rails': [{'voltage': 3.3, 'extra_load_ma': 100}]}}
+
+    def test_voltage_input_is_scaled_to_the_range(self):
+        for volts, value, full in ((10, '294k', 10.07), (24, '102k', 24.52), (5, '464k', 7.26), (60, '39.2k', 59.95), (None, '39.2k', 59.95)):
+            files, check, p = run(self, self.field_node({'id': 'voltage_input', 'where': {'volts': volts} if volts else {}}))
+            self.assertEqual(check['errors'], [])
+            tree = sexpr.parse(files['sheets/VIN_SENSE1.kicad_sch'])
+            parts = {str(sexpr.prop(s, 'Value')): s for s in sexpr.kids(tree, 'symbol')}
+            r = float(value[:-1]) * 1000
+            self.assertIn(value, parts)
+            self.assertAlmostEqual(2.4 * (940e3 + r) / r, full, delta=0.01)
+            self.assertGreaterEqual(full, 0.99 * (volts or 0))
+            if value != '39.2k':
+                self.assertNotIn('39.2k', parts)
+                self.assertTrue(str(sexpr.prop(parts[value], 'MPN2')).startswith('ERJ-3EKF'))
+                self.assertTrue([t for t in sexpr.kids(tree, 'text') if str(t[1]).startswith('THIS BOARD: 0 to')])
+
+    def test_poor_use_of_a_range_is_reported(self):
+        for amps, warned in ((0.5, 1), (4, 0)):
+            p = run(self, self.field_node({'id': 'current_low_side', 'where': {'amps': amps}}))[2].plan
+            self.assertEqual(len([w for w in p.warnings if w.startswith('ISENSE_LO1')]), warned)
+
+    def test_a_new_supply_counts_when_blocks_are_chosen(self):
+        cat, doc = build.load(ROOTS), self.field_node({'id': 'can'})
+        p = run(self, doc, cat)[2].plan
+        (w,) = [w for w in p.warnings if w.startswith('+5V: This supply is there only for CAN1')]
+        self.assertIn('No other block', w)
+        # the same choice when another CAN block, one rank more expensive, runs from 3.3 V
+        first = p.inst['CAN1'].block
+        other = next(b for b in cat.of('can') if b != first and cat.available(b) and 'can' in cat.entries[b]['host'])
+        e = cat.entries[other] = copy.deepcopy(cat.entries[other])
+        e['rank'] = cat.entries[first]['rank'] + 1
+        e['supply'] = {k: {**v, 'min': 3.0, 'nom': 3.3} for k, v in e['supply'].items()}
+        p = planner.make_plan(cat, form.parse(copy.deepcopy(doc), cat))
+        self.assertEqual((p.inst['CAN1'].block, list(p.rails)), (other, ['+3V3']))
+        why = next(o['why'] for d in p.decisions for o in d['others'] if o['block'] == first)
+        self.assertIn('+5V supply', why)
+        # when the board has 5 V anyway, the cheaper block wins again
+        doc['power']['rails'].append({'voltage': 5, 'extra_load_ma': 10})
+        self.assertEqual(planner.make_plan(cat, form.parse(doc, cat)).inst['CAN1'].block, first)
+
     def test_supply_error_names_the_block(self):
         doc = copy.deepcopy(EXAMPLES['irrigation-controller'])
         run(self, doc)
