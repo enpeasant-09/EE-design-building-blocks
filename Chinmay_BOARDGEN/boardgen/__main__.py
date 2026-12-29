@@ -4,15 +4,16 @@ import json
 import os
 import sys
 
-from .build import OutputError, digest, erc, generate, load, write
+from .build import OutputError, digest, erc, generate, load, with_claude, write
 from .catalog import CatalogError
 from .form import FormError
+from .optimize import headline
 from .planner import PlanError
 from .writer import WriteError
 
 
 def main(argv=None):
-    a = argparse.ArgumentParser(prog='boardgen', description='Turns a requirements form into a KiCad schematic. Rules only, no language model, no network.')
+    a = argparse.ArgumentParser(prog='boardgen', description='Turns a requirements form into a KiCad schematic. The board comes from fixed rules. Claude only proposes optimizations on an extra sheet.')
     a.add_argument('--lib', action='append', metavar='FOLDER', help='folder with *.kicad_blocks libraries (default: the repository around this tool). Can be repeated, the first match wins')
     sub = a.add_subparsers(dest='cmd', required=True)
     g = sub.add_parser('generate', help='write a KiCad project')
@@ -20,6 +21,8 @@ def main(argv=None):
     g.add_argument('-o', '--out', default='.', help='parent folder: the project goes into OUT/<project name>')
     g.add_argument('--replace', action='store_true', help='replace files that were edited after the last run (they are kept in a backup folder)')
     g.add_argument('--erc', action='store_true', help='also run the ERC of an installed KiCad')
+    g.add_argument('--no-claude', action='store_true', help='do not ask Claude: the optimizations sheet then shows only what fixed rules find')
+    g.add_argument('--ask-again', action='store_true', help='ask Claude again, although the project folder has an answer for this board')
     c = sub.add_parser('check', help='test a form without writing files')
     c.add_argument('form')
     s = sub.add_parser('serve', help='open the form in the browser')
@@ -43,7 +46,7 @@ def main(argv=None):
             return 1 if bad else 0
         with open(o.form, encoding='utf-8-sig') as f:
             doc = json.load(f)
-        files, check, project = generate(doc, cat)
+        files, check, project = generate(doc, cat, with_claude(o.out, not o.no_claude, o.ask_again) if o.cmd == 'generate' else None)
         print(f'{project.name}: {check["stats"]["sheets"]} sheets, {check["stats"]["parts"]} parts, {check["stats"]["connections"]} planned connections')
         for i in project.plan.inst.values():
             print(f'  {i.name:14} {i.block}')
@@ -51,6 +54,12 @@ def main(argv=None):
             if lst:
                 print(f'\n{t}:')
                 print('\n'.join('  - ' + x for x in lst))
+        if project.advice:
+            a = project.advice
+            print(f'\nPossible optimizations. {headline(a)}')
+            print('\n'.join(f'  - {p["change"]}: {p["saves"]}' for p in a['proposals']) or '  none')
+            if 'tokens' in a:
+                print(f'  ({a["through"]}: {a["tokens"]["input_tokens"]} tokens in, {a["tokens"]["output_tokens"]} out, {len(a["dropped"])} proposals dropped by the check)')
         print('\nResult', digest(files)[:16])
         if o.cmd == 'generate':
             folder = os.path.abspath(os.path.join(o.out, project.name))

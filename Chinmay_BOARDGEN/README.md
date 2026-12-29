@@ -1,8 +1,8 @@
 # Board generator
 
 Fill in a requirements form, get a KiCad 10 schematic made from the design blocks in this repository.
-The tool uses fixed rules only: no language model, no network, no random choices. The same form and the same
-library always give the same files, byte for byte.
+Fixed rules make the board: no language model, no network, no random choices. The same form and the same library always
+give the same board. When the board is finished, the tool asks Claude for savings and writes them on an extra sheet.
 
 ## Start
 
@@ -62,6 +62,20 @@ put `<block>.boardgen.json` next to its `.kicad_sch`:
 
 The functions and their parameters are in `boardgen/catalog/functions.json`, and the other files there show every kind of
 entry. `python -m boardgen blocks` reports names that do not match the block.
+
+## Possible optimizations
+
+Each project has a text-only sheet with ways to shorten the BOM or lower the cost of this board. It changes nothing: the parts,
+nets and library blocks stay as they are, and you decide.
+
+- The tool calls Claude through Claude Code on your computer, with the account that is signed in there. If Claude Code is
+  missing, it uses the `anthropic` Python package when that is installed (`pip install anthropic`, then `ant auth login` or
+  `ANTHROPIC_API_KEY`, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart). The tool never stores a key.
+- It sends the BOM, supplies, block names and requirements. The project name, title and company are not sent.
+- A proposal is dropped if it names a part that is not on the board or a block that does not meet the requirements, touches
+  protection, feedback or timing parts, or gives a price. The engineering in it is not checked.
+- The answer is saved in `optimizations.json`. The same board uses it again, so it costs nothing and gives the same files.
+  `--ask-again` asks for a new one, and `--no-claude` never asks. Without an answer the sheet shows what fixed rules find.
 
 ## Tests
 

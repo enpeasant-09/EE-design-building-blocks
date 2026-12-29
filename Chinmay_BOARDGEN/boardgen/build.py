@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-from . import form as formlib
+from . import form as formlib, optimize
 from .catalog import Catalog
 from .library import Library
 from .planner import make_plan
@@ -39,15 +39,27 @@ def load(roots=None):
     return Catalog(lib)
 
 
-def generate(doc, catalog):
-    """Returns ({file: text}, check, project). The result depends only on the form and the library."""
+def generate(doc, catalog, advise=None):
+    """Returns ({file: text}, check, project). The board depends only on the form and the library.
+
+    advise: a function that takes the finished project and returns the content of the "Possible optimizations" sheet.
+    """
     form = formlib.parse(doc, catalog)
     project = Project(make_plan(catalog, form), form, catalog).build()
+    if advise:
+        project.add_advice(advise(project))
     files = project.files()
     check = verify(files, project, project.plan, catalog)
     files['plan.json'] = plan_json(project, check)
     files['report.html'] = report(project, check)
+    if project.advice:
+        files[optimize.FILE] = json.dumps(project.advice, indent=2, ensure_ascii=False) + '\n'
     return files, check, project
+
+
+def with_claude(out, use_claude=True, again=False):
+    """For generate(): asks Claude for optimizations, or uses the answer that is saved in the project folder below out."""
+    return lambda project: optimize.advise(project, os.path.join(out, project.name), use_claude, again)
 
 
 def digest(files):

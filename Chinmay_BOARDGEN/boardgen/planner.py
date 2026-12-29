@@ -470,7 +470,7 @@ class Planner:
                     i.nets[ports['vbus']] = vbus
 
     def _extras(self):
-        known = {n.upper() for n in self.inst} | {'CONNECTORS', 'INPUT'}      # file names on Windows ignore case
+        known = {n.upper() for n in self.inst} | {'CONNECTORS', 'INPUT', 'OPTIMIZATIONS'}      # file names on Windows ignore case
         for x in self.form['extra_blocks']:
             name = x['name'] if x['name'].upper() not in known and not x['name'].upper().startswith('REG_') else x['name'] + '_X'
             i = self.inst[name] = Instance(name, x['block'], {})

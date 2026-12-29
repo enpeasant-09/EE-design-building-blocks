@@ -191,10 +191,10 @@ const bullets = (title, list) => (list && list.length ? [h('b', {}, title), h('u
 
 async function generate(replace) {
   const go = $('#go'), box = $('#result');
-  go.disabled = true; go.textContent = 'Generating';
+  go.disabled = true; go.textContent = $('#claude').checked ? 'Generating and asking Claude' : 'Generating';
   box.replaceChildren();
   try {
-    const res = await fetch('api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form, replace: !!replace, erc: setup.kicad && $('#erc').checked }) });
+    const res = await fetch('api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form, replace: !!replace, erc: setup.kicad && $('#erc').checked, claude: $('#claude').checked }) });
     const r = await res.json();
     if (!res.ok) {
       box.replaceChildren(h('div', { class: 'result bad' }, h('h2', {}, r.edited ? 'Your edits are still there' : 'No schematic was made'), h('p', {}, r.error), h('ul', {}, (r.details || []).map(d => h('li', {}, d))),
@@ -210,6 +210,7 @@ async function generate(replace) {
         r.backup ? h('p', { class: 'path dim' }, `Your old files are in ${r.backup}`) : null,
         h('p', {}, '\u00a0'), bullets('Problems', r.errors), bullets('ERC errors', errs.map(e => `${e[2]} ${e[1].replaceAll('_', ' ')}: ${e[3]}`)),
         bullets('Check these choices', r.warnings), bullets('To do before layout', r.actions),
+        bullets('Possible optimizations', r.advice.proposals.map(p => `${p.change}. ${p.saves}`)), h('p', { class: 'dim' }, r.advice.about),
         bullets('Optional inputs left open in library blocks (ERC lists them as errors)', r.erc ? r.erc.open.map(e => `${e[2]} ${e[3]}`) : [])));
     }
   } catch {
@@ -229,6 +230,10 @@ async function start() {
   render();
   $('#folder').textContent = `Projects are saved in ${setup.out}`;
   $('#ercbox').hidden = !setup.kicad;
+  $('#claude').checked = setup.claude;
+  $('#claude').disabled = !setup.claude;
+  $('#claudenote').textContent = setup.claude ? 'Sends the parts, supplies and requirements to Claude, without the project name, title or company. This takes up to a few minutes.'
+    : 'Claude Code was not found on this computer, so the optimizations sheet shows only what fixed rules find.';
   $('#examples').append(...Object.keys(setup.examples).map(n => h('option', { value: n }, setup.examples[n].project?.title || n)));
   $('#examples').onchange = e => { if (e.target.value) use(setup.examples[e.target.value]); e.target.value = ''; };
   $('#go').onclick = () => generate(false);

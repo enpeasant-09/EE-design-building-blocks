@@ -8,7 +8,8 @@ import webbrowser
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .build import OutputError, digest, erc, generate, kicad_cli, load, write
+from .build import OutputError, digest, erc, generate, kicad_cli, load, with_claude, write
+from . import optimize
 from .form import FormError
 from .planner import PlanError
 from .writer import WriteError
@@ -71,7 +72,7 @@ def make_handler(state):
                         with open(os.path.join(EXAMPLES, n), encoding='utf-8') as f:
                             ex[n[:-5]] = json.load(f)
                 return self.send(200, {'functions': fns, 'sections': [s for s in c.sections if s != 'Internal'], 'examples': ex, 'out': state['out'],
-                                       'kicad': bool(kicad_cli()), 'blocks': len(c.lib.blocks),
+                                       'kicad': bool(kicad_cli()), 'claude': optimize.available(), 'blocks': len(c.lib.blocks),
                                        'ports': {b.name: {'labels': sorted(b.labels), 'supplies': sorted(s for s in b.supplies if s != 'GND')} for b in c.lib.blocks.values()}})
             m = re.fullmatch(r'/result/([0-9a-f]{16})/(report\.html|project\.zip)', path)
             if m and m[1] in state['results']:
@@ -93,11 +94,12 @@ def make_handler(state):
                     return self.send(404, {'error': 'not found'})
                 with state['lock']:
                     state['cat'] = load(state['roots'])          # new blocks are picked up without a restart
-                    files, check, project = generate(req.get('form'), state['cat'])
+                    files, check, project = generate(req.get('form'), state['cat'], with_claude(state['out'], bool(req.get('claude'))) if self.path == '/api/generate' else None)
                     rid = digest(files)[:16]
                     out = {'id': rid, 'name': project.name, 'stats': check['stats'], 'errors': check['errors'], 'warnings': project.plan.warnings,
                            'actions': project.actions, 'blocks': [[i.name, i.block] for i in project.plan.inst.values()]}
                     if self.path == '/api/generate':
+                        out['advice'] = {'about': optimize.headline(project.advice), 'proposals': project.advice['proposals']}
                         state['results'][rid] = (files, project.name)
                         while len(state['results']) > 8:
                             del state['results'][next(iter(state['results']))]

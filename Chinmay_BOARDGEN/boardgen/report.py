@@ -3,6 +3,8 @@ import html
 import json
 import os
 
+from .optimize import headline
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 UNIT = {'volts': 'V', 'amps': 'A'}
 
@@ -75,6 +77,10 @@ def report(project, check):
         body.append('<section class="warn"><h2>Check these choices</h2>' + items(plan.warnings) + '</section>')
     if project.actions:
         body.append('<section><h2>To do before layout</h2>' + items(project.actions) + '</section>')
+    if project.advice:
+        a = project.advice
+        rows = [(f'<b>{e(p["change"])}</b><small>{e(", ".join(p["parts"] + p["blocks"]))}</small>', e(p['saves']), e(p['gives_up']), e(p['check'])) for p in a['proposals']]
+        body.append(f'<section><h2>Possible optimizations</h2><p class="dim">{e(headline(a))}</p>' + (table(('Change', 'Saves', 'Gives up', 'Check first'), rows) if rows else '<p>No useful saving was found for this board.</p>') + '</section>')
     body.append('<section><h2>Power tree</h2>' + power_tree(plan) + f'<p class="dim">Regulators are sized with {form["power"]["margin_pct"]:g} % margin at '
                 f'{form["environment"]["ambient_max_c"]:g} °C. Block currents are budget figures from the catalogue, not measurements.</p></section>')
     body.append('<section><h2>Blocks and why they were chosen</h2>' + table(('Function', 'Block', 'Alternatives'), blocks) + '</section>')

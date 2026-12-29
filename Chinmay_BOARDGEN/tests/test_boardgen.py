@@ -14,7 +14,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
-from boardgen import build, form, library, planner, sexpr, verify  # noqa: E402
+from boardgen import build, form, library, optimize, planner, sexpr, verify  # noqa: E402
 from boardgen.server import make_server  # noqa: E402
 
 ROOTS = [os.environ['BOARDGEN_LIB']] if 'BOARDGEN_LIB' in os.environ else None
@@ -170,6 +170,64 @@ class DesignRules(unittest.TestCase):
         with self.assertRaises(planner.PlanError) as c:
             build.generate(doc, CAT)
         self.assertIn('HBRIDGE1', c.exception.details[0])
+
+
+class Optimizations(unittest.TestCase):
+    GOOD = {'change': 'Use one capacitor', 'parts': [], 'blocks': [], 'saves': '1 fewer BOM line', 'gives_up': 'nothing', 'check': 'the voltage rating'}
+
+    def ask(self, proposals):
+        self.asked = getattr(self, 'asked', 0) + 1
+        return {'proposals': proposals}, 'test', {'input_tokens': 1, 'output_tokens': 1}
+
+    def test_the_sheet_changes_nothing_else(self):
+        plain = run(self, SMALL)[0]
+        files, check, p = build.generate(copy.deepcopy(SMALL), CAT, lambda q: optimize.advise(q, use_claude=False))
+        self.assertEqual(check['errors'], [])
+        self.assertTrue(p.advice['proposals'])
+        for n, t in plain.items():
+            if n.startswith('sheets/') or n in ('bom.csv', 'requirements.json'):
+                self.assertEqual(files[n], t, n)
+        tree = sexpr.parse(files['sheets/OPTIMIZATIONS.kicad_sch'])
+        self.assertFalse([e for e in tree if isinstance(e, list) and e[0] in ('symbol', 'wire', 'label', 'hierarchical_label', 'global_label')])
+
+    def test_bad_proposals_are_dropped(self):
+        p = run(self, SMALL)[2]
+        ps = optimize.parts(p)
+        fine, held = (next(r for r, x in ps.items() if x['critical'] == c and r[0] == 'R') for c in (False, True))
+        g = {**self.GOOD, 'parts': [fine]}
+        bad = [{**g, 'parts': ['R9999']}, {**g, 'check': 'look at R9998'}, {**g, 'parts': [held]}, {**g, 'saves': 'about $0.10'}, {**g, 'blocks': ['LDO_NOT_HERE']}, {**g, 'parts': []}, {'change': 'x'}, 'text', {**g, 'saves': 3}]
+        kept, dropped = optimize.screen(p, [g] + bad)
+        self.assertEqual((len(kept), len(dropped)), (1, len(bad)), dropped)
+        self.assertEqual(optimize.screen(p, None), ([], []))
+        self.assertNotIn('${', optimize.screen(p, [{**g, 'saves': 'a ${B} c\nd'}])[0][0]['saves'])
+
+    def test_answer_is_used_again(self):
+        with tempfile.TemporaryDirectory() as d:
+            def go(ask, **k):
+                files, _, p = build.generate(copy.deepcopy(SMALL), CAT, lambda q: optimize.advise(q, os.path.join(d, q.name), ask=ask, **k))
+                build.write(files, os.path.join(d, p.name))
+                return files, p
+            r = next(r for r, x in optimize.parts(run(self, SMALL)[2]).items() if not x['critical'])
+            ask = lambda prompt: self.ask([{**self.GOOD, 'parts': [r]}])
+            a, p = go(ask)
+            b, _ = go(ask)
+            self.assertEqual((a, self.asked, p.advice['source']), (b, 1, 'claude'))
+            go(ask, again=True)
+            self.assertEqual(self.asked, 2)
+
+    def test_board_is_written_without_claude(self):
+        def fail(prompt):
+            raise optimize.NoAnswer('no network')
+        _, check, p = build.generate(copy.deepcopy(SMALL), CAT, lambda q: optimize.advise(q, ask=fail))
+        self.assertEqual((check['errors'], p.advice['source']), ([], 'rules'))
+        self.assertIn('no network', p.advice['note'])
+
+    def test_names_of_the_project_are_not_sent(self):
+        doc = copy.deepcopy(SMALL)
+        doc['project'].update(name='secret-name', title='Secret title', company='Secret company')
+        seen = []
+        build.generate(doc, CAT, lambda q: optimize.advise(q, ask=lambda t: (seen.append(t), self.ask([]))[1]))
+        self.assertNotIn('secret', seen[0].lower())
 
 
 class Requirements(unittest.TestCase):

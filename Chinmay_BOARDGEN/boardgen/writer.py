@@ -11,6 +11,7 @@ from collections import Counter, OrderedDict, defaultdict
 
 from . import library
 from .library import key, lib_name, power_symbols
+from .optimize import headline, wrap
 
 sx = library.sx
 Q = sx.Q
@@ -104,6 +105,7 @@ class Project:
         self.uses = Counter(n for i in plan.inst.values() if not i.virtual for n in i.nets.values())
         self.uses += Counter(n for c in plan.connectors for _, n in c['pins'])
         self.changes = []
+        self.advice = None
 
     def uid(self, *parts):
         return str(uuid.uuid5(NS, '/'.join((self.name,) + parts)))
@@ -300,7 +302,7 @@ class Project:
         """[(sheet, block, [signals])]: block signals with a single part pin that nothing on the board uses."""
         out = []
         for name, sh in self.sheets.items():
-            if name in ('MCU', 'CONNECTORS'):
+            if name in ('MCU', 'CONNECTORS', 'OPTIMIZATIONS'):
                 continue
             free = sorted({l for n in library.extract_nets(sh['tree']) if len(n.pins) == 1 and not n.power and not n.labels & set(sh['ports'])
                            for l in n.labels if l in self.cat.lib[sh['block']].labels})
@@ -477,6 +479,41 @@ class Project:
         for e in self._walk(tree):                      # these uuids are already unique
             if id(e) in saved:
                 e[1] = saved[id(e)]
+
+    # --- possible optimizations -------------------------------------------------------------------------------
+    def add_advice(self, advice):
+        """A sheet with text only. It has no parts, nets or pins, so the netlist, the BOM and the ERC stay the same."""
+        name, self.advice = 'OPTIMIZATIONS', advice
+        sid, items, n = self.uid('sheet', name), [], [0]
+
+        def put(s, x, y, size=1.27, bold=False):
+            n[0] += 1
+            items.append(text(s, x, y, self.uid('advice', str(n[0])), size, bold))
+        put('Possible optimizations', 20.32, 17.78, 3, True)
+        put(headline(advice), 20.32, 25.4, 1.5)
+        x, y = 20.32, 35.56
+        for k, p in enumerate(advice['proposals'], 1):
+            rows = [(t, v) for t, v in (('Parts', ', '.join(p['parts'])), ('Use instead', ', '.join(p['blocks'])), ('Saves', p['saves']), ('Gives up', p['gives_up']), ('Check first', p['check'])) if v]
+            lines = [(t if i == 0 else '', s) for t, v in rows for i, s in enumerate(wrap(v, 108))]
+            head = wrap(f'{k}. {p["change"]}', 80)
+            high = 3.6 * len(head) + 2.54 * len(lines) + 7.62
+            if y + high > 240 and x < 200:
+                x, y = 210.82, 35.56
+            for s in head:
+                put(s, x, y, 1.8, True)
+                y += 3.6
+            for t, s in lines:
+                if t:
+                    put(t, x, y, bold=True)
+                put(s, x + 22.86, y)
+                y += 2.54
+            y += 7.62
+        if not advice['proposals']:
+            put('No useful saving was found for this board.', x, y, 1.8)
+        tree = self._new_sheet(self.uid('file', name), 'A3', name, ()) + items
+        self._finish_new(tree, 'Possible optimizations')
+        self.sheets[name] = {'uuid': sid, 'file': f'sheets/{name}.kicad_sch', 'tree': tree, 'ports': OrderedDict(), 'kinds': {}, 'block': 'Possible optimizations'}
+        self._root()
 
     # --- power flags ------------------------------------------------------------------------------------------
     def _power_flags(self):
