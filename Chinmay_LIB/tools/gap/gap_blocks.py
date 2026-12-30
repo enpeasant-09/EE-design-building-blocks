@@ -233,7 +233,7 @@ CURRENT: 2.5 A peak and about 1.75 A RMS per phase with a good ground plane.
 SENSE: all three phases return through one 0.1R resistor: 0.1 V per amp on BL_ISENSE. Filter it at the ADC and sample in the middle of the PWM.
 LIMIT: BL_OC_N goes low above 2.5 A (the 100k and 8.25k divider sets 0.25 V). Use it as a timer break input. It does not stop the chip by itself.
 SUPPLY: VM 8 to 60 V as rated by the chip. The fitted electrolytic capacitor is 50 V: use VM up to 40 V, or fit an 80 V part.
-SLEEP: SLEEP and RESET are pulled up to VDD. Drive BL_SLEEP_N low for 5 uA standby. BL_FAULT_N is open drain.
+SLEEP: SLEEP and RESET are pulled up to VDD. Drive BL_SLEEP_N low for sleep: VM then draws 500 uA typical, 800 uA max at 24 V. BL_FAULT_N is open drain.
 LAYOUT: capacitors at both VM pins, wide tracks to the motor, many vias under the pad, sense resistor close to the chip."""
     s = B(n, a, 'BL_', paper='A3'); s.main = BL_; s.ic('Chinmay_MOTION:DRV8313PWP', BL_, 38, 34, {'26': 'EN1', '27': 'IN1', '24': 'EN2', '25': 'IN2', '22': 'EN3', '23': 'IN3', '17': 'SLEEP_N', '16': 'RESET_N', '18': 'FAULT_N', '12': 'ISENSE', '13': 'ILIM', '19': 'OC_N', '21': 'nc', '15': 'V3P3', '4,11': '^VM', '3': 'VCP', '2': 'CPH', '1': 'CPL', '5': 'OUT1', '8': 'OUT2', '9': 'OUT3', '6,7,10': 'ISENSE', '14,20,28,29': 'G'})
     s.flow(62, 18, 150, 11); s.sec('Supply and charge pump'); s.dc('^VM', ['100NH', '100NH'], ['4', '11'], w=5); s.dc('^VM', [E100], '4', w=1); s.v2('^VM', 'C', c('100N'), 'VCP', '3', '2', w=3); s.ser('CPH', 'C', 'CPL', c('10NH'), '2', w=4); s.sh('V3P3', '470N', '15')
