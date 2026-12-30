@@ -17,7 +17,7 @@ UWB = M('DWM3000', 'RF_Module:DWM1000', 'Qorvo', 'DWM3000TR13', 'Qorvo', 'DWM300
 NFC = M('ST25DV04K', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'STMicroelectronics', 'ST25DV04K-IER6S3', 'STMicroelectronics', 'ST25DV16K-IER6S3', 'NFC type 5 tag with I2C and energy harvesting, SO-8')
 BG = M('BG95-M3', 'Chinmay_Footprints:Quectel_BG95', 'Quectel', 'BG95M3LA-64-SGNS', 'Quectel', 'BG95-M3', 'LTE Cat M1 / NB2 / EGPRS and GNSS module')
 GN = M('MAX-M10S', 'Chinmay_Footprints:ublox_MAX', 'u-blox', 'MAX-M10S-00B', 'u-blox', 'MAX-M8Q-0', 'GNSS receiver module GPS, Galileo, GLONASS, BeiDou, 9.7 x 10.1 mm')
-SIM = M('nano SIM', 'Connector_Card:nanoSIM_Hinged_CUI_NSIM-2-C', 'CUI Devices', 'NSIM-2-C', 'Same Sky', 'NSIM-2-C', 'Nano SIM card holder, hinged')
+SIM = M('nano SIM', 'Connector_Card:nanoSIM_Hinged_CUI_NSIM-2-C', 'CUI Devices', 'NSIM-2-C', 'GCT', 'SIM8061-6-1-14-00-A', 'Nano SIM card holder, hinged. Second part: same pinout, compare its land pattern before use')
 BULK = M('100uF', 'Capacitor_SMD:C_1210_3225Metric', 'Murata', 'GRM32ER60J107ME20L', 'Samsung', 'CL32A107MQVNNNE', '100 uF 6.3 V X5R 1210')
 SIMESD = M('SRV05-4', 'Package_TO_SOT_SMD:SOT-23-6', 'Semtech', 'SRV05-4.TCT', 'Littelfuse', 'SRV05-4HTG', 'Four-line ESD array, low capacitance, SOT-23-6, pin-compatible parts from many makers')
 def _so8():
@@ -137,5 +137,6 @@ CHKG = R.CHK
 BLOCKS = {'RF_WIFI_ESP32C3': c3, 'RF_WIFI_ESP32S3': s3, 'RF_WIFI6_ESP32C6': c6, 'RF_BLE_NRF52840': nrf, 'RF_BLE_RN4871': rn, 'RF_ZIGBEE_XBEE3': xb, 'RF_LORA_RFM95W': lora, 'RF_LORAWAN_RAK3172': rak, 'RF_FSK_RFM69HCW': fsk, 'RF_UWB_DWM3000': uwb, 'RF_NFC_ST25DV': nfc, 'RF_GNSS_MAXM10S': gnss, 'RF_CELL_BG95': cell}
 if __name__ == '__main__':
     from wl_notes import N, I
+    O.REUSE = {**dict.fromkeys(('RF_LORA_RFM95W', 'RF_LORAWAN_RAK3172', 'RF_FSK_RFM69HCW'), 'RF_ANT_MATCH'), 'RF_CELL_BG95': 'RF_ANT_MATCH (twice, without ESD diode at the main antenna)'}
     O.SUP = 'POWER NETS: +3V3 and GND are global: rename them per instance. All other nets are local labels with a block prefix.'; O.emit('RF', BLOCKS, N, I, *sys.argv[1:])
     open(sys.argv[1] + '/Chinmay_RF/Chinmay_RF.kicad_sym', 'w', encoding='utf-8').write('(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "kicad_symbol_editor")\n\t(generator_version "10.0")\n\t' + SO8SYM.strip() + '\n)\n')

@@ -115,6 +115,7 @@ SWITCH ON: CE_PWR_ON high for 0.5 s to 1 s. Same pin 0.65 s to 1.5 s switches of
 USB: bring CE_USB_DP, CE_USB_DM, CE_USB_VBUS and CE_USB_BOOT to test points, they are needed for a firmware update.
 OPEN PINS: 27, 51 and 84 must not be pulled up or down at start.
 SIM: R11 to R13 and C11 to C13 filter the lines, D1 protects them. Short tracks, away from the antenna.
+SIM HOLDER: the second part, GCT SIM8061, has the same pins, contact pads and pitch. Compare the position of its shell pads before you buy it.
 ANTENNAS: J2 mobile network, J3 passive GNSS antenna. J2 has no ESD diode because 2G transmits up to +33 dBm. If users can touch the connector, add a part rated for that.
 {MATCH} Same for L2, C16 and C17.
 {LINE}
