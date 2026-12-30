@@ -9135,7 +9135,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "Nano SIM card holder, hinged"
+		(property "Description" "Nano SIM card holder, hinged. Second part: same pinout, compare its land pattern before use"
 			(at 335.28 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9156,14 +9156,14 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MFR2" "Same Sky"
+		(property "MFR2" "GCT"
 			(at 335.28 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN2" "NSIM-2-C"
+		(property "MPN2" "SIM8061-6-1-14-00-A"
 			(at 335.28 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10721,7 +10721,7 @@
 		(effects (font (size 1.8 1.8)) (justify left top))
 		(uuid "f5979665-474f-5086-8fdf-0be94aa9032b")
 	)
-	(text "RF_CELL_BG95 - mobile network module, LTE Cat M1, NB-IoT and 2G, with SIM holder, level shifters and GNSS input.\nPOWER NETS: +3V8 and GND are global: rename them per instance. All other nets are local labels.\nSUPPLY: 3.3 V to 4.3 V, 3.8 V typical. 2G needs peaks of 2.7 A. The voltage must not fall below 3.3 V during a peak.\nHOST UART: CE_TXD and CE_RXD at the voltage on CE_VIO (1.8 V to 5 V). Q3 and Q4 shift the 1.8 V of the module. Good for 115200 baud.\nALL OTHER PINS are 1.8 V: STATUS, PSM_IND, NETLIGHT, RTS, CTS, DTR, RI. Do not connect them to 3.3 V directly.\nSWITCH ON: CE_PWR_ON high for 0.5 s to 1 s. Same pin 0.65 s to 1.5 s switches off. CE_RESET high resets, only for emergencies.\nUSB: bring CE_USB_DP, CE_USB_DM, CE_USB_VBUS and CE_USB_BOOT to test points, they are needed for a firmware update.\nOPEN PINS: 27, 51 and 84 must not be pulled up or down at start.\nSIM: R11 to R13 and C11 to C13 filter the lines, D1 protects them. Short tracks, away from the antenna.\nANTENNAS: J2 mobile network, J3 passive GNSS antenna. J2 has no ESD diode because 2G transmits up to +33 dBm. If users can touch the connector, add a part rated for that.\nMATCHING: fit L1 = 0R, both shunt capacitors not fitted. Measure the antenna in the final housing, then choose the parts. Same for L2, C16 and C17.\nLINE: 50 ohm grounded coplanar line, 1.2 mm wide with 0.2 mm gap, for 2-layer FR4 of 1.6 mm. The top ground beside the line belongs to it. On a 4-layer board with 0.21 mm\nto the ground plane use 0.38 mm.\nDATA SOURCE: pin rules and values from the Quectel BG95 hardware design V1.5. Compare with the newest version before production.\nSOURCE: single maker. The footprint fits only this module family. Quectel BG950 is offered as successor. Check the approval of the module for your country and network."
+	(text "RF_CELL_BG95 - mobile network module, LTE Cat M1, NB-IoT and 2G, with SIM holder, level shifters and GNSS input.\nPOWER NETS: +3V8 and GND are global: rename them per instance. All other nets are local labels.\nSUPPLY: 3.3 V to 4.3 V, 3.8 V typical. 2G needs peaks of 2.7 A. The voltage must not fall below 3.3 V during a peak.\nHOST UART: CE_TXD and CE_RXD at the voltage on CE_VIO (1.8 V to 5 V). Q3 and Q4 shift the 1.8 V of the module. Good for 115200 baud.\nALL OTHER PINS are 1.8 V: STATUS, PSM_IND, NETLIGHT, RTS, CTS, DTR, RI. Do not connect them to 3.3 V directly.\nSWITCH ON: CE_PWR_ON high for 0.5 s to 1 s. Same pin 0.65 s to 1.5 s switches off. CE_RESET high resets, only for emergencies.\nUSB: bring CE_USB_DP, CE_USB_DM, CE_USB_VBUS and CE_USB_BOOT to test points, they are needed for a firmware update.\nOPEN PINS: 27, 51 and 84 must not be pulled up or down at start.\nSIM: R11 to R13 and C11 to C13 filter the lines, D1 protects them. Short tracks, away from the antenna.\nSIM HOLDER: the second part, GCT SIM8061, has the same pins, contact pads and pitch. Compare the position of its shell pads before you buy it.\nANTENNAS: J2 mobile network, J3 passive GNSS antenna. J2 has no ESD diode because 2G transmits up to +33 dBm. If users can touch the connector, add a part rated for that.\nMATCHING: fit L1 = 0R, both shunt capacitors not fitted. Measure the antenna in the final housing, then choose the parts. Same for L2, C16 and C17.\nLINE: 50 ohm grounded coplanar line, 1.2 mm wide with 0.2 mm gap, for 2-layer FR4 of 1.6 mm. The top ground beside the line belongs to it. On a 4-layer board with 0.21 mm\nto the ground plane use 0.38 mm.\nDATA SOURCE: pin rules and values from the Quectel BG95 hardware design V1.5. Compare with the newest version before production.\nSOURCE: single maker. The footprint fits only this module family. Quectel BG950 is offered as successor. Check the approval of the module for your country and network."
 		(exclude_from_sim no)
 		(at 30.48 193.04 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
