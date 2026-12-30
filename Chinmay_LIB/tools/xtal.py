@@ -32,6 +32,24 @@ XT = [
  (40e6, '40M', 'ECS-400-8-36CKM-TR', 'ECX-2236', 8, 40, 5, 100, 'Crystal:Crystal_SMD_2520-4Pin_2.5x2.0mm', 'ecx2236', 'ESP32, WLAN, RF transceivers'),
  (48e6, '48M', 'ECS-480-10-36B-CKM-TR', 'ECX-2236B', 10, 30, 3, 100, 'Crystal:Crystal_SMD_2520-4Pin_2.5x2.0mm', 'ecx2236b', 'USB (crystal-based 48 MHz), FPGA'),
 ]
+# Second source per label: maker, MPN, ESR max ohm. Same CL, package and pads (1 and 3 crystal, 2 and 4 case) as the ECS part.
+_A = lambda f, code, esr: ('Abracon', f'ABM10W-{f}MHZ-8-{code}-T3', esr)
+ALT = {
+ '32K768': ('Abracon', 'ABS07-32.768KHZ-7-T', 70e3), '8M': ('Abracon', 'ABM8AIG-8.000MHZ-8-V1R-T', 500),
+ '12M': ('Abracon', 'ABM10-166-12.000MHZ-T3', 125), '16M': _A('16.0000', 'D1X', 70), '19M2': _A('19.2000', 'K1Z', 70),
+ '20M': _A('20.0000', 'D1X', 50), '24M': _A('24.0000', 'D1X', 50), '24M576': ('NDK', 'NX2520SA-24.576000MHZ-STD-CSW-2', 60),
+ '25M': _A('25.0000', 'D1X', 50), '26M': _A('26.0000', 'B1U', 50), '27M': _A('27.0000', 'B1U', 50), '32M': _A('32.0000', 'D1X', 40),
+ '38M4': _A('38.4000', 'D1X', 40), '40M': _A('40.0000', 'D1X', 40), '48M': ('NDK', 'NX2520SA-48.000000MHZ-STD-CSW-2', 40),
+}
+
+def alt_text(x):
+    """second source for the .json: says when its ESR needs a stronger oscillator than the ECS part"""
+    mfr, mpn, esr = ALT[x[1]]
+    t = f'{mfr} {mpn}, CL {x[4]:g} pF, ESR <= {esr:g} ohm'
+    if esr > x[5]:
+        t += f' (ECS {x[5]:g} ohm: the oscillator needs {esr / x[5]:.2f} times the gm), -10 to 60 C'
+    return t
+
 # XO: f, code, IDD max mA @3.3V, uses
 XO = [(12e6, '120', 6.0, 'USB PHY ref, MCU clock'), (24e6, '240', 7.0, 'USB hubs / SoC ref'), (25e6, '250', 7.0, 'Ethernet PHY / switch ref'),
       (26e6, '260', 7.0, 'RF / GNSS ref'), (33.3333e6, '333.3', 7.0, 'PCI / FPGA / legacy bus'), (48e6, '480', 8.0, 'USB 48 MHz ref'),
@@ -102,7 +120,7 @@ def build_xtal(x, page, su):
     lib = 'Device:Crystal_GND24_Small' if four else 'Device:Crystal_Small'
     ipn = f'XTAL-{"2520" if "2520" in fp else ("3225" if "3225" in fp else "3215")}-{lab}-{cl:g}P'
     sh.symbol(lib, ref('Y'), fmt_f(f).replace(' ', ''), X, Y, ['1', '2', '3', '4'] if four else ['1', '2'],
-              fields=[('IPN', ipn)] + gen.bomfields('ECS', mpn, 'ECS', mpn.replace('-TR', '-TR3') if mpn.endswith('-TR') else mpn),
+              fields=[('IPN', ipn)] + gen.bomfields('ECS', mpn, *ALT[lab][:2]),
               fp=fp, ds=DS[ser], desc=f'{fmt_f(f)} crystal CL {cl:g} pF ESR {esr:g} ohm ({ser})', refpos=(X - 3.0, Y - 4.0), valpos=(X - 4.5, Y + 4.8))
     xin, xout = X - 2.54, X + 2.54
     # XIN node at left, XOUT node at right

@@ -55,7 +55,7 @@ def crystal_block(x):
     lib = 'Device:Crystal_GND24_Small' if four else 'Device:Crystal_Small'
     ipn = f'XTAL-{"2520" if "2520" in fp else ("3225" if "3225" in fp else "3215")}-{lab}-{cl:g}P'
     b.sym(lib, 'Y?', XT.fmt_f(f).replace(' ', ''), X, Y, ['1', '2', '3', '4'] if four else ['1', '2'],
-          fields=[('IPN', ipn)] + gen.bomfields('ECS', mpn, 'ECS', mpn), fp=fp, ds=XT.DS[ser],
+          fields=[('IPN', ipn)] + gen.bomfields('ECS', mpn, *XT.ALT[lab][:2]), fp=fp, ds=XT.DS[ser],
           desc=f'{XT.fmt_f(f)} crystal CL {cl:g} pF ESR {esr:g} ohm ({ser})', rp=(X - 2.5, Y - 4.2), vp=(X - 3.5, Y + 6.5 if four else Y + 3.5))
     b.wire((X - 2.54, Y), (A, Y)); b.wire((X + 2.54, Y), (Bn, Y))
     cipn = {10: 'CAP-0603-10P-50V-C0G', 12: 'CAP-0603-12P-50V-C0G', 15: 'CAP-0603-15P-50V-C0G'}[int(capv)]
@@ -86,7 +86,7 @@ def crystal_block(x):
     libs = [LIBS[lib], LIBS['Device:R_Small'], LIBS['Device:C_Small'], LIBS['power:GND']]
     meta = dict(desc=f'{XT.fmt_f(f)} crystal (ECS {mpn}) Pierce network: {capv:g} pF C0G load caps, 0R Rext, 1M Rf (DNP). {uses}.',
                 kw=f'crystal xtal oscillator pierce {XT.fmt_f(f)} {lab} {mpn} {ser} ECS clock',
-                fields={'Frequency': XT.fmt_f(f), 'Crystal': mpn, 'CL': f'{cl:g} pF', 'Load caps': f'{capv:g} pF C0G 0603 ({cipn})', 'Typical use': uses})
+                fields={'Frequency': XT.fmt_f(f), 'Crystal': mpn, 'Second source': XT.alt_text(x), 'CL': f'{cl:g} pF', 'Load caps': f'{capv:g} pF C0G 0603 ({cipn})', 'Typical use': uses})
     return name, b, libs, meta
 
 def xo_block(o):
