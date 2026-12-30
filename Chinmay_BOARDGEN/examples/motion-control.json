@@ -1,0 +1,62 @@
+{
+  "form_version": 1,
+  "project": {
+    "name": "motion-control",
+    "title": "Two motors, sensors and lighting",
+    "revision": "A"
+  },
+  "environment": {
+    "ambient_max_c": 60
+  },
+  "power": {
+    "input": {
+      "type": "dc",
+      "vmin": 11,
+      "vnom": 12,
+      "vmax": 12.6,
+      "reverse_protection": true
+    },
+    "rails": [
+      {
+        "voltage": 3.3,
+        "extra_load_ma": 50
+      }
+    ]
+  },
+  "functions": [
+    {
+      "id": "processor"
+    },
+    {
+      "id": "stepper",
+      "where": {
+        "amps": 1,
+        "load_v": 12
+      }
+    },
+    {
+      "id": "angle_sensor"
+    },
+    {
+      "id": "imu"
+    },
+    {
+      "id": "distance"
+    },
+    {
+      "id": "thermistor"
+    },
+    {
+      "id": "pwm_expander"
+    },
+    {
+      "id": "haptic"
+    },
+    {
+      "id": "lin"
+    },
+    {
+      "id": "fram"
+    }
+  ]
+}

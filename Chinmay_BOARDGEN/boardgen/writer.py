@@ -340,9 +340,12 @@ class Project:
         parts = self._two_pin(library.extract_nets(tree), tree)
         fb = 'FB' if reg['type'] == 'buck' else 'ADJ'
 
+        name = lambda p: {p, inst.nets.get(p, p)}      # a supply port already carries the name of its rail here
+
         def between(p, q, kind):
+            p, q = name(p), name(q)
             return [s for s, (a, b) in parts if str(sx.prop(s, 'Reference'))[:1] == kind and sx.val(s, 'dnp') != 'yes'
-                    and any(p in x.labels | x.power and q in y.labels | y.power for x, y in ((a, b), (b, a)))]
+                    and any(p & (x.labels | x.power) and q & (y.labels | y.power) for x, y in ((a, b), (b, a)))]
         for pos, p, q in (('top', reg['out'], fb), ('bottom', fb, 'GND')):
             if fitted[pos] is None:
                 continue

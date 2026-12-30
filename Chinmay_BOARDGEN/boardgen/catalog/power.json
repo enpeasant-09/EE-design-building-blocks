@@ -24,5 +24,8 @@
   "EMC_USB2_HS": {"function": "usb_port", "rank": 4, "usb": {"dp": "TXR_DP", "dm": "TXR_DM", "vbus": "BUS_VBUS"},
     "field": {"title": "USB", "style": "header", "pins": [["VBUS", "BUS_VBUS"], ["D-", "BUS_DM"], ["D+", "BUS_DP"], ["GND", "GND"]]},
     "actions": ["This USB port ends on a pin header because no USB connector block was found in the library."]},
-  "AFE_VMID": {"function": "vref_mid", "rank": 1, "supply": {"VDDA": {"min": 3.0, "max": 5.5, "nom": 3.3, "ma": 12}}, "vref": "VM_OUT"}
+  "AFE_VMID": {"function": "vref_mid", "rank": 1, "supply": {"VDDA": {"min": 3.0, "max": 5.5, "nom": 3.3, "ma": 12}}, "vref": "VM_OUT"},
+  "BUCK_TPS563201": {"function": "regulator", "rank": 1, "reg": {"type": "buck", "in": "VIN", "out": "VOUT", "vin": [4.5, 17], "iout": 3, "rhs": 0.095, "rls": 0.057, "tsw_ns": 10, "fsw_khz": 580, "pq": 0.01, "dcr": 0.035, "theta": 92.6, "ton_ns": 100}},
+  "BUCK_TLV62569": {"function": "regulator", "rank": 1, "reg": {"type": "buck", "in": "VIN", "out": "VOUT", "vin": [2.5, 5.5], "iout": 2, "rhs": 0.1, "rls": 0.06, "tsw_ns": 3, "fsw_khz": 1500, "pq": 0.001, "dcr": 0.035, "theta": 188, "ton_ns": 60}},
+  "PWR_INPUT_DC": {"function": "reverse_protection", "rank": 4, "params": {"amps": 3, "volts": 24}, "protect": {"in": "DCIN_RAW", "out": "VIN", "vmin": 6}}
 }

@@ -97,5 +97,6 @@
   "HDR_GPIO": {"function": "gpio_header", "rank": 1, "virtual": true, "merge": "GPIO",
     "host": {"gpio": {"IO": "io"}}, "field": {"title": "GPIO", "style": "header", "pins": [["IO", "IO"]]}},
   "HDR_ADC": {"function": "adc_header", "rank": 1, "virtual": true, "merge": "Analog in",
-    "analog": {"out": ["AIN"]}, "field": {"title": "Analog in", "style": "header", "pins": [["AIN", "AIN"]]}}
+    "analog": {"out": ["AIN"]}, "field": {"title": "Analog in", "style": "header", "pins": [["AIN", "AIN"]]}},
+  "LIN_TJA1021": {"function": "lin", "rank": 1, "supply": {"VBAT": {"min": 5.5, "max": 27, "nom": 12.0, "ma": 5, "prefer": "input"}, "VDD": {"min": 3.0, "max": 3.6, "nom": 3.3, "ma": 5}}, "host": {"uart": {"tx": "LIN_TXD", "rx": "LIN_RXD"}, "gpio": {"LIN_SLP_N": "out"}}, "field": {"title": "LIN", "style": "terminal", "pins": [["VBAT", "VBAT"], ["LIN", "LIN_BUS"], ["GND", "GND"]]}, "actions": ["This LIN port is a responder. For a commander node fit the 1k pull-up and its diode, as the block note says."]}
 }
