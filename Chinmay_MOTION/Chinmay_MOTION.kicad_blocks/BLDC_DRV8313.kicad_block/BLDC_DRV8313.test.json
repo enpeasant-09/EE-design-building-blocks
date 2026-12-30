@@ -1,0 +1,306 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "BLDC_DRV8313",
+ "family": "Chinmay_MOTION",
+ "description": "Three half bridges for a brushless motor, gimbal motor or solenoids, 8 to 60 V, 2.5 A peak, with current sense and overcurrent flag. Power ports VDD, VM and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["24 V on VM and 3.3 V on VDD. All inputs of the driver low at the start."],
+ "model": {
+  "supplies": {
+   "VM": {"min": 8, "nom": 24, "max": 40, "limit_ma": 300},
+   "VDD": {"min": 3.0, "nom": 3.3, "max": 5.25, "limit_ma": 50},
+   "BL_V3P3": {"min": 3.1, "nom": 3.3, "max": 3.52, "source": "block", "basis": "TI data sheet, 0 to 10 mA."}
+  },
+  "skip": ["BL_OUT1", "BL_OUT2", "BL_OUT3", "BL_VCP", "BL_CPH", "BL_CPL", "BL_ISENSE"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vm",
+   "title": "VM is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VM"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.bl-v3p3",
+   "title": "BL_V3P3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BL_V3P3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 113700, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 108.2 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.bl-fault-n",
+   "title": "BL_FAULT_N and 3 more to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BL_FAULT_N", "BL_OC_N", "BL_RESET_N", "BL_SLEEP_N"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.bl-ilim",
+   "title": "BL_ILIM to GND: 8.25 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BL_ILIM"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4125, "nom": 8250, "max": 8662, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "BL_CPH",
+     "BL_CPL",
+     "BL_EN1",
+     "BL_EN2",
+     "BL_EN3",
+     "BL_FAULT_N",
+     "BL_IN1",
+     "BL_IN2",
+     "BL_IN3",
+     "BL_OC_N",
+     "BL_OUT1",
+     "BL_OUT2",
+     "BL_OUT3",
+     "BL_RESET_N",
+     "BL_SLEEP_N",
+     "BL_VCP"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.shunt.100-mohm",
+   "title": "Sense resistor 100 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["BL_ISENSE", "GND"]],
+    "parts": ["R 0.1R 1W (BL_ISENSE to GND)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.097, "nom": 0.1, "max": 0.103, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part."}
+  },
+  {
+   "id": "v.rail.vm",
+   "title": "VM voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VM"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 8, "nom": 24, "max": 40, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.bl-v3p3",
+   "title": "BL_V3P3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BL_V3P3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.1, "nom": 3.3, "max": 3.52, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "TI data sheet, 0 to 10 mA."}
+  },
+  {
+   "id": "v.node.bl-fault-n",
+   "title": "BL_FAULT_N and 1 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BL_FAULT_N", "BL_OC_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."},
+   "note": "With the pin released: U DRV8313."
+  },
+  {
+   "id": "v.node.bl-ilim",
+   "title": "BL_ILIM: divider, 251.5 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BL_ILIM"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.2379, "nom": 0.2515, "max": 0.2649, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and BL_V3P3 3.3 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   }
+  },
+  {
+   "id": "v.node.bl-reset-n",
+   "title": "BL_RESET_N and 1 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BL_RESET_N", "BL_SLEEP_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "f.charge-pump",
+   "title": "Charge pump",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["VM = 24 V, BL_SLEEP_N high. Read BL_VCP minus VM."],
+   "measure": {"quantity": "voltage difference", "across": [["BL_VCP", "VM"]], "instrument": "multimeter with 10 Mohm input"},
+   "limits": {"min": 8, "nom": 10, "max": 13, "unit": "V"},
+   "basis": {"kind": "rule-of-thumb", "text": "Enough to switch N-channel MOSFETs fully on. The data sheet gives no number."}
+  },
+  {
+   "id": "f.outputs-low",
+   "title": "Outputs follow a low input",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["No motor. BL_EN1 to BL_EN3 high, BL_IN1 to BL_IN3 low. Read each output."],
+   "measure": {"quantity": "voltage", "nets": ["BL_OUT1", "BL_OUT2", "BL_OUT3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.2, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: the logic table: EN = 1, IN = 0 gives a low output."}
+  },
+  {
+   "id": "f.outputs-high",
+   "title": "Outputs follow a high input",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set one BL_INx high at a time. Read its output.", "The other two must stay low."],
+   "measure": {"quantity": "voltage", "nets": ["BL_OUT1", "BL_OUT2", "BL_OUT3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VM", "min_pct": -2, "max_pct": 1, "nom": 24, "min": 23.52, "max": 24.24},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: EN = 1, IN = 1 gives a high output."}
+  },
+  {
+   "id": "f.floating",
+   "title": "Outputs float when disabled",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["All BL_ENx low. Connect 10 kohm from the output to VM and 10 kohm to GND.", "Read the output. Repeat for each phase."],
+   "measure": {"quantity": "voltage", "nets": ["BL_OUT1", "BL_OUT2", "BL_OUT3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VM", "min_pct": -60, "max_pct": -40, "min": 9.6, "max": 14.4},
+   "basis": {"kind": "calculated", "text": "Half of VM if the bridge is off in both directions."}
+  },
+  {
+   "id": "f.delay",
+   "title": "Delay from input to output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "BL_EN1 high, 100 ohm 10 W from BL_OUT1 to GND, 20 kHz square wave on BL_IN1.",
+    "Measure from the rising edge of BL_IN1 to the rising edge of BL_OUT1."
+   ],
+   "measure": {"quantity": "time", "nets": ["BL_IN1", "BL_OUT1"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"nom": 300, "max": 500, "unit": "ns"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 300 ns typical, 500 ns maximum at 24 V."},
+   "hazard": "The resistor gets hot."
+  },
+  {
+   "id": "f.sense",
+   "title": "Current sense",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "VM = 24 V, current limit 1.5 A. Connect a load between BL_OUT1 and BL_OUT2 that draws 1.0 A, for example 24 ohm 50 W.",
+    "BL_IN1 high, BL_IN2 low, both enabled. Read BL_ISENSE."
+   ],
+   "measure": {"quantity": "voltage", "nets": ["BL_ISENSE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 90, "nom": 100, "max": 110, "unit": "mV"},
+   "basis": {"kind": "calculated", "text": "1.0 A through 0.1 ohm. Set the load to exactly 1.0 A with the meter."},
+   "hazard": "The load gets hot."
+  },
+  {
+   "id": "f.over-current",
+   "title": "Threshold of the current flag",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["VM on, all BL_ENx low.", "Feed a slowly rising current into BL_ISENSE from a second supply, up to 3 A.", "Read BL_ISENSE when BL_OC_N goes low."],
+   "measure": {"quantity": "voltage", "nets": ["BL_ISENSE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 227, "nom": 252, "max": 277, "unit": "mV"},
+   "basis": {"kind": "calculated", "text": "BL_V3P3 divided by 100 kohm and 8.25 kohm, plus 7 mV offset of the comparator. This is 2.5 A in 0.1 ohm."},
+   "note": "The sense resistor loses 0.6 W. BL_OC_N must be high below the threshold."
+  },
+  {
+   "id": "f.sleep",
+   "title": "Current into VM in sleep",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["Drive BL_SLEEP_N low. All other inputs low. VM = 24 V."],
+   "measure": {"quantity": "current", "nets": ["VM"], "instrument": "multimeter in its mA range"},
+   "limits": {"nom": 500, "max": 800, "unit": "uA"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 500 uA typical, 800 uA maximum at 24 V."}
+  },
+  {
+   "id": "f.fault",
+   "title": "No fault flag with a motor",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Turn a motor at low speed for one minute. Read BL_FAULT_N."],
+   "measure": {"quantity": "voltage", "nets": ["BL_FAULT_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VDD", "min_pct": -10, "max_pct": 2, "nom": 3.3, "min": 2.97, "max": 3.366},
+   "basis": {"kind": "block-notes", "text": "Open drain with a pull-up. Low means a short circuit, overtemperature or a low supply."}
+  }
+ ]
+}

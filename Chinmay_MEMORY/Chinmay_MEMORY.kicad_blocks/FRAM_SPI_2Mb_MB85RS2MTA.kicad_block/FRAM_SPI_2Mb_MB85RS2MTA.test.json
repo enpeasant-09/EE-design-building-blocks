@@ -1,0 +1,152 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FRAM_SPI_2Mb_MB85RS2MTA",
+ "family": "Chinmay_MEMORY",
+ "description": "2 Mbit (256K x 8) SPI FRAM: no write delay and more than 10^13 write cycles, SOIC-8, with decoupling, pull-ups and CLK series termination. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["SPI master at VDD level."],
+ "model": {"supplies": {"VDD": {"min": 1.7, "nom": 3.3, "max": 3.6, "limit_ma": 50}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.fram-cs-n",
+   "title": "FRAM_CS_N and 2 more to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FRAM_CS_N", "FRAM_HOLD_N", "FRAM_WP_N"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["FRAM_CK", "FRAM_CS_N", "FRAM_HOLD_N", "FRAM_MISO", "FRAM_MOSI", "FRAM_SCLK", "FRAM_WP_N"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-spi-50s-3ns",
+   "title": "Trace impedance SE_SPI_50S_3ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["FRAM_CK", "FRAM_CS_N", "FRAM_MISO", "FRAM_MOSI", "FRAM_SCLK"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Up to 80 MHz, edge est. 3 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.7, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.fram-cs-n",
+   "title": "FRAM_CS_N and 2 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["FRAM_CS_N", "FRAM_HOLD_N", "FRAM_WP_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "f.id",
+   "title": "Device ID",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["SPI mode 0, 1 MHz. Send RDID (0x9F), read 4 bytes."],
+   "measure": {"quantity": "data", "nets": ["FRAM_CS_N", "FRAM_SCLK", "FRAM_MOSI", "FRAM_MISO"], "instrument": "logic analyser or host firmware"},
+   "expect": "The bytes are 0x04, 0x7F, 0x48, 0x03.",
+   "basis": {"kind": "data-sheet", "text": "Fujitsu ID and product ID of the MB85RS2MTA, as in the driver of Adafruit."},
+   "note": "The second source FM25V10 answers with another ID."
+  },
+  {
+   "id": "f.full-test",
+   "title": "Whole memory",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send WREN (0x06) before each write.", "Write the address as data to all 262 144 bytes. Read back. Repeat with the inverted data."],
+   "measure": {"quantity": "data", "nets": ["FRAM_CS_N", "FRAM_SCLK", "FRAM_MOSI", "FRAM_MISO"], "instrument": "host firmware"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "Finds shorted or open lines and bad cells."},
+   "hazard": "This erases the memory."
+  },
+  {
+   "id": "f.retention",
+   "title": "Data stay without power",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Write a pattern. Switch VDD off for one minute. Read it back."],
+   "measure": {"quantity": "data", "nets": ["VDD"], "instrument": "host firmware"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "block-notes", "text": "Non-volatile memory."}
+  },
+  {
+   "id": "f.no-write-delay",
+   "title": "Next command right after a write",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Write 256 bytes and read them back at once, with no status polling."],
+   "measure": {"quantity": "data", "nets": ["FRAM_CS_N", "FRAM_MISO"], "instrument": "host firmware"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "block-notes", "text": "A write is finished when the transfer ends."}
+  },
+  {
+   "id": "f.speed",
+   "title": "Bus at full speed",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Repeat the whole test at the highest clock of the project, at most 40 MHz.",
+    "Look at FRAM_CK at pin 6: no ringing across the switching threshold."
+   ],
+   "measure": {"quantity": "data", "nets": ["FRAM_SCLK"], "instrument": "host firmware and oscilloscope"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "block-notes", "text": "Up to 40 MHz."}
+  }
+ ]
+}

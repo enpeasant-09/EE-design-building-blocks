@@ -1,0 +1,123 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "ISO_DCDC_1W",
+ "family": "Chinmay_POWER",
+ "description": "Isolated 1 W supply, 5 V in and 5 V 200 mA out, SIP-4 module from several makers, for isolated CAN, RS-485, ADC and gate drive. Power ports VDD, VDD_ISO, GND and GND_ISO are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["Bench supply on VDD, current limit 350 mA."],
+ "hazards": ["This block is not safe for mains voltage."],
+ "model": {
+  "supplies": {
+   "VDD": {"min": 4.5, "nom": 5, "max": 5.5, "limit_ma": 350},
+   "VDD_ISO": {
+    "min": 4.5,
+    "nom": 5.3,
+    "max": 6.5,
+    "source": "block",
+    "reference": "GND_ISO",
+    "basis": "Not regulated. Only the 390 ohm resistor loads it, so it sits above 5 V."
+   }
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vdd-iso",
+   "title": "VDD_ISO is not shorted to GND_ISO",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD_ISO"], "reference": "GND_ISO", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 409.5, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 390 ohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vdd-iso",
+   "title": "VDD_ISO voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD_ISO"], "reference": "GND_ISO", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5.3, "max": 6.5, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Not regulated. Only the 390 ohm resistor loads it, so it sits above 5 V."}
+  },
+  {
+   "id": "f.load",
+   "title": "Output at 100 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["VDD = 5.0 V. Connect 47 ohm, 1 W from VDD_ISO to GND_ISO.", "Read VDD_ISO to GND_ISO."],
+   "measure": {"quantity": "voltage", "nets": ["VDD_ISO"], "reference": "GND_ISO", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "5 V +/-10 % between 20 and 200 mA."},
+   "hazard": "The load resistor gets hot."
+  },
+  {
+   "id": "f.ripple",
+   "title": "Output ripple at 100 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Same load as before.", "Probe at the output capacitors, 20 MHz bandwidth, AC coupling."],
+   "measure": {
+    "quantity": "voltage ripple, peak to peak",
+    "nets": ["VDD_ISO"],
+    "reference": "GND_ISO",
+    "instrument": "oscilloscope with an isolated or battery supply"
+   },
+   "limits": {"max": 150, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "3 % of 5 V. Modules of this type need an LDO for a clean supply."},
+   "note": "The ground clip of the oscilloscope joins GND_ISO to earth."
+  },
+  {
+   "id": "f.current",
+   "title": "Input current with no external load",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["VDD = 5.0 V, nothing connected to VDD_ISO."],
+   "measure": {"quantity": "current", "nets": ["VDD"], "instrument": "multimeter"},
+   "limits": {"max": 60, "unit": "mA"},
+   "basis": {"kind": "calculated", "text": "About 14 mA in the 390 ohm resistor and an estimate for the losses of the module."}
+  },
+  {
+   "id": "f.isolation",
+   "title": "The two grounds are separate",
+   "type": "functional",
+   "origin": "manual",
+   "state": "unpowered",
+   "steps": ["Power off, no cables connected.", "Measure GND_ISO to GND with the 20 Mohm range or an insulation tester at 100 V or less."],
+   "measure": {"quantity": "resistance", "nets": ["GND_ISO"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 10000000.0, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "The capacitor between the grounds is not fitted, so nothing conducts. This does not test the 1 kV rating."}
+  }
+ ]
+}

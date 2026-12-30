@@ -1,0 +1,146 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "MIC_ICS43434",
+ "family": "Chinmay_UI",
+ "description": "Digital microphone with I2S output, no codec needed, two on one bus for stereo. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["I2S master at VDD level."],
+ "model": {"supplies": {"VDD": {"min": 1.65, "nom": 3.3, "max": 3.63, "limit_ma": 10}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.mic-sd",
+   "title": "MIC_SD to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MIC_SD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MIC_SCK", "MIC_WS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-i2s-50s-5ns",
+   "title": "Trace impedance SE_I2S_50S_5ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["MIC_SCK", "MIC_SD", "MIC_WS"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Edge est. 5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.65, "nom": 3.3, "max": 3.63, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.mic-lr",
+   "title": "MIC_LR: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["MIC_LR"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.data",
+   "title": "Data on the left channel",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["MIC_SCK 3.072 MHz, MIC_WS 48 kHz, I2S format, 64 clocks per frame."],
+   "measure": {"quantity": "data", "nets": ["MIC_SCK", "MIC_WS", "MIC_SD"], "instrument": "logic analyser or host firmware"},
+   "expect": "MIC_SD carries changing data while MIC_WS is low and is at 0 while MIC_WS is high.",
+   "basis": {"kind": "block-notes", "text": "MIC_LR is low, which selects the left channel. The 100 kohm resistor holds the other half at 0."}
+  },
+  {
+   "id": "f.level",
+   "title": "Level of a calibrated tone",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "1 kHz at 94 dB SPL at the sound port, from a calibrator or beside a reference microphone.",
+    "Read the RMS level, where a full-scale sine is 0 dBFS."
+   ],
+   "measure": {"quantity": "level", "instrument": "host firmware"},
+   "limits": {"min": -29, "nom": -26, "max": -23, "unit": "dBFS"},
+   "basis": {"kind": "data-sheet", "text": "-26 dBFS is the usual sensitivity of this microphone. From general knowledge, not looked up again."}
+  },
+  {
+   "id": "f.noise",
+   "title": "Noise in a quiet room",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["No sound. Read the A-weighted RMS level over 10 s."],
+   "measure": {"quantity": "level", "instrument": "host firmware"},
+   "limits": {"max": -70, "unit": "dBFS"},
+   "basis": {"kind": "rule-of-thumb", "text": "An estimate for a quiet room. Regular tones in the spectrum point to noise on VDD."}
+  },
+  {
+   "id": "f.port",
+   "title": "Sound port is open",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Same tone as before. Cover the hole in the board with a finger. Read the change of the level."],
+   "measure": {"quantity": "level change", "instrument": "host firmware"},
+   "limits": {"max": -10, "unit": "dB"},
+   "basis": {"kind": "rule-of-thumb", "text": "The level must fall clearly. If it does not, or if it was already low, the port is blocked or leaks."}
+  },
+  {
+   "id": "f.current",
+   "title": "Supply current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["Clock running. Meter in series with VDD."],
+   "measure": {"quantity": "current", "nets": ["VDD"], "instrument": "multimeter"},
+   "limits": {"nom": 0.5, "max": 1, "unit": "mA"},
+   "basis": {"kind": "block-notes", "text": "0.5 mA. The upper limit is an estimate."}
+  }
+ ]
+}

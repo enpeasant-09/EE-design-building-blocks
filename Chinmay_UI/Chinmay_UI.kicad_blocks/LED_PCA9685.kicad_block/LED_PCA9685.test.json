@@ -1,0 +1,233 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "LED_PCA9685",
+ "family": "Chinmay_UI",
+ "description": "16 PWM outputs with 12-bit resolution on I2C, for LEDs, servos and MOSFET gates. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD."],
+ "model": {"supplies": {"VDD": {"min": 2.3, "nom": 3.3, "max": 5.5, "limit_ma": 200}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.pwm-oe-n",
+   "title": "PWM_OE_N to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PWM_OE_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "PWM_CH0",
+     "PWM_CH1",
+     "PWM_CH10",
+     "PWM_CH11",
+     "PWM_CH12",
+     "PWM_CH13",
+     "PWM_CH14",
+     "PWM_CH15",
+     "PWM_CH2",
+     "PWM_CH3",
+     "PWM_CH4",
+     "PWM_CH5",
+     "PWM_CH6",
+     "PWM_CH7",
+     "PWM_CH8",
+     "PWM_CH9",
+     "PWM_Q0",
+     "PWM_Q1",
+     "PWM_Q10",
+     "PWM_Q11",
+     "PWM_Q12",
+     "PWM_Q13",
+     "PWM_Q14",
+     "PWM_Q15",
+     "PWM_Q2",
+     "PWM_Q3",
+     "PWM_Q4",
+     "PWM_Q5",
+     "PWM_Q6",
+     "PWM_Q7",
+     "PWM_Q8",
+     "PWM_Q9",
+     "PWM_SCL",
+     "PWM_SDA"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.pwm-ad0",
+   "title": "PWM_AD0 and 3 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["PWM_AD0", "PWM_AD1", "PWM_AD2", "PWM_OE_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.address",
+   "title": "Answers at 0x40",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the I2C bus at 100 kHz from 0x08 to 0x77."],
+   "measure": {"quantity": "data", "nets": ["PWM_SDA", "PWM_SCL"], "instrument": "logic analyser or host firmware"},
+   "expect": "The device answers at the 7-bit address 0x40.",
+   "basis": {"kind": "block-notes", "text": "0x40 with all three address links to GND."},
+   "note": "The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD. The chip also answers at 0x70 (all call), so that address is correct too."
+  },
+  {
+   "id": "f.power-up",
+   "title": "Outputs are off after power-up",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch VDD on with no traffic. Read each output with 10 kohm to GND."],
+   "measure": {
+    "quantity": "voltage",
+    "nets": [
+     "PWM_CH0",
+     "PWM_CH1",
+     "PWM_CH2",
+     "PWM_CH3",
+     "PWM_CH4",
+     "PWM_CH5",
+     "PWM_CH6",
+     "PWM_CH7",
+     "PWM_CH8",
+     "PWM_CH9",
+     "PWM_CH10",
+     "PWM_CH11",
+     "PWM_CH12",
+     "PWM_CH13",
+     "PWM_CH14",
+     "PWM_CH15"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"nom": 0, "max": 0.1, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "The outputs are off after power-up."}
+  },
+  {
+   "id": "f.full-on",
+   "title": "Each output alone",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["No LEDs. Switch on one output at a time (bit 4 of LEDn_ON_H) in totem-pole mode.", "Read it with 10 kohm to GND. All others must read 0 V."],
+   "measure": {
+    "quantity": "voltage",
+    "nets": [
+     "PWM_CH0",
+     "PWM_CH1",
+     "PWM_CH2",
+     "PWM_CH3",
+     "PWM_CH4",
+     "PWM_CH5",
+     "PWM_CH6",
+     "PWM_CH7",
+     "PWM_CH8",
+     "PWM_CH9",
+     "PWM_CH10",
+     "PWM_CH11",
+     "PWM_CH12",
+     "PWM_CH13",
+     "PWM_CH14",
+     "PWM_CH15"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"unit": "V", "relative_to": "VDD", "min_pct": -10, "max_pct": 1, "nom": 3.3, "min": 2.97, "max": 3.333},
+   "basis": {"kind": "calculated", "text": "220 ohm and 10 kohm take 2 % of VDD. The rest is the drop of the output."},
+   "note": "Finds swapped, shorted and open resistors in the arrays."
+  },
+  {
+   "id": "f.frequency",
+   "title": "PWM frequency at 50 Hz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set the prescaler to 121 (0x79) and channel 0 to 50 %. Measure the frequency."],
+   "measure": {"quantity": "frequency", "nets": ["PWM_CH0"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 47, "nom": 50, "max": 53, "unit": "Hz"},
+   "basis": {"kind": "calculated", "text": "25 MHz / 4096 / 122 = 50.03 Hz. The internal oscillator may be some percent off."}
+  },
+  {
+   "id": "f.duty",
+   "title": "Duty cycle",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Same frequency. Set ON to 0 and OFF to 1024. Measure the high time."],
+   "measure": {"quantity": "duty cycle", "nets": ["PWM_CH0"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 24.5, "nom": 25, "max": 25.5, "unit": "%"},
+   "basis": {"kind": "calculated", "text": "1024 of 4096 steps."}
+  },
+  {
+   "id": "f.led-current",
+   "title": "LED current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["VDD = 3.3 V. Red LED from VDD to PWM_CH0, output fully low. Meter in series."],
+   "measure": {"quantity": "current", "nets": ["PWM_CH0"], "instrument": "multimeter"},
+   "limits": {"min": 4, "nom": 6, "max": 8, "unit": "mA"},
+   "basis": {"kind": "block-notes", "text": "About 6 mA at 3.3 V with 220 ohm."}
+  },
+  {
+   "id": "f.output-enable",
+   "title": "Output enable pin",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Some outputs on. Connect PWM_OE_N to VDD, then release it."],
+   "measure": {"quantity": "logic", "nets": ["PWM_OE_N"], "reference": "GND", "instrument": "multimeter"},
+   "expect": "All outputs switch off while the pin is high and come back when it is low.",
+   "basis": {"kind": "block-notes", "text": "Low switches the outputs on. The pull-down holds it low."}
+  }
+ ]
+}

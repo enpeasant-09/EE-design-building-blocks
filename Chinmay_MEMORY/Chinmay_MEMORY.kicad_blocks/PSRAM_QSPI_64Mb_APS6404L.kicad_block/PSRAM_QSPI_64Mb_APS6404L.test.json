@@ -1,0 +1,151 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "PSRAM_QSPI_64Mb_APS6404L",
+ "family": "Chinmay_MEMORY",
+ "description": "64 Mbit (8M x 8) QSPI PSRAM: extra RAM for a microcontroller on six pins, SOIC-8, with decoupling, CS pull-up and CLK series termination. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["QSPI controller at VDD level."],
+ "model": {"supplies": {"VDD": {"min": 2.7, "nom": 3.3, "max": 3.6, "limit_ma": 100}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.psram-cs-n",
+   "title": "PSRAM_CS_N to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PSRAM_CS_N"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["PSRAM_CK", "PSRAM_CLK", "PSRAM_CS_N", "PSRAM_IO0", "PSRAM_IO1", "PSRAM_IO2", "PSRAM_IO3"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-qspi-50s-1ns",
+   "title": "Trace impedance SE_QSPI_50S_1ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["PSRAM_CK", "PSRAM_CLK", "PSRAM_CS_N", "PSRAM_IO0", "PSRAM_IO1", "PSRAM_IO2", "PSRAM_IO3"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm with series resistor. 104 to 133 MHz, edge est. 1 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.7, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.psram-cs-n",
+   "title": "PSRAM_CS_N: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["PSRAM_CS_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "f.id",
+   "title": "Device ID",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Wait 150 us after power-up. Send 0x66 and 0x99 (reset).", "SPI mode 0, 1 MHz. Send 0x9F and three address bytes, read 2 bytes."],
+   "measure": {"quantity": "data", "nets": ["PSRAM_CS_N", "PSRAM_CLK", "PSRAM_IO0", "PSRAM_IO1"], "instrument": "logic analyser or host firmware"},
+   "expect": "The first byte is 0x0D and the second byte is 0x5D.",
+   "basis": {
+    "kind": "data-sheet",
+    "text": "Maker ID and \"known good die\" byte of AP Memory. The driver of Espressif checks for 0x5D. The maker ID is from general knowledge."
+   },
+   "note": "0x55 as the second byte marks a part that failed the test of the maker."
+  },
+  {
+   "id": "f.full-test",
+   "title": "Whole memory in quad mode",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Write the address as data to all 8 Mbyte with the quad commands. Read back. Repeat with the inverted data."],
+   "measure": {"quantity": "data", "nets": ["PSRAM_CS_N", "PSRAM_CLK", "PSRAM_IO0", "PSRAM_IO1", "PSRAM_IO2", "PSRAM_IO3"], "instrument": "host firmware"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "Finds shorted or open lines, wrong address bits and bad cells."}
+  },
+  {
+   "id": "f.refresh",
+   "title": "Data after 10 s without access",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Fill the memory, wait 10 s without access, read it back."],
+   "measure": {"quantity": "data", "nets": ["VDD"], "instrument": "host firmware"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "The part refreshes itself while CS_N is high."}
+  },
+  {
+   "id": "f.cs-low",
+   "title": "Longest time with PSRAM_CS_N low",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Trigger on a low pulse of PSRAM_CS_N longer than 8 us during the memory test."],
+   "measure": {"quantity": "time", "nets": ["PSRAM_CS_N"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 8, "unit": "us"},
+   "basis": {"kind": "block-notes", "text": "Longer pulses block the refresh. Above 85 C the limit is 4 us."}
+  },
+  {
+   "id": "f.speed",
+   "title": "Bus at full speed",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Repeat the whole test at the clock of the project.", "Then repeat it at 10 % more, if the controller allows it and it stays below 104 MHz."],
+   "measure": {"quantity": "data", "nets": ["PSRAM_CLK"], "instrument": "host firmware"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "block-notes", "text": "104 MHz within a page, 84 MHz across pages."}
+  }
+ ]
+}

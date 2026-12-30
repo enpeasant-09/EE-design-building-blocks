@@ -1,0 +1,289 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "STEP_TMC2209",
+ "family": "Chinmay_MOTION",
+ "description": "Silent stepper motor driver, 5 to 28 V, 1 A RMS per phase as set (up to 1.7 A), STEP and DIR inputs or UART control. Power ports VDD, VM and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["12 V on VM and 3.3 V on VDD. Connect a two-phase motor for 1 A or more before you switch on."],
+ "hazards": ["Never connect or remove the motor while VM is on."],
+ "model": {
+  "supplies": {
+   "VM": {"min": 5.5, "nom": 12, "max": 28, "limit_ma": 300},
+   "VDD": {"min": 3.0, "nom": 3.3, "max": 5.25, "limit_ma": 50},
+   "STEP_5VOUT": {"min": 4.75, "nom": 5, "max": 5.25, "source": "block", "basis": "Internal 5 V regulator, 5 %. It needs VM above about 5.5 V."}
+  },
+  "skip": ["STEP_OA1", "STEP_OA2", "STEP_OB1", "STEP_OB2", "STEP_CPO", "STEP_CPI", "STEP_VCP", "STEP_DIAG", "STEP_INDEX"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vm",
+   "title": "VM is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VM"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.step-5vout",
+   "title": "STEP_5VOUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["STEP_5VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 14620, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 13.92 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.step-en-n",
+   "title": "STEP_EN_N and 1 more to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["STEP_EN_N", "STEP_UART"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.step-ms1",
+   "title": "STEP_MS1 and 1 more to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["STEP_MS1", "STEP_MS2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.step-vref",
+   "title": "STEP_VREF to GND: 3.92 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["STEP_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1960, "nom": 3920, "max": 4116, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "STEP_CPI",
+     "STEP_CPO",
+     "STEP_DIAG",
+     "STEP_DIR",
+     "STEP_EN_N",
+     "STEP_INDEX",
+     "STEP_OA1",
+     "STEP_OA2",
+     "STEP_OB1",
+     "STEP_OB2",
+     "STEP_STEP",
+     "STEP_UART",
+     "STEP_VCP"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.shunt.110-mohm",
+   "title": "Sense resistor 110 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["GND", "STEP_BRA"], ["GND", "STEP_BRB"]],
+    "parts": ["R 0.11R (GND to STEP_BRA)", "R 0.11R (GND to STEP_BRB)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.1067, "nom": 0.11, "max": 0.1133, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part."}
+  },
+  {
+   "id": "v.rail.vm",
+   "title": "VM voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VM"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5.5, "nom": 12, "max": 28, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.step-5vout",
+   "title": "STEP_5VOUT voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["STEP_5VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Internal 5 V regulator, 5 %. It needs VM above about 5.5 V."}
+  },
+  {
+   "id": "v.node.step-bra",
+   "title": "STEP_BRA and 3 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["STEP_BRA", "STEP_BRB", "STEP_MS1", "STEP_MS2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "v.node.step-en-n",
+   "title": "STEP_EN_N: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["STEP_EN_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "v.node.step-uart",
+   "title": "STEP_UART: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["STEP_UART"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."},
+   "note": "With the pin released: U TMC2209."
+  },
+  {
+   "id": "f.charge-pump",
+   "title": "Charge pump",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["VM = 12 V. Read STEP_VCP minus VM."],
+   "measure": {"quantity": "voltage difference", "across": [["STEP_VCP", "VM"]], "instrument": "multimeter"},
+   "limits": {"min": 4, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "The charge pump adds about the voltage of the 5 V regulator. The limits are an estimate."}
+  },
+  {
+   "id": "f.free",
+   "title": "Motor is free until it is enabled",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Motor connected, STEP_EN_N open. Turn the shaft by hand."],
+   "measure": {"quantity": "visual", "nets": ["STEP_EN_N"]},
+   "expect": "The shaft turns easily by hand and the motor makes no sound.",
+   "basis": {"kind": "block-notes", "text": "STEP_EN_N is pulled high, so the outputs are off."}
+  },
+  {
+   "id": "f.motor-current",
+   "title": "Peak current in one phase",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["STEP_UART high. Drive STEP_EN_N low and give 400 pulses per second on STEP_STEP.", "Read the peak of the sine in the wire of STEP_OA1."],
+   "measure": {"quantity": "current", "nets": ["STEP_OA1"], "instrument": "oscilloscope with a current probe"},
+   "limits": {"min": 1.2, "nom": 1.41, "max": 1.6, "unit": "A"},
+   "basis": {"kind": "calculated", "text": "1.0 A RMS from 0.11 ohm and STEP_VREF = 1.41 V. The limits are an estimate."},
+   "hazard": "The driver and the motor get hot. Never unplug the motor with VM on."
+  },
+  {
+   "id": "f.rotation",
+   "title": "One turn",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Motor with 200 full steps. Mark the shaft.",
+    "Give 1600 pulses at 800 per second. The mark must be back at its place.",
+    "Change STEP_DIR and repeat. The motor must turn the other way."
+   ],
+   "measure": {"quantity": "data", "nets": ["STEP_STEP", "STEP_DIR"], "instrument": "pulse generator or host firmware"},
+   "limits": {"min": 1600, "nom": 1600, "max": 1600, "unit": "pulses"},
+   "basis": {"kind": "calculated", "text": "8 microsteps with STEP_MS1 and STEP_MS2 low, times 200 steps."}
+  },
+  {
+   "id": "f.uart",
+   "title": "Version register over the UART",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect RX to STEP_UART directly and TX through 1 kohm. 115 200 baud, node address 0.", "Read register 0x06."],
+   "measure": {"quantity": "data", "nets": ["STEP_UART"], "instrument": "host firmware"},
+   "expect": "The top byte of IOIN (register 0x06) is 0x21.",
+   "basis": {"kind": "data-sheet", "text": "Version of the TMC2209. From general knowledge, not looked up again."}
+  },
+  {
+   "id": "f.diag",
+   "title": "No error flag",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Motor turning at 1 turn per second. Read STEP_DIAG."],
+   "measure": {"quantity": "voltage", "nets": ["STEP_DIAG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.4, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "DIAG goes high for a short circuit or overtemperature."},
+   "note": "It also pulses for a stall once the firmware sets the stall threshold."
+  },
+  {
+   "id": "f.thermal",
+   "title": "Case temperature after 10 minutes",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["1.0 A RMS, motor turning slowly, no airflow, 10 minutes.", "Read the top of the IC. Subtract the room temperature."],
+   "measure": {"quantity": "temperature rise", "instrument": "thermal camera or thermocouple"},
+   "limits": {"max": 60, "unit": "K"},
+   "basis": {"kind": "rule-of-thumb", "text": "A larger rise points to poor soldering of the pad or too little copper."},
+   "hazard": "The IC gets hot."
+  }
+ ]
+}

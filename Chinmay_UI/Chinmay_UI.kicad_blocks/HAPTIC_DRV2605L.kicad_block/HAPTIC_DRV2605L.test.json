@@ -1,0 +1,212 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "HAPTIC_DRV2605L",
+ "family": "Chinmay_UI",
+ "description": "Vibration motor driver with 123 built-in effects on I2C, for ERM and LRA motors. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD."],
+ "model": {
+  "supplies": {
+   "VDD": {"min": 2.5, "nom": 3.6, "max": 5.2, "limit_ma": 300},
+   "HAP_REG": {
+    "min": 1.7,
+    "nom": 1.83,
+    "max": 1.95,
+    "source": "block",
+    "basis": "TI data sheet: 1.83 V typical. The limits are an estimate. It is off while HAP_EN is low."
+   }
+  },
+  "skip": ["HAP_OUTP", "HAP_OUTN"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.hap-reg",
+   "title": "HAP_REG is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HAP_REG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.hap-en",
+   "title": "HAP_EN to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HAP_EN"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.hap-trig",
+   "title": "HAP_TRIG to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HAP_TRIG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HAP_EN", "HAP_OUTN", "HAP_OUTP", "HAP_SCL", "HAP_SDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.5, "nom": 3.6, "max": 5.2, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.hap-reg",
+   "title": "HAP_REG voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["HAP_REG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.7, "nom": 1.83, "max": 1.95, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "TI data sheet: 1.83 V typical. The limits are an estimate. It is off while HAP_EN is low."}
+  },
+  {
+   "id": "v.node.hap-en",
+   "title": "HAP_EN: pulled up, 3.6 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["HAP_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.24, "nom": 3.6, "max": 3.708, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.6 V."}
+  },
+  {
+   "id": "v.node.hap-trig",
+   "title": "HAP_TRIG: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["HAP_TRIG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.address",
+   "title": "Answers at 0x5A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the I2C bus at 100 kHz from 0x08 to 0x77."],
+   "measure": {"quantity": "data", "nets": ["HAP_SDA", "HAP_SCL"], "instrument": "logic analyser or host firmware"},
+   "expect": "The device answers at the 7-bit address 0x5A.",
+   "basis": {"kind": "block-notes", "text": "Fixed address."},
+   "note": "The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD."
+  },
+  {
+   "id": "f.id",
+   "title": "Device ID",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read register 0x00."],
+   "measure": {"quantity": "data", "nets": ["HAP_SDA", "HAP_SCL"], "instrument": "logic analyser or host firmware"},
+   "expect": "The top three bits of register 0x00 are 7, so a fresh part reads 0xE0.",
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: DEVICE_ID = 7 and reset value 0xE0."}
+  },
+  {
+   "id": "f.calibration",
+   "title": "Auto-calibration",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Connect the motor and hold it in its final place. Set its rated voltage and overdrive clamp.",
+    "Set MODE (register 0x01) to 0x07 and write 1 to GO (register 0x0C). Wait until GO is 0. Read register 0x00."
+   ],
+   "measure": {"quantity": "data", "nets": ["HAP_OUTP", "HAP_OUTN"], "instrument": "host firmware"},
+   "expect": "DIAG_RESULT (bit 3 of register 0x00) is 0 after the calibration.",
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 0 means that the calibration passed."}
+  },
+  {
+   "id": "f.effect",
+   "title": "Built-in effect",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Choose the library of the motor. Set effect 1 in register 0x04 and 0 in register 0x05.", "Write 1 to GO ten times, one second apart."],
+   "measure": {"quantity": "visual", "nets": ["HAP_OUTP", "HAP_OUTN"]},
+   "expect": "The motor gives one clear click for each start and stops at once.",
+   "basis": {"kind": "block-notes", "text": "123 built-in effects."}
+  },
+  {
+   "id": "f.no-dc",
+   "title": "No DC on the motor at rest",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["No effect running. Read HAP_OUTP to HAP_OUTN."],
+   "measure": {"quantity": "voltage", "nets": ["HAP_OUTP"], "reference": "HAP_OUTN", "instrument": "multimeter"},
+   "limits": {"min": -50, "nom": 0, "max": 50, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "A steady voltage heats the motor."}
+  },
+  {
+   "id": "f.quiet",
+   "title": "Supply current without an effect",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["VDD = 3.6 V, HAP_EN high, STANDBY bit 0, no effect."],
+   "measure": {"quantity": "current", "nets": ["VDD"], "instrument": "multimeter"},
+   "limits": {"nom": 0.5, "max": 0.65, "unit": "mA"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 0.5 mA typical, 0.65 mA maximum."}
+  },
+  {
+   "id": "f.shutdown",
+   "title": "Supply current with HAP_EN low",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["VDD = 3.6 V. Connect HAP_EN to GND."],
+   "measure": {"quantity": "current", "nets": ["VDD"], "instrument": "multimeter"},
+   "limits": {"min": 320, "nom": 364, "max": 410, "unit": "uA"},
+   "basis": {
+    "kind": "calculated",
+    "text": "360 uA in the 10 kohm pull-up of HAP_EN plus 4 uA for the part, 7 uA at most. The resistor takes nearly all of it."
+   }
+  }
+ ]
+}

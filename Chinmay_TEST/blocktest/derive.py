@@ -331,11 +331,12 @@ class Derive:
                 if len(ends) >= 2:
                     shunts.setdefault((ohms(p.value), tolerance(p.value)), []).append((k, ends[0], ends[-1]))
         for (r, t), items in shunts.items():
+            side = max(sum({a, b} == {c, d} for _, c, d in items) for _, a, b in items)     # how many of them are in parallel
             self.add(f'z.shunt.{slug(show(r, "ohm"))}', f'Sense resistor {show(r, "ohm")}', 'impedance', 'unpowered',
                      dict(quantity='resistance', across=[[self.name(a), self.name(b)] for _, a, b in items], parts=[self.n.label(k) for k, *_ in items], instrument='milliohm meter or 1 A source and multimeter'),
-                     dict(min=r * (0.98 - t) / len(items), nom=r if len(items) == 1 else None, max=r * (1.02 + t), unit='ohm'), 'calculated',
+                     dict(min=r * (0.98 - t) / side, nom=r if side == 1 else None, max=r * (1.02 + t), unit='ohm'), 'calculated',
                      'Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part.'
-                     + (' Parts in parallel read lower.' if len(items) > 1 else ''))
+                     + (' Parts in parallel read lower.' if side > 1 else ''))
         for hi, items in coils.items():
             self.add('z.series' if hi == 1 else f'z.series-{hi}', 'Inductors, ferrite beads and fuses conduct', 'impedance', 'unpowered',
                      dict(quantity='resistance', across=[[self.name(a), self.name(b)] for _, a, b in items], parts=[self.n.label(k) for k, *_ in items], instrument='multimeter'),

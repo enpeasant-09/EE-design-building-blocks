@@ -1,0 +1,154 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "LED_AL8860",
+ "family": "Chinmay_UI",
+ "description": "Constant-current driver for power LEDs, 5 to 36 V in, 0.67 A as set (up to 1 A), with analog or PWM dimming. Power ports VLED and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["Bench supply on VLED. Connect the LEDs before you switch on."],
+ "hazards": ["Never connect or remove the LEDs while the supply is on."],
+ "model": {
+  "supplies": {"VLED": {"min": 5, "nom": 12, "max": 36, "limit_ma": 1000, "note": "Three white LEDs need about 12 V. Use one LED at 5 V."}},
+  "skip": ["LED_A", "LED_K", "LED_SW", "LED_CT", "LED_CTRL"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vled",
+   "title": "VLED is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VLED"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LED_A", "LED_CT", "LED_CTRL"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.shunt.150-mohm",
+   "title": "Sense resistor 150 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["LED_A", "VLED"]],
+    "parts": ["R 0.15R (LED_A to VLED)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.1455, "nom": 0.15, "max": 0.1545, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part."}
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["LED_K", "LED_SW"]], "parts": ["L 47uH (LED_K to LED_SW)"], "instrument": "multimeter"},
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "v.rail.vled",
+   "title": "VLED voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VLED"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5, "nom": 12, "max": 36, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Three white LEDs need about 12 V. Use one LED at 5 V."
+  },
+  {
+   "id": "f.current",
+   "title": "LED current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Three white power LEDs in series on a heat sink from LED_A to LED_K. LED_CTRL open.", "VLED = 15 V. Meter in series with the LEDs."],
+   "measure": {"quantity": "current", "nets": ["LED_A"], "instrument": "multimeter"},
+   "limits": {"min": 0.6, "nom": 0.667, "max": 0.734, "unit": "A"},
+   "basis": {"kind": "calculated", "text": "0.1 V / 0.15 ohm. 10 % for the threshold and the resistor is an estimate."},
+   "hazard": "Do not look into the LEDs. They and the heat sink get hot."
+  },
+  {
+   "id": "f.regulation",
+   "title": "Current over the supply range",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Same LEDs. Change VLED from 13 V to 30 V and note the current."],
+   "measure": {"quantity": "current change", "nets": ["LED_A"], "reference": "LED_K", "instrument": "multimeter"},
+   "limits": {"min": -5, "nom": 0, "max": 5, "unit": "%"},
+   "basis": {"kind": "rule-of-thumb", "text": "A constant-current driver should hold it within a few percent."}
+  },
+  {
+   "id": "f.off",
+   "title": "Off with LED_CTRL low",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect LED_CTRL to GND."],
+   "measure": {"quantity": "current", "nets": ["LED_A"], "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 1, "unit": "mA"},
+   "basis": {"kind": "block-notes", "text": "Below 0.2 V the driver is off."}
+  },
+  {
+   "id": "f.analog-dimming",
+   "title": "Analog dimming",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Feed 1.25 V into LED_CTRL. Divide the LED current by the current with LED_CTRL open."],
+   "measure": {"quantity": "current", "nets": ["LED_A"], "instrument": "multimeter"},
+   "limits": {"min": 40, "nom": 50, "max": 60, "unit": "%"},
+   "basis": {"kind": "block-notes", "text": "0.3 to 2.5 V sets 12 to 100 %. The 10 % is an estimate."}
+  },
+  {
+   "id": "f.pwm-dimming",
+   "title": "PWM dimming",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["0 to 3.3 V square wave of 200 Hz, 50 % duty cycle, on LED_CTRL.", "Divide the average LED current by the current with LED_CTRL open."],
+   "measure": {"quantity": "current", "nets": ["LED_A"], "instrument": "multimeter"},
+   "limits": {"min": 40, "nom": 50, "max": 60, "unit": "%"},
+   "basis": {"kind": "block-notes", "text": "PWM below 500 Hz."}
+  },
+  {
+   "id": "f.ripple",
+   "title": "Ripple of the LED current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Current probe in the LED wire at VLED = 15 V."],
+   "measure": {"quantity": "current ripple, peak to peak", "nets": ["LED_A"], "reference": "LED_K", "instrument": "oscilloscope with a current probe"},
+   "limits": {"max": 70, "unit": "mA"},
+   "basis": {"kind": "block-notes", "text": "The notes give a few percent with the 1 uF capacitor. 10 % is the limit here."}
+  },
+  {
+   "id": "f.thermal",
+   "title": "Case temperature after 10 minutes",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Full current at VLED = 15 V for 10 minutes. Read the IC, the diode and the inductor. Subtract the room temperature."],
+   "measure": {"quantity": "temperature rise", "instrument": "thermal camera or thermocouple"},
+   "limits": {"max": 60, "unit": "K"},
+   "basis": {"kind": "rule-of-thumb", "text": "A larger rise points to poor soldering of the pad."}
+  }
+ ]
+}

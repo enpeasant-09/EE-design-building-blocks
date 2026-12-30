@@ -1,0 +1,134 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "NEG_LMC7660",
+ "family": "Chinmay_POWER",
+ "description": "Negative supply from a positive one: charge-pump inverter for up to 20 mA, SOIC-8 from several makers. Power ports VNEG, VPOS and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["Bench supply on VPOS, current limit 50 mA."],
+ "model": {
+  "supplies": {
+   "VPOS": {"min": 3.5, "nom": 5, "max": 10, "limit_ma": 50},
+   "VNEG": {"min": -5.05, "nom": -5, "max": -4.85, "source": "block", "basis": "97 % voltage efficiency or better without a load, for VPOS = 5 V."}
+  },
+  "skip": ["NEG_CAP_P", "NEG_CAP_N", "NEG_LV"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vpos",
+   "title": "VPOS is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VPOS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vneg",
+   "title": "VNEG is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VNEG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["NEG_CAP_N", "NEG_CAP_P", "NEG_LV"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vpos",
+   "title": "VPOS voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VPOS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.5, "nom": 5, "max": 10, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vneg",
+   "title": "VNEG voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VNEG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": -5.05, "nom": -5, "max": -4.85, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "97 % voltage efficiency or better without a load, for VPOS = 5 V."}
+  },
+  {
+   "id": "f.load",
+   "title": "Output at 5 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["VPOS = 5.0 V. Connect 910 ohm from VNEG to GND.", "Read VNEG."],
+   "measure": {"quantity": "voltage", "nets": ["VNEG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": -4.9, "nom": -4.7, "max": -4.4, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: output resistance 55 ohm typical, 100 ohm maximum at 25 C."}
+  },
+  {
+   "id": "f.frequency",
+   "title": "Switching frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the frequency at NEG_CAP_P with a 10x probe."],
+   "measure": {"quantity": "frequency", "nets": ["NEG_CAP_P"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 5, "nom": 10, "max": 20, "unit": "kHz"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 10 kHz nominal. The limits are an estimate."},
+   "note": "Do not touch the OSC pin: a probe there slows the oscillator."
+  },
+  {
+   "id": "f.ripple",
+   "title": "Output ripple at 5 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Same load as before.", "20 MHz bandwidth, AC coupling."],
+   "measure": {"quantity": "voltage ripple, peak to peak", "nets": ["VNEG"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 150, "unit": "mV"},
+   "basis": {
+    "kind": "calculated",
+    "text": "5 mA for half a period of 10 kHz in 10 uF is 25 mV. The limit leaves room for the voltage dependence of the capacitor and for its resistance."
+   }
+  },
+  {
+   "id": "f.current",
+   "title": "Supply current without a load",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["VPOS = 5.0 V, no load. Meter in series with VPOS."],
+   "measure": {"quantity": "current", "nets": ["VPOS"], "instrument": "multimeter"},
+   "limits": {"nom": 0.12, "max": 0.2, "unit": "mA"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 120 uA typical, 200 uA maximum at 25 C."}
+  },
+  {
+   "id": "f.link",
+   "title": "LV link suits the supply",
+   "type": "functional",
+   "origin": "manual",
+   "state": "unpowered",
+   "steps": ["Look at the 0R position at pin 6 before the first power-up."],
+   "measure": {"quantity": "visual"},
+   "expect": "The 0 ohm link from LV to GND is fitted only if VPOS stays below 3.5 V.",
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: LV must be open at 3.5 V and above, or the part is damaged."}
+  }
+ ]
+}

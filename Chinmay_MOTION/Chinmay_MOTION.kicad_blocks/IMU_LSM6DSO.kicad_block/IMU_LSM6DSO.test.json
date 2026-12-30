@@ -1,0 +1,154 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "IMU_LSM6DSO",
+ "family": "Chinmay_MOTION",
+ "description": "6-axis motion sensor (accelerometer and gyroscope) on I2C or SPI, with two interrupt outputs. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD."],
+ "model": {"supplies": {"VDD": {"min": 1.71, "nom": 3.3, "max": 3.6, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.imu-cs",
+   "title": "IMU_CS to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["IMU_CS"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.imu-sdo",
+   "title": "IMU_SDO to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["IMU_SDO"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["IMU_CS", "IMU_INT1", "IMU_INT2", "IMU_SCL", "IMU_SDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.71, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.imu-cs",
+   "title": "IMU_CS: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["IMU_CS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "f.address",
+   "title": "Answers at 0x6A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the I2C bus at 100 kHz from 0x08 to 0x77."],
+   "measure": {"quantity": "data", "nets": ["IMU_SDA", "IMU_SCL"], "instrument": "logic analyser or host firmware"},
+   "expect": "The device answers at the 7-bit address 0x6A.",
+   "basis": {"kind": "block-notes", "text": "0x6A with IMU_SDO low as fitted, 0x6B with IMU_SDO high."},
+   "note": "The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD."
+  },
+  {
+   "id": "f.id",
+   "title": "WHO_AM_I",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read register 0x0F."],
+   "measure": {"quantity": "data", "nets": ["IMU_SDA", "IMU_SCL"], "instrument": "logic analyser or host firmware"},
+   "expect": "Register 0x0F reads 0x6C.",
+   "basis": {"kind": "data-sheet", "text": "ID of the LSM6DSO, as in the Linux driver."},
+   "note": "0x6B means that the second source ISM330DHCX is fitted."
+  },
+  {
+   "id": "f.gravity",
+   "title": "Gravity on each axis",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Accelerometer on, 2 g range. Lay the board flat, then on two other sides.",
+    "Read the axis that points up or down, without its sign. The other two must stay within 0.1 g of zero."
+   ],
+   "measure": {"quantity": "acceleration", "instrument": "host firmware"},
+   "limits": {"min": 0.9, "nom": 1, "max": 1.1, "unit": "g"},
+   "basis": {"kind": "rule-of-thumb", "text": "1 g plus the offset after soldering and a hand-held angle error."}
+  },
+  {
+   "id": "f.zero-rate",
+   "title": "Rotation at rest",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Gyroscope on, 250 deg/s range. Keep the board still. Average 100 readings per axis."],
+   "measure": {"quantity": "rotation rate", "instrument": "host firmware"},
+   "limits": {"min": -5, "nom": 0, "max": 5, "unit": "deg/s"},
+   "basis": {"kind": "rule-of-thumb", "text": "The offset is normally below 1 deg/s. More than 5 deg/s points to stress on the package or a dirty joint."}
+  },
+  {
+   "id": "f.self-test",
+   "title": "Self-test of the part",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run the self-test from the application note or the driver of the maker."],
+   "measure": {"quantity": "data", "instrument": "host firmware"},
+   "expect": "The self-test procedure of the maker passes on all six axes.",
+   "basis": {"kind": "data-sheet", "text": "The limits are in the data sheet of the part."}
+  },
+  {
+   "id": "f.interrupt",
+   "title": "Interrupt outputs",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set the data-ready signal on IMU_INT1 at 104 Hz. Look at the pin. Repeat with IMU_INT2."],
+   "measure": {"quantity": "logic", "nets": ["IMU_INT1", "IMU_INT2"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "The pin follows the data-ready signal at the selected rate.",
+   "basis": {"kind": "block-notes", "text": "Both outputs are push-pull."}
+  }
+ ]
+}

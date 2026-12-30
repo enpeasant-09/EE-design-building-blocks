@@ -111,6 +111,11 @@ class Blocks(unittest.TestCase):
             self.assertGreater(test_of(new, 'v.rail.vout')['limits']['nom'], 5)
             self.assertEqual([t for t in new['tests'] if t['origin'] == 'manual' and 'limits' not in t], [t for t in doc_of('BUCK_LT8640S')['tests'] if t['origin'] == 'manual' and 'limits' not in t])
 
+    def test_only_parallel_shunts_read_lower(self):
+        t = next(t for t in doc_of('STEP_TMC2209')['tests'] if t['id'].startswith('z.shunt'))       # two sense resistors, one per phase
+        self.assertEqual(len(t['measure']['across']), 2)
+        self.assertAlmostEqual(t['limits']['min'], .11 * .97)
+
     def test_new_block_gets_a_file_to_fill_in(self):
         d, bad = block.build(LIB['LDO_TLV1117'])
         self.assertEqual(files.validate(d) + files.logic(d) + bad, [])
