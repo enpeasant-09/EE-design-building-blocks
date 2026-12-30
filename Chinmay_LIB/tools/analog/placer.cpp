@@ -25,7 +25,7 @@ int main(){unsigned seed;long it;cin>>seed>>it>>gap>>aspect>>n;P.resize(n);for(a
   mt19937 g(seed);auto U=[&]{return g()/4294967296.0;};const D S=.25;
   for(auto&a:P)if(!a.fix){a.x=round((U()*20)/S)*S;a.y=round((U()*14-7)/S)*S;a.r=g()%4;}
   vector<int>mv;for(int i=0;i<n;i++)if(!P[i].fix)mv.push_back(i);
-  D c=cost(1);vector<Part>best=P;D bc=1e18;for(long t=0;t<it;t++){D f=(D)t/it,T=12*pow(.012,f)*(f>.97?.1:1),pen=1+30*f*f,R=max(.25,12*pow(1-f,1.5));if(t%2000==0)c=cost(pen);
+  D c=cost(1);vector<Part>best=P;D bc=1e18;for(long t=0;t<it;t++){D f=(D)t/it,T=12*pow(.012,f)*(f>.97?.1:1),pen=10+100*f,R=max(.25,12*pow(1-f,1.5));if(t%2000==0)c=cost(pen);
     int i=mv[g()%mv.size()],j=-1;Part a=P[i],b;D u=U();
     if(u<.62){P[i].x+=round((U()*2-1)*R/S)*S;P[i].y+=round((U()*2-1)*R/S)*S;}else if(u<.75)P[i].r=g()%4;else if(u<.88){j=mv[g()%mv.size()];if(j==i)continue;b=P[j];swap(P[i].x,P[j].x);swap(P[i].y,P[j].y);}
     else{int q=g()%n;if(q==i)continue;if(U()<.5)P[i].x=P[q].x;else P[i].y=P[q].y;}

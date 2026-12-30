@@ -15,6 +15,7 @@
     "ethernet": {"section": "Communication", "label": "Ethernet 10/100", "params": {}},
     "usb_device": {"section": "Communication", "label": "USB device port", "single": true, "params": {}},
     "usb_uart": {"section": "Communication", "label": "USB to UART bridge", "params": {}},
+    "lin": {"section": "Communication", "label": "LIN port", "params": {}},
     "lora": {"section": "Wireless", "label": "LoRa radio (SPI, own protocol)", "params": {}},
     "lorawan": {"section": "Wireless", "label": "LoRaWAN module (UART)", "params": {}},
     "fsk_radio": {"section": "Wireless", "label": "Sub-GHz FSK radio", "params": {}},
@@ -30,6 +31,8 @@
       "mbit": {"label": "Size at least", "unit": "Mbit", "op": ">=", "type": "number"}}},
     "nand_flash": {"section": "Memory and time", "label": "SPI NAND flash", "params": {
       "gbit": {"label": "Size at least", "unit": "Gbit", "op": ">=", "type": "number"}}},
+    "fram": {"section": "Memory and time", "label": "FRAM", "params": {"kbit": {"label": "Size at least", "unit": "Kbit", "op": ">=", "type": "number"}}},
+    "psram": {"section": "Memory and time", "label": "PSRAM (extra RAM)", "params": {"mbit": {"label": "Size at least", "unit": "Mbit", "op": ">=", "type": "number"}}},
     "rtc": {"section": "Memory and time", "label": "Real-time clock", "params": {}},
     "watchdog": {"section": "Memory and time", "label": "Watchdog and reset supervisor", "single": true, "params": {
       "threshold_v": {"label": "Reset threshold at least", "unit": "V", "op": ">=", "type": "number"}}},
@@ -49,6 +52,12 @@
       "amps": {"label": "Range at least", "unit": "A", "op": ">=", "type": "number"}}},
     "photodiode": {"section": "Inputs", "label": "Photodiode input", "params": {}},
     "metering_adc": {"section": "Inputs", "label": "4-channel metering ADC", "params": {}},
+    "imu": {"section": "Inputs", "label": "Motion sensor (6 axis)", "params": {}},
+    "angle_sensor": {"section": "Inputs", "label": "Magnetic angle sensor", "params": {}},
+    "distance": {"section": "Inputs", "label": "Laser distance sensor", "params": {}},
+    "load_cell_adc": {"section": "Inputs", "label": "Load cell input (24 bit, I2C)", "params": {}},
+    "thermistor": {"section": "Inputs", "label": "Four NTC thermistor inputs", "params": {}},
+    "analog_mux": {"section": "Inputs", "label": "8-channel analog multiplexer", "params": {}},
     "low_side_switch": {"section": "Outputs", "label": "Low-side switch (relay, valve, LED)", "params": {
       "load_v": {"label": "Load voltage", "unit": "V", "op": "supply", "type": "number"},
       "amps": {"label": "Current at least", "unit": "A", "op": ">=", "type": "number"}}},
@@ -60,6 +69,11 @@
       "amps": {"label": "Current at least", "unit": "A", "op": ">=", "type": "number"}}},
     "gate_driver": {"section": "Outputs", "label": "MOSFET gate driver", "params": {
       "load_v": {"label": "Gate supply", "unit": "V", "op": "supply", "type": "number"}}},
+    "stepper": {"section": "Outputs", "label": "Stepper motor driver", "params": {"load_v": {"label": "Motor voltage", "unit": "V", "op": "supply", "type": "number"}, "amps": {"label": "Current (RMS) at least", "unit": "A", "op": ">=", "type": "number"}}},
+    "bldc": {"section": "Outputs", "label": "Brushless motor driver", "params": {"load_v": {"label": "Motor voltage", "unit": "V", "op": "supply", "type": "number"}, "amps": {"label": "Current (RMS) at least", "unit": "A", "op": ">=", "type": "number"}}},
+    "pwm_expander": {"section": "Outputs", "label": "16 PWM outputs (LED, servo)", "params": {}},
+    "power_led": {"section": "Outputs", "label": "Power LED driver", "params": {"load_v": {"label": "LED supply voltage", "unit": "V", "op": "supply", "type": "number"}}},
+    "haptic": {"section": "Outputs", "label": "Vibration motor driver", "params": {}},
     "i2c_header": {"section": "Expansion headers", "label": "I2C header", "params": {}},
     "uart_header": {"section": "Expansion headers", "label": "UART header", "params": {}},
     "spi_header": {"section": "Expansion headers", "label": "SPI header", "params": {}},

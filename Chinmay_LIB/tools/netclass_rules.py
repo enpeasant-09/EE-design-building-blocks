@@ -51,6 +51,7 @@ SOURCES = {
     'MDIO': '50 ohm: TI DP83867 data sheet. Edge est.',
     'ULPI': '50 ohm: block notes. 60 MHz, edge est. 1.5 ns.',
     'QSPI': '50 ohm with series resistor. 104 to 133 MHz, edge est. 1 ns.',
+    'SDRAM': '50 ohm with series resistor on CLK. Single data rate up to 166 MHz, edge est. 1 ns. Keep data and address lengths within 10 mm.',
     'NAND': '50 ohm with series resistor. 25 ns cycle, edge est. 3 ns.',
     'SPI': '50 ohm. Up to 80 MHz, edge est. 3 ns.',
     'CLK': '50 ohm, 27 ohm series resistor at the oscillator. Edge est. 2 ns.',
@@ -75,6 +76,7 @@ CAN, RS485, ANA, SENSE = 'DIFF_CANFD_120D_28ns', 'DIFF_RS485_120D_3ns', 'DIFF_AN
 RF900, GNSS, CELL, RF3G = 'SE_RF900_50S_380ps', 'SE_GNSS_50S_220ps', 'SE_CELL_50S_160ps', 'SE_RF3G_50S_120ps'
 RGMII, RMII, MDIO, ULPI = 'SE_RGMII_50S_750ps', 'SE_RMII_50S_1ns', 'SE_MDIO_50S_10ns', 'SE_ULPI_50S_1p5ns'
 QSPI, NAND, SPI, CLK = 'SE_QSPI_50S_1ns', 'SE_NAND_50S_3ns', 'SE_SPI_50S_3ns', 'SE_CLK_50S_2ns'
+SDRAM = 'SE_SDRAM_50S_1ns'
 I2S, DEBUG, XTAL = 'SE_I2S_50S_5ns', 'SE_DEBUG_50S_5ns', 'SE_XTAL'
 CANT, RS485T = 'SE_CANTTL_50S_10ns', 'SE_RS485TTL_50S_2ns'
 GND, GATE = 'PWR_GND', 'PWR_GATE'
@@ -189,6 +191,25 @@ BLOCK = {
     'AFE_SE2DIFF': [('SD_OUT_[PN]', ANA)],
     'AFE_ISENSE_HI': [('ISH_IN|ISH_S|ISH_OUTP', rail(5)), ('ISH_VOP', rail(0.1))], 'AFE_ISENSE_LO': [('ISL_LOAD|ISL_RTN', rail(5))],
     'AFE_RX_4_20MA': [('LR_IN|=F|D.K|R*2', rail(0.1))],
+    # power, motion, sensing and user interface blocks from tools/gap
+    'BUCK_TPS563201': buck(3, 2.5), 'BUCK_TLV62569': buck(2, 1.6),
+    'VTT_TPS51200': [('VTT', rail(3)), ('VDDQ', rail(3)), ('VTT_REF.*|VDD', rail(0.1))],
+    'NEG_LMC7660': [('VPOS|VNEG', rail(0.1)), ('NEG_CAP_[NP]', sw(0.1))],
+    'PWR_INPUT_DC': [('DCIN_(RAW|F|P)|VIN', rail(5)), ('DCIN_G', GATE)],
+    'ISO_DCDC_1W': [('VDD', rail(0.3)), ('VDD_ISO', rail(0.2)), ('GND_ISO', GND)],
+    'POE_PD_TPS2378': [('PD_[AB][12]|PD_VSS|VPOE', rail(0.8))],
+    'LIN_TJA1021': [('VBAT|VDD|=D.K|C|U.VBAT', rail(0.1))],
+    'PSRAM_QSPI_64Mb_APS6404L': [('PSRAM_(CK|CLK|CS_N|IO[0-3])', QSPI), ('VDD', rail(0.1))],
+    'FRAM_SPI_2Mb_MB85RS2MTA': [('FRAM_(CK|SCLK|MISO|MOSI|CS_N)', SPI), ('VDD', rail(0.1))],
+    'SDRAM_256Mb_IS42S16160J': [('SDR_(CK|CLK|DQ.*|A.*|BA.*|CS_N|RAS_N|CAS_N|WE_N|CKE)', SDRAM), ('VDD', rail(0.3))],
+    'STEP_TMC2209': [('VM', rail(2)), ('STEP_O[AB][12]', sw(2)), ('STEP_BR[AB]', rail(2)), ('STEP_CP[IO]', GATE), ('VDD|STEP_(5VOUT|VCP)', rail(0.1))],
+    'BLDC_DRV8313': [('VM', rail(2.5)), ('BL_OUT[1-3]', sw(2.5)), ('BL_ISENSE', rail(2.5)), ('BL_CP[HL]', GATE), ('VDD|BL_(V3P3|VCP)', rail(0.1))],
+    'LOADCELL_NAU7802': [('LC_(S|IN)[NP]', ANA), ('LC_PGA_[NP]', None), ('VDD|LC_EXC', rail(0.1))],
+    'LED_AL8860': [('VLED|LED_[AK]', rail(1)), ('LED_SW', sw(1))], 'LED_PCA9685': [('VDD', rail(0.4))],
+    'MIC_ICS43434': [('MIC_(SCK|WS|SD)', I2S), ('VDD', rail(0.1))],
+    'HAPTIC_DRV2605L': [('HAP_OUT[NP]', sw(0.3)), ('VDD', rail(0.3)), ('HAP_REG', rail(0.1))],
+    'IMU_LSM6DSO': [('VDD', rail(0.1))], 'ENC_AS5600': [('VDD', rail(0.1))], 'TOF_VL53L1X': [('VDD', rail(0.1))],
+    'MUX_74HC4051': [('VDD|MUX_VEE', rail(0.1))], 'SENS_NTC_4CH': [('VDDA', rail(0.1))],
     'TMR_WAKE_TPL5110': [('WK_VOUT|VDD', rail())], 'TMR_RTC_DS3231M': [('RT_VBAT', rail(0.1))],
 }
 
