@@ -3,6 +3,7 @@
 
     python block.py find WORD ...    blocks that match every word (name, description, keywords, part numbers, values)
     python block.py check [NAME ...] library rules for these blocks, or for all of them. Exit code 1 if a rule is broken
+    python block.py links [NAME ...] fill empty Procurement, Procurement2 and Cost fields from the part numbers
 
 `check` covers what ERC and DRC do not see. An "error" breaks a rule, a "note" needs a look and a reason.
 Pads come from the layout of the block, then Chinmay_Footprints, then KiCad's footprints ($KICAD10_FOOTPRINT_DIR).
@@ -13,6 +14,7 @@ import os
 import re
 import sys
 import textwrap
+from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -125,7 +127,7 @@ def check(b):
             err.append(f'{who}: raw "#" in a procurement link, write %23')
 
     if nolink:
-        err.append(f'{len(nolink)} parts without {" and ".join(LINKS)}: {textwrap.shorten(", ".join(nolink), 90)}')
+        err.append(f'{len(nolink)} parts without {" and ".join(LINKS)} (run block.py links): {textwrap.shorten(", ".join(nolink), 90)}')
 
     for n in b.nets:
         refs = [(str(sx.prop(s, 'Reference')), name) for s, _, name, _ in n.pins]
@@ -151,6 +153,57 @@ def check(b):
     return err, note
 
 
+def link(site, mpn):
+    mpn = mpn.split(' (')[0].split(', ')[0].strip()
+    return {'digikey': 'https://www.digikey.in/en/products/result?keywords=', 'mouser': 'https://www.mouser.in/c/?q='}[site] + quote(mpn, safe='')
+
+
+def end(t, i):
+    """index after the s-expression that starts at t[i]"""
+    d = 0
+    for m in re.finditer(r'"(?:[^"\\]|\\.)*"|[()]', t[i:]):
+        d += {'(': 1, ')': -1}.get(m[0], 0)
+        if d == 0:
+            return i + m.end()
+
+
+def prop_at(s, name):
+    m = re.search(r'\(property "%s" "((?:[^"\\]|\\.)*)"' % name, s)
+    return m and (m.start(), end(s, m.start()), m[1])
+
+
+def set_prop(s, name, value, after):
+    """set a field of one symbol; a new field copies the position and the style of field `after`"""
+    a, b, _ = prop_at(s, name) or prop_at(s, after)
+    new = re.sub(r'^\(property "[^"]*" "(?:[^"\\]|\\.)*"', lambda m: f'(property "{name}" "{value}"', s[a:b])
+    if prop_at(s, name):
+        return s[:a] + new + s[b:]
+    return s[:b] + s[s.rfind('\n', 0, a):a] + new + s[b:]
+
+
+def fill_links(b):
+    with open(b.path, encoding='utf-8', newline='') as f:
+        t = f.read()
+    out, i, n = [], 0, 0
+    for m in re.finditer(r'^[ \t]*(\(symbol)\s+\((?:lib_id|lib_name)', t, re.M):
+        a, z = m.start(1), end(t, m.start(1))
+        s = t[a:z]
+        get = lambda k: (prop_at(s, k) or (0, 0, ''))[2]     # noqa: E731
+        if get('MPN1') and not get('Reference').startswith('#'):
+            after = 'MPN2' if prop_at(s, 'MPN2') else 'MPN1'
+            for k, v in (('Procurement', link('digikey', get('MPN1'))), ('Procurement2', link('mouser', get('MPN2') or get('MPN1'))), ('Cost', 'TBD')):
+                if not get(k):
+                    s = set_prop(s, k, v, after)
+                    n += 1
+                after = k
+        out += [t[i:a], s]
+        i = z
+    if n:
+        with open(b.path, 'w', encoding='utf-8', newline='') as f:
+            f.write(''.join(out) + t[i:])
+        print(f'{b.name}: {n} fields filled')
+
+
 def find(words):
     hits = []
     for b in blocks():
@@ -168,6 +221,10 @@ def find(words):
 def main(argv):
     if argv[:1] == ['find'] and argv[1:]:
         return find(argv[1:])
+    if argv[:1] == ['links']:
+        for b in blocks(frozenset(argv[1:])):
+            fill_links(b)
+        return 0
     if argv[:1] != ['check']:
         print(__doc__)
         return 2
