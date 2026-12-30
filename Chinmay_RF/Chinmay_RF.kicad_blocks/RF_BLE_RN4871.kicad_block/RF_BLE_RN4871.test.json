@@ -1,0 +1,107 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_BLE_RN4871",
+ "family": "Chinmay_RF",
+ "description": "Bluetooth LE module RN4871 with UART command interface. Power ports +3V3 and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"+3V3": {"min": 1.9, "nom": 3.3, "max": 3.6, "limit_ma": 60}}},
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.br-mode",
+   "title": "BR_MODE and 1 more to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BR_MODE", "BR_RESET_N"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["BR_CTS", "BR_MODE", "BR_RESET_N", "BR_RTS", "BR_RXD", "BR_RX_IND", "BR_STATUS", "BR_TXD"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.9, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.br-mode",
+   "title": "BR_MODE and 1 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BR_MODE", "BR_RESET_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."}
+  },
+  {
+   "id": "f.command",
+   "title": "Command mode",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Open 115200 baud. Send $$$ without a line end."],
+   "measure": {"quantity": "data", "nets": ["BR_TXD", "BR_RXD"], "instrument": "USB to UART adapter, 3.3 V"},
+   "expect": "The module answers \"CMD> \".",
+   "basis": {"kind": "data-sheet", "text": "Command mode of the RN4871 firmware."}
+  },
+  {
+   "id": "f.version",
+   "title": "Firmware version",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send V and a carriage return."],
+   "measure": {"quantity": "data", "nets": ["BR_TXD"], "instrument": "USB to UART adapter, 3.3 V"},
+   "expect": "The answer shows RN4871 and a firmware version. Write it down.",
+   "basis": {"kind": "block-notes", "text": "The notes ask for a check of the firmware version."}
+  },
+  {
+   "id": "f.advertise",
+   "title": "A phone sees the module",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the RSSI in a scanner app at 1 m distance."],
+   "measure": {"quantity": "signal level", "instrument": "phone with a Bluetooth scanner app"},
+   "limits": {"min": -70, "unit": "dBm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Typical for 0 dBm at 1 m."}
+  }
+ ]
+}

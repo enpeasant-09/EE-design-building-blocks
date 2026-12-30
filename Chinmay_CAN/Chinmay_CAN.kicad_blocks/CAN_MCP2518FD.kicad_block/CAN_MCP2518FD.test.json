@@ -1,0 +1,274 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "CAN_MCP2518FD",
+ "family": "Chinmay_CAN",
+ "description": "SPI CAN FD node: MCP2518FD controller, reused 40 MHz crystal block and reused CAN_MCP2562FD transceiver block with EMC_CAN_FD front end.",
+ "status": "draft",
+ "setup": ["Put 60 ohm between CANH and CANL (two 120 ohm ends). No termination is fitted in this block."],
+ "model": {
+  "supplies": {"3V3": {"min": 3.0, "nom": 3.3, "max": 3.6, "limit_ma": 120}, "5V": {"min": 4.5, "nom": 5, "max": 5.5, "limit_ma": 120}},
+  "skip": ["CANFD_XSTBY"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.3v3",
+   "title": "3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.5v",
+   "title": "5V is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["5V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.canfd-cs-n",
+   "title": "CANFD_CS_N and 2 more to 3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CANFD_CS_N", "CANFD_INT1_N", "CANFD_INT_N"], "reference": "3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.canfd-xstby",
+   "title": "CANFD_XSTBY to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CANFD_XSTBY"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "CANFD_CLKO",
+     "CANFD_CS_N",
+     "CANFD_INT1_N",
+     "CANFD_INT_N",
+     "CANFD_OSC1",
+     "CANFD_OSC2",
+     "CANFD_RXCAN",
+     "CANFD_SCK",
+     "CANFD_SDI",
+     "CANFD_SDO",
+     "CANFD_TXCAN",
+     "CANH",
+     "CANH_X",
+     "CANL",
+     "CANL_X",
+     "CAN_SPLIT"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["CANH", "CANL"], ["CANH_X", "CANL_X"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-canfd-120d-28ns",
+   "title": "Trace impedance DIFF_CANFD_120D_28ns: 120 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["CANH", "CANH_X", "CANL", "CANL_X"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 108, "nom": 120, "max": 132, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (120 ohm: block notes, ISO 11898-2. TI TCAN1044A-Q1 edge 28 ns typical.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-canttl-50s-10ns",
+   "title": "Trace impedance SE_CANTTL_50S_10ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["CANFD_RXCAN", "CANFD_TXCAN"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Logic side of the CAN transceiver, 10 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-clk-50s-2ns",
+   "title": "Trace impedance SE_CLK_50S_2ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["CANFD_CLKO"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm, 27 ohm series resistor at the oscillator. Edge est. 2 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-spi-50s-3ns",
+   "title": "Trace impedance SE_SPI_50S_3ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["CANFD_CS_N", "CANFD_SCK", "CANFD_SDI", "CANFD_SDO"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Up to 80 MHz, edge est. 3 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.3v3",
+   "title": "3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.5v",
+   "title": "5V voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["5V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.canfd-cs-n",
+   "title": "CANFD_CS_N: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CANFD_CS_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to 3V3 3.3 V."}
+  },
+  {
+   "id": "v.node.canfd-int1-n",
+   "title": "CANFD_INT1_N: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CANFD_INT1_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to 3V3 3.3 V."},
+   "note": "With the pin released: U MCP2518FD-E/SL."
+  },
+  {
+   "id": "f.oscillator",
+   "title": "Controller clock",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["After a reset, the CLKO pin gives the clock divided by 10. Read it with a counter."],
+   "measure": {"quantity": "frequency", "nets": ["CANFD_CLKO"], "reference": "GND", "instrument": "frequency counter"},
+   "limits": {"min": 3999.0, "nom": 4000, "max": 4001.0, "unit": "kHz"},
+   "basis": {"kind": "data-sheet", "text": "40 MHz crystal and the reset value of CLKODIV. Limits: 250 ppm."},
+   "note": "Do not probe the crystal pins: the probe changes the frequency or stops it."
+  },
+  {
+   "id": "f.osc-ready",
+   "title": "Oscillator ready flag",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["SPI mode 0, 1 MHz. Send a reset (0x0000), wait 5 ms.", "Read register 0xE00."],
+   "measure": {"quantity": "data", "nets": ["CANFD_SDI", "CANFD_SDO", "CANFD_SCK", "CANFD_CS_N"], "instrument": "logic analyser or host firmware"},
+   "expect": "Bit 10 (OSCRDY) of register 0xE00 is 1.",
+   "basis": {"kind": "data-sheet", "text": "Register map of the controller, the same as in the Linux driver."}
+  },
+  {
+   "id": "f.ram",
+   "title": "RAM test",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Write and read 0x55, 0xAA and a counter pattern in 0x400 to 0xBFF at the highest SPI clock."],
+   "measure": {"quantity": "data", "nets": ["CANFD_SDI", "CANFD_SDO"], "instrument": "logic analyser or host firmware"},
+   "expect": "2 kbyte read back without a difference.",
+   "basis": {"kind": "data-sheet", "text": "Checks the SPI timing."}
+  },
+  {
+   "id": "f.recessive",
+   "title": "Bus level with no traffic",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold CANFD_TXCAN high.", "Read CANH and CANL to ground. They must be within 50 mV of each other."],
+   "measure": {"quantity": "voltage", "nets": ["CANH", "CANL"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.0, "nom": 2.5, "max": 3.0, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "ISO 11898-2 recessive level."}
+  },
+  {
+   "id": "f.bus-traffic",
+   "title": "Traffic with a second node",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect a second CAN FD node.", "Send 10 000 frames in each direction at 500 kbit/s and 2 Mbit/s. Then try 5 and 8 Mbit/s."],
+   "measure": {"quantity": "data", "nets": ["CANH", "CANL"], "instrument": "CAN FD adapter"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "Error counters of both nodes stay at zero."}
+  }
+ ]
+}

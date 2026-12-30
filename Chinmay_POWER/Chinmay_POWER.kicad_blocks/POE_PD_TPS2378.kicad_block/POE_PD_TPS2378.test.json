@@ -1,0 +1,186 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "POE_PD_TPS2378",
+ "family": "Chinmay_POWER",
+ "description": "Power over Ethernet input for a powered device, IEEE 802.3af and 802.3at up to 25.5 W: bridges, surge clamp, detection, class and inrush limit. Power ports VPOE and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["Isolated bench supply, 0 to 57 V, between PD_A1 and PD_A2. Current limit 200 mA for the first power-up.", "Electronic load from VPOE to GND."],
+ "hazards": [
+  "PD_VSS is not GND. Never join them. An earthed oscilloscope clip on one of them and an earthed load on the other shorts the switch.",
+  "Up to 57 V. The 47 uF capacitor stays charged after power-off."
+ ],
+ "model": {
+  "supplies": {
+   "VPOE": {
+    "min": 42,
+    "nom": 48,
+    "max": 57,
+    "limit_ma": 500,
+    "note": "Connect the bench supply between PD_A1 and PD_A2, not at VPOE. VPOE to GND is then two diode drops lower."
+   }
+  },
+  "skip": ["PD_A1", "PD_A2", "PD_B1", "PD_B2", "PD_CLS", "PD_DEN", "PD_EN", "PD_T2P_N", "PD_VSS"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vpoe",
+   "title": "VPOE is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VPOE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.pd-den",
+   "title": "PD_DEN to VPOE: 24.9 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PD_DEN"], "reference": "VPOE", "instrument": "multimeter"},
+   "limits": {"min": 12450, "nom": 24900, "max": 26140, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["PD_A1", "PD_A2", "PD_B1", "PD_B2", "PD_CLS", "PD_DEN", "PD_EN", "PD_T2P_N", "PD_VSS"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vpoe",
+   "title": "VPOE voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VPOE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 42, "nom": 48, "max": 57, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Connect the bench supply between PD_A1 and PD_A2, not at VPOE. VPOE to GND is then two diode drops lower."
+  },
+  {
+   "id": "f.detection",
+   "title": "Detection resistance",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 4.0 V and then 8.0 V between PD_A1 and PD_A2. Read both currents in uA.", "Resistance = 4.0 V divided by the difference of the currents."],
+   "measure": {"quantity": "resistance", "nets": ["PD_A1"], "reference": "PD_A2", "instrument": "bench supply and ammeter"},
+   "limits": {"min": 23700, "nom": 24900, "max": 26300, "unit": "ohm"},
+   "basis": {"kind": "block-notes", "text": "24.9 kohm. IEEE 802.3 asks for 23.7 to 26.3 kohm."},
+   "note": "The two-point method removes the drop of the bridge diodes."
+  },
+  {
+   "id": "f.class",
+   "title": "Classification current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Raise the supply from 0 V to 18 V between PD_A1 and PD_A2, current limit 100 mA.", "Read the current within a few seconds."],
+   "measure": {"quantity": "current", "nets": ["PD_A1"], "instrument": "multimeter"},
+   "limits": {"min": 38, "nom": 39.9, "max": 42, "unit": "mA"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 38 to 42 mA with 63.4 ohm, which is class 4."}
+  },
+  {
+   "id": "f.turn-on",
+   "title": "Voltage where the switch closes",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Raise the supply slowly from 30 V with no load.", "Read VPOE to PD_VSS when GND jumps to PD_VSS."],
+   "measure": {"quantity": "voltage", "nets": ["VPOE"], "reference": "PD_VSS", "instrument": "multimeter"},
+   "limits": {"min": 36.3, "nom": 38.1, "max": 40, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 36.3 to 40 V, rising."}
+  },
+  {
+   "id": "f.turn-off",
+   "title": "Voltage where the switch opens",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Lower the supply slowly from 48 V with a 10 mA load.", "Read VPOE to PD_VSS when the load loses its supply."],
+   "measure": {"quantity": "voltage", "nets": ["VPOE"], "reference": "PD_VSS", "instrument": "multimeter"},
+   "limits": {"min": 30.5, "nom": 32, "max": 33.6, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 30.5 to 33.6 V, falling."}
+  },
+  {
+   "id": "f.inrush",
+   "title": "Inrush current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["48 V supply with a current limit of 1 A. Switch it on.", "Read the flat part of the current with a current probe."],
+   "measure": {"quantity": "current", "nets": ["PD_A1"], "instrument": "oscilloscope with a current probe"},
+   "limits": {"min": 100, "nom": 140, "max": 180, "unit": "mA"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 100 to 180 mA until the bulk capacitor is full."},
+   "note": "With 47 uF and 48 V it lasts about 16 ms."
+  },
+  {
+   "id": "f.drop",
+   "title": "Drop of the switch at 0.3 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["48 V at the input, 0.3 A load from VPOE to GND.", "Read GND to PD_VSS."],
+   "measure": {"quantity": "voltage", "nets": ["GND"], "reference": "PD_VSS", "instrument": "multimeter"},
+   "limits": {"min": 60, "nom": 126, "max": 225, "unit": "mV"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 0.2 to 0.75 ohm."}
+  },
+  {
+   "id": "f.converter-enable",
+   "title": "PD_EN releases after the inrush",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Connect 100 kohm from PD_EN to a 5 V supply whose negative side is GND.",
+    "Switch 48 V on. PD_EN must stay below 0.6 V during the inrush and go high after it."
+   ],
+   "measure": {"quantity": "voltage", "nets": ["PD_EN"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 4.5, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: CDB is an open drain that pulls to RTN during the inrush."},
+   "note": "The block has no pull-up here. The enable input of the buck normally supplies it."
+  },
+  {
+   "id": "f.type-2",
+   "title": "PD_T2P_N with a real switch",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect 47 kohm from PD_T2P_N to VPOE.", "Connect an 802.3at switch or injector that offers 25.5 W."],
+   "measure": {"quantity": "voltage", "nets": ["PD_T2P_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 0.6, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: 0.6 V maximum at 2 mA."},
+   "note": "It stays high with an 802.3af source. Then limit the load to 13 W."
+  },
+  {
+   "id": "f.bridges",
+   "title": "Both pairs and both polarities work",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 48 V to PD_A1 and PD_A2, then reversed, then the same at PD_B1 and PD_B2.", "Read VPOE to GND in all four cases with a 100 mA load."],
+   "measure": {"quantity": "voltage", "nets": ["VPOE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 44, "nom": 46.5, "max": 48, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "48 V minus two bridge diodes."}
+  }
+ ]
+}

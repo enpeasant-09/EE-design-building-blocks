@@ -1,0 +1,131 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "PCIE_CLK_Si52112-B5",
+ "family": "Chinmay_PCIE_CLK",
+ "description": "Skyworks Si52112-B5 PCIe Gen 3 dual-output clock generator (Gen1/2/3, SRNS compliant), 3.3 V, TDFN-10 3x3. 25 MHz crystal or clock input, push-pull HCSL outputs, no termination resistors. B6 = 0.5% down-spread variant.",
+ "status": "draft",
+ "model": {"supplies": {"VDD33": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 200}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd33",
+   "title": "VDD33 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD33"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["REFCLK0_N", "REFCLK0_P", "REFCLK1_N", "REFCLK1_P", "XIN", "XOUT"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["REFCLK0_P", "REFCLK0_N"], ["REFCLK1_P", "REFCLK1_N"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.hsdiff-pcieclk-100d-300ps",
+   "title": "Trace impedance HSDIFF_PCIECLK_100D_300ps: 100 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["REFCLK0_N", "REFCLK0_P", "REFCLK1_N", "REFCLK1_P"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 90, "nom": 100, "max": 110, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (Impedance: block notes (9FGL0241 and slots 85 ohm, other generators 100 ohm). HCSL edge est. 300 ps.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdd33",
+   "title": "VDD33 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD33"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.frequency",
+   "title": "Output frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Turn the spread spectrum off.", "Read both outputs with a counter and a differential probe."],
+   "measure": {"quantity": "frequency", "nets": ["REFCLK0_P", "REFCLK1_P"], "reference": "GND", "instrument": "frequency counter"},
+   "limits": {"min": 99970, "nom": 100000, "max": 100030, "unit": "kHz"},
+   "basis": {"kind": "data-sheet", "text": "PCI Express limit of 300 ppm without spread."}
+  },
+  {
+   "id": "f.levels",
+   "title": "High level",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Probe at the receiver end, single-ended."],
+   "measure": {
+    "quantity": "voltage",
+    "nets": ["REFCLK0_P", "REFCLK0_N", "REFCLK1_P", "REFCLK1_N"],
+    "reference": "GND",
+    "instrument": "oscilloscope of 1 GHz or more"
+   },
+   "limits": {"min": 0.6, "nom": 0.75, "max": 0.95, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "HCSL levels: 0.66 to 0.85 V, with some room for the probe."},
+   "note": "A level near half of this value means a double termination, near twice this value a missing one."
+  },
+  {
+   "id": "f.crossing",
+   "title": "Crossing point",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the voltage where P and N cross."],
+   "measure": {"quantity": "voltage", "nets": ["REFCLK0_P", "REFCLK0_N"], "reference": "GND", "instrument": "oscilloscope of 1 GHz or more"},
+   "limits": {"min": 0.25, "max": 0.55, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "PCI Express limit for the absolute crossing voltage."}
+  },
+  {
+   "id": "f.jitter",
+   "title": "Cycle-to-cycle jitter",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure over 10 000 periods with a differential probe."],
+   "measure": {"quantity": "jitter", "nets": ["REFCLK0_P", "REFCLK0_N"], "reference": "GND", "instrument": "oscilloscope of 1 GHz or more"},
+   "limits": {"max": 150, "unit": "ps"},
+   "basis": {"kind": "data-sheet", "text": "PCI Express 1.0 limit. Newer generations need a phase-noise measurement."}
+  }
+ ]
+}

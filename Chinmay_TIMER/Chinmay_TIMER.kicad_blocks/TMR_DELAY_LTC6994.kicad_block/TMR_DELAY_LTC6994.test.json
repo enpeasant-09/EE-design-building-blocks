@@ -1,0 +1,119 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMR_DELAY_LTC6994",
+ "family": "Chinmay_TIMER",
+ "description": "Edge delay and debouncer, both edges, 20 ms fitted. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 2.25, "nom": 3.3, "max": 5.5, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 1.392 Mohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.db-in",
+   "title": "DB_IN to GND: 101 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["DB_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50500, "nom": 101000, "max": 106000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["DB_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.25, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.db-in",
+   "title": "DB_IN and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["DB_IN", "LTC6994-2.IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "v.node.ltc6994-2-div",
+   "title": "LTC6994-2.DIV: divider, 929.3 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LTC6994-2.DIV"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.8722, "nom": 0.9293, "max": 0.9615, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and VDD 3.3 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   },
+   "note": "Source resistance 281.6 kohm: a 10 Mohm meter reads about 903.9 mV. The lower limit allows for it."
+  },
+  {
+   "id": "f.rise",
+   "title": "Delay of the rising edge",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply a pulse of 100 ms at VDD level."],
+   "measure": {"quantity": "time", "nets": ["DB_IN", "DB_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 19.2, "nom": 19.9, "max": 20.6, "unit": "ms"},
+   "basis": {"kind": "calculated", "text": "4096 x 243 kohm / 50 kohm x 1 us. Limits: IC and 1 % resistor."}
+  },
+  {
+   "id": "f.fall",
+   "title": "Delay of the falling edge",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["The same pulse."],
+   "measure": {"quantity": "time", "nets": ["DB_IN", "DB_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 19.2, "nom": 19.9, "max": 20.6, "unit": "ms"},
+   "basis": {"kind": "calculated", "text": "As above."}
+  },
+  {
+   "id": "f.debounce",
+   "title": "Short pulses do not pass",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply pulses of 10 ms with pauses of 100 ms."],
+   "measure": {"quantity": "logic", "nets": ["DB_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "DB_OUT does not change.",
+   "basis": {"kind": "block-notes", "text": "A pulse shorter than the delay never reaches DB_OUT."}
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "SENS_NTC_4CH",
+ "family": "Chinmay_SENSOR",
+ "description": "Four thermistor inputs for 10k NTC sensors with precision pull-ups and RC filters, for any ADC. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDDA": {"min": 2.7, "nom": 3.3, "max": 5.25, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.ntc-out1",
+   "title": "NTC_OUT1 and 3 more to VDDA: 11 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["NTC_OUT1", "NTC_OUT2", "NTC_OUT3", "NTC_OUT4"], "reference": "VDDA", "instrument": "multimeter"},
+   "limits": {"min": 10450, "nom": 11000, "max": 11550, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included."}
+  },
+  {
+   "id": "z.res.ntc-t1",
+   "title": "NTC_T1 and 3 more to VDDA: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["NTC_T1", "NTC_T2", "NTC_T3", "NTC_T4"], "reference": "VDDA", "instrument": "multimeter"},
+   "limits": {"min": 9500, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included."}
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["NTC_OUT1", "NTC_OUT2", "NTC_OUT3", "NTC_OUT4", "NTC_T1", "NTC_T2", "NTC_T3", "NTC_T4"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.7, "nom": 3.3, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.ntc-out1",
+   "title": "NTC_OUT1 and 7 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {
+    "quantity": "voltage",
+    "nets": ["NTC_OUT1", "NTC_OUT2", "NTC_OUT3", "NTC_OUT4", "NTC_T1", "NTC_T2", "NTC_T3", "NTC_T4"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDDA 3.3 V."}
+  },
+  {
+   "id": "f.mid",
+   "title": "Reading with 10 kohm",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect a 10 kohm 0.1 % resistor from each sensor input to GND.", "Read each output with the ADC, or with a 10 Mohm meter."],
+   "measure": {"quantity": "voltage", "nets": ["NTC_OUT1", "NTC_OUT2", "NTC_OUT3", "NTC_OUT4"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VDDA", "min_pct": -50.3, "max_pct": -49.7, "min": 1.64, "max": 1.66},
+   "basis": {"kind": "calculated", "text": "Equal resistors give half of VDDA. The limits hold the resistors and 0.2 % of the meter."},
+   "note": "The same as an NTC at 25 C."
+  },
+  {
+   "id": "f.hot",
+   "title": "Reading with 1 kohm",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Same with 1 kohm 0.1 %."],
+   "measure": {"quantity": "voltage", "nets": ["NTC_OUT1", "NTC_OUT2", "NTC_OUT3", "NTC_OUT4"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VDDA", "min_pct": -91.2, "max_pct": -90.6, "min": 0.2904, "max": 0.3102},
+   "basis": {"kind": "calculated", "text": "1 / 11 of VDDA."},
+   "note": "About 90 C for a usual 10 kohm NTC."
+  },
+  {
+   "id": "f.short",
+   "title": "Reading with a short circuit",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the sensor input to GND."],
+   "measure": {"quantity": "voltage", "nets": ["NTC_OUT1", "NTC_OUT2", "NTC_OUT3", "NTC_OUT4"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 10, "unit": "mV"},
+   "basis": {"kind": "block-notes", "text": "A short circuit reads 0."}
+  },
+  {
+   "id": "f.cross-talk",
+   "title": "Channels do not disturb each other",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["10 kohm on all channels. Short one channel at a time.", "Read the change of the other three."],
+   "measure": {"quantity": "voltage change", "nets": ["NTC_OUT1", "NTC_OUT2", "NTC_OUT3", "NTC_OUT4"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 2, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "The channels share only VDDA and GND."}
+  },
+  {
+   "id": "f.filter",
+   "title": "Settling of the filter",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch NTC_T1 from open to 10 kohm.", "Measure the time from the edge at NTC_T1 until the change at NTC_OUT1 is 63 % done."],
+   "measure": {"quantity": "time", "nets": ["NTC_OUT1"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 0.45, "nom": 0.6, "max": 0.75, "unit": "ms"},
+   "basis": {"kind": "calculated", "text": "100 nF charged through 1 kohm and the 5 kohm of the divider: 0.6 ms."},
+   "note": "A 10x probe has 10 Mohm and does not change the result."
+  }
+ ]
+}

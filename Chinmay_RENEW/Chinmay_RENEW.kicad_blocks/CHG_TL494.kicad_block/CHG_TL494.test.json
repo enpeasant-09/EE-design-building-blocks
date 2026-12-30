@@ -1,0 +1,308 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "CHG_TL494",
+ "family": "Chinmay_RENEW",
+ "description": "Solar charger for 12 V batteries, 36-cell panel, 3.5 A: TL494 P-FET buck with panel-voltage, battery-voltage and current loops, TL431 reference, LM358. No single-source IC. Power ports PV_IN, CHG_OUT, PGND, GND are global: rename them per instance. Use with IDEAL_PFET on the output.",
+ "status": "draft",
+ "setup": ["Use an electronic load first. Put IDEAL_PFET between CHG_OUT and the battery."],
+ "hazards": ["Do not join PGND and GND outside the block: the current limit stops working.", "Panel voltage: 28 V at most."],
+ "model": {
+  "supplies": {
+   "PV_IN": {"min": 18, "nom": 21, "max": 28, "limit_ma": 600, "reference": "PGND"},
+   "CHG_OUT": {"min": 11, "nom": 12.8, "max": 14.4},
+   "TLC_VREF": {"min": 2.44, "nom": 2.495, "max": 2.55, "source": "block", "basis": "TL431 reference."},
+   "TLC_V5": {"min": 4.75, "nom": 5, "max": 5.25, "source": "block", "basis": "5 V reference of the TL494, 5 %."}
+  },
+  "skip": ["TLC_FB", "TLC_DTC", "TLC_CV_N", "TLC_CV_P", "TLC_MPP_N", "TLC_VOP", "TLC_TEMP", "TLC_DRV"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.pv-in",
+   "title": "PV_IN is not shorted to PGND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PV_IN"], "reference": "PGND", "instrument": "multimeter"},
+   "limits": {"min": 20, "max": 75710, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 72.1 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.chg-out",
+   "title": "CHG_OUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CHG_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "max": 61840, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 58.9 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.tlc-vref",
+   "title": "TLC_VREF is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TLC_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 28340, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 26.99 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.tlc-v5",
+   "title": "TLC_V5 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TLC_V5"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 29390, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 27.99 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.tlc-cv-n",
+   "title": "TLC_CV_N to TLC_VREF: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TLC_CV_N"], "reference": "TLC_VREF", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.tlc-cv-p",
+   "title": "TLC_CV_P and 1 more to GND: 10.2 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TLC_CV_P", "TLC_MPP_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5100, "nom": 10200, "max": 10710, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.tlc-drv",
+   "title": "TLC_DRV to PV_IN: 1.56 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TLC_DRV"], "reference": "PV_IN", "instrument": "multimeter"},
+   "limits": {"min": 780, "nom": 1560, "max": 1638, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.tlc-dtc",
+   "title": "TLC_DTC to GND: 22 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TLC_DTC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 11000, "nom": 22000, "max": 23100, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.tlc-temp",
+   "title": "TLC_TEMP to TLC_V5: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TLC_TEMP"], "reference": "TLC_V5", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.tlc-vop",
+   "title": "TLC_VOP to PV_IN: 3.3 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TLC_VOP"], "reference": "PV_IN", "instrument": "multimeter"},
+   "limits": {"min": 1650, "nom": 3300, "max": 3465, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TLC_CV_N", "TLC_DRV", "TLC_FB", "TLC_TEMP", "TLC_VOP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.shunt.10-mohm",
+   "title": "Sense resistor 10 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["GND", "PGND"]],
+    "parts": ["R 10mR (GND to PGND)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.0097, "nom": 0.01, "max": 0.0103, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part."}
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["CHG_OUT", "TLC_SW"]], "parts": ["L 22uH (CHG_OUT to TLC_SW)"], "instrument": "multimeter"},
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "v.rail.pv-in",
+   "title": "PV_IN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["PV_IN"], "reference": "PGND", "instrument": "multimeter"},
+   "limits": {"min": 18, "nom": 21, "max": 28, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.chg-out",
+   "title": "CHG_OUT voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CHG_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 11, "nom": 12.8, "max": 14.4, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.tlc-vref",
+   "title": "TLC_VREF voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TLC_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.44, "nom": 2.495, "max": 2.55, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "TL431 reference."}
+  },
+  {
+   "id": "v.rail.tlc-v5",
+   "title": "TLC_V5 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TLC_V5"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "5 V reference of the TL494, 5 %."}
+  },
+  {
+   "id": "v.node.lm358",
+   "title": "LM358.-: divider, 34.41 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LM358.-"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.02822, "nom": 0.03441, "max": 0.04061, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and TLC_VREF 2.495 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   }
+  },
+  {
+   "id": "f.charge-voltage",
+   "title": "Charge voltage",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["PV_IN at 21 V. Load 0.2 A, no battery, 1000 uF at the output."],
+   "measure": {"quantity": "voltage", "nets": ["CHG_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 14.1, "nom": 14.4, "max": 14.7, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "14.4 V. 2 % for the reference and the resistors."}
+  },
+  {
+   "id": "f.charge-current",
+   "title": "Charge current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Electronic load at CHG_OUT in constant-voltage mode, 12.8 V. PV_IN from a 24 V, 5 A supply."],
+   "measure": {"quantity": "current", "nets": ["CHG_OUT"], "instrument": "ammeter or electronic load"},
+   "limits": {"min": 3.2, "nom": 3.5, "max": 3.85, "unit": "A"},
+   "basis": {"kind": "calculated", "text": "2.495 V / 71.5k x 1k / 10 mohm. 10 % for the shunt and the offset."}
+  },
+  {
+   "id": "f.mpp",
+   "title": "Panel voltage under load",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Feed PV_IN from 21 V through 2 ohm, 25 W. Load as before."],
+   "measure": {
+    "quantity": "voltage",
+    "nets": ["PV_IN"],
+    "reference": "PGND",
+    "instrument": "bench supply with 2 ohm in series (or a solar simulator), electronic load"
+   },
+   "limits": {"min": 17.1, "nom": 17.6, "max": 18.1, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "2.495 V x (1 + 61.9k / 10.2k)."}
+  },
+  {
+   "id": "f.frequency",
+   "title": "Switching frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Charge with 2 A."],
+   "measure": {"quantity": "frequency", "nets": ["TLC_SW"], "reference": "PGND", "instrument": "oscilloscope"},
+   "limits": {"min": 125, "nom": 150, "max": 175, "unit": "kHz"},
+   "basis": {"kind": "block-notes", "text": "About 150 kHz."}
+  },
+  {
+   "id": "f.temperature",
+   "title": "Stops when hot",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Heat TH1 to 95 degC with a hot-air tool."],
+   "measure": {"quantity": "logic", "nets": ["TLC_TEMP", "CHG_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "expect": "The charge current falls to 0 and returns after cooling.",
+   "basis": {"kind": "block-notes", "text": "Stops at about 90 degC and restarts at about 80 degC."}
+  }
+ ]
+}

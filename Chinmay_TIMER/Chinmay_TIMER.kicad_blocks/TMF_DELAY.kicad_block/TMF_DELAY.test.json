@@ -1,0 +1,105 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMF_DELAY",
+ "family": "Chinmay_TIMER",
+ "description": "MOSFET edge delay and debouncer, about 18 ms. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 3, "nom": 3.3, "max": 5.5, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 181400, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 172.8 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.fd-in",
+   "title": "FD_IN to GND: 1 Mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FD_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 500500, "nom": 1001000, "max": 1051000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.fd-out",
+   "title": "FD_OUT to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FD_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.bss138-g",
+   "title": "BSS138.G and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BSS138.G", "FD_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.rise",
+   "title": "Delay of the rising edge",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply a pulse of 100 ms at VDD level."],
+   "measure": {"quantity": "time", "nets": ["FD_IN", "FD_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 14, "nom": 18, "max": 22, "unit": "ms"},
+   "basis": {"kind": "simulated", "text": "18 ms, with 20 % for the capacitor."}
+  },
+  {
+   "id": "f.fall",
+   "title": "Delay of the falling edge",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["The same pulse."],
+   "measure": {"quantity": "time", "nets": ["FD_IN", "FD_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 13, "nom": 17.5, "max": 23, "unit": "ms"},
+   "basis": {"kind": "simulated", "text": "16 to 19 ms, with 20 % for the capacitor."}
+  },
+  {
+   "id": "f.debounce",
+   "title": "Short pulses do not pass",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply pulses of 5 ms with pauses of 100 ms."],
+   "measure": {"quantity": "logic", "nets": ["FD_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "FD_OUT does not change.",
+   "basis": {"kind": "block-notes", "text": "A pulse shorter than the delay does not pass."}
+  }
+ ]
+}

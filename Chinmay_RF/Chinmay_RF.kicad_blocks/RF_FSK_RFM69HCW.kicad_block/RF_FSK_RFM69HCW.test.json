@@ -1,0 +1,197 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_FSK_RFM69HCW",
+ "family": "Chinmay_RF",
+ "description": "FSK/OOK transceiver RFM69HCW, 868/915 MHz. Power ports +3V3 and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"+3V3": {"min": 1.8, "nom": 3.3, "max": 3.6, "limit_ma": 200}}, "skip": ["FS_RESET"]},
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.fs-nss",
+   "title": "FS_NSS to +3V3: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FS_NSS"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.fs-reset",
+   "title": "FS_RESET to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FS_RESET"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["FS_DIO0", "FS_DIO1", "FS_DIO2", "FS_DIO3", "FS_DIO4", "FS_DIO5", "FS_MISO", "FS_MOSI", "FS_NSS", "FS_SCK"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["FS_ANT", "FS_RF"]], "parts": ["L 0R (FS_ANT to FS_RF)"], "instrument": "multimeter"},
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "z.trace.se-rf900-50s-380ps",
+   "title": "Trace impedance SE_RF900_50S_380ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["FS_ANT", "FS_RF"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm (100 ohm differential). 868/915 MHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-spi-50s-3ns",
+   "title": "Trace impedance SE_SPI_50S_3ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["FS_MISO", "FS_MOSI", "FS_NSS", "FS_SCK"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Up to 80 MHz, edge est. 3 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.8, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.fs-nss",
+   "title": "FS_NSS: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["FS_NSS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."}
+  },
+  {
+   "id": "f.version",
+   "title": "Version register",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["SPI mode 0, 1 MHz. Read register 0x10."],
+   "measure": {"quantity": "data", "nets": ["FS_MISO", "FS_MOSI", "FS_SCK", "FS_NSS"], "instrument": "logic analyser or host firmware"},
+   "expect": "Register 0x10 reads 0x24.",
+   "basis": {"kind": "data-sheet", "text": "The same value is in the RadioLib driver."}
+  },
+  {
+   "id": "f.irq",
+   "title": "FS_DIO0 reports a sent packet",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send packets at 1 per second."],
+   "measure": {"quantity": "logic", "nets": ["FS_DIO0"], "reference": "GND", "instrument": "logic analyser or host firmware"},
+   "expect": "FS_DIO0 goes high once for each packet.",
+   "basis": {"kind": "block-notes", "text": "FS_DIO0 is needed."}
+  },
+  {
+   "id": "f.power",
+   "title": "Output power",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set a constant carrier at the highest power. Use a cable and an attenuator, not an antenna."],
+   "measure": {"quantity": "RF power", "nets": ["FS_ANT"], "reference": "GND", "instrument": "spectrum analyser with 30 dB attenuator"},
+   "limits": {"min": 16, "nom": 20, "max": 21, "unit": "dBm"},
+   "basis": {"kind": "block-notes", "text": "Up to +20 dBm. Limits: loss of the line and the connector."},
+   "hazard": "Never transmit without an antenna or a 50 ohm load. Keep to the local band rules."
+  },
+  {
+   "id": "f.dip",
+   "title": "Supply voltage while transmitting",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Transmit at +20 dBm. Trigger on the falling edge of +3V3 close to the module and read the lowest value."],
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 1.8, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range in the notes."}
+  },
+  {
+   "id": "f.link",
+   "title": "Link to a second unit",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send 1000 packets to a second unit at 10 m distance. Read the RSSI and count the packets."],
+   "measure": {"quantity": "data", "instrument": "host firmware and a second unit"},
+   "expect": "At least 990 of 1000 packets arrive. The RSSI is above -60 dBm at +13 dBm.",
+   "basis": {"kind": "rule-of-thumb", "text": "A radio with a wrong antenna path loses 20 dB or more, and that shows here at once."}
+  },
+  {
+   "id": "f.antenna-match",
+   "title": "Return loss of the antenna",
+   "type": "functional",
+   "origin": "manual",
+   "state": "unpowered",
+   "steps": [
+    "Module supply off and the module side of L1 open. Measure S11 of the antenna at 868 or 915 MHz in the final housing.",
+    "Choose the matching parts until the limit is met."
+   ],
+   "measure": {"quantity": "return loss", "nets": ["FS_ANT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 8, "unit": "dB"},
+   "basis": {"kind": "rule-of-thumb", "text": "8 dB or more over the band. The notes ask for this measurement before the parts are chosen."}
+  }
+ ]
+}

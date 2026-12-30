@@ -1,0 +1,152 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMR_ONESHOT_74HC4538",
+ "family": "Chinmay_TIMER",
+ "description": "Dual one-shot 74HC4538: one ignores new triggers, one restarts. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 3, "nom": 3.3, "max": 6, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.dm-rst-n-a",
+   "title": "DM_RST_N_A and 1 more to VDD: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["DM_RST_N_A", "DM_RST_N_B"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.dm-trig-a",
+   "title": "DM_TRIG_A and 1 more to GND: 101 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["DM_TRIG_A", "DM_TRIG_B"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50500, "nom": 101000, "max": 106000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["DM_Q_A", "DM_Q_B", "DM_Q_N_A", "DM_Q_N_B", "DM_RST_N_A", "DM_RST_N_B"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.74hc4538-clkp",
+   "title": "74HC4538.Clk+ and 3 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["74HC4538.Clk+", "74HC4538.Clk+#2", "DM_TRIG_A", "DM_TRIG_B"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "v.node.74hc4538-rxcx",
+   "title": "74HC4538.RxCx and 3 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["74HC4538.RxCx", "74HC4538.RxCx#2", "DM_RST_N_A", "DM_RST_N_B"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "f.pulse-a",
+   "title": "Pulse of channel A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Trigger every 100 ms."],
+   "measure": {"quantity": "time", "nets": ["DM_TRIG_A", "DM_Q_A"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 8.3, "nom": 10, "max": 11.8, "unit": "ms"},
+   "basis": {"kind": "calculated", "text": "0.7 x R x C, with 18 % for the X7R capacitor and the IC."}
+  },
+  {
+   "id": "f.pulse-b",
+   "title": "Pulse of channel B",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Trigger every 100 ms."],
+   "measure": {"quantity": "time", "nets": ["DM_TRIG_B", "DM_Q_B"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 8.3, "nom": 10, "max": 11.8, "unit": "ms"},
+   "basis": {"kind": "calculated", "text": "0.7 x R x C, with 18 % for the X7R capacitor and the IC."}
+  },
+  {
+   "id": "f.ignore",
+   "title": "Channel A ignores new triggers",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Trigger every 6 ms. The pulse length must not change."],
+   "measure": {"quantity": "time", "nets": ["DM_Q_A"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 8.3, "nom": 10, "max": 11.8, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  },
+  {
+   "id": "f.restart",
+   "title": "Channel B restarts",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Trigger every 6 ms, then stop."],
+   "measure": {"quantity": "logic", "nets": ["DM_Q_B"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "DM_Q_B stays high. It goes low about 10 ms after the last trigger.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  },
+  {
+   "id": "f.reset",
+   "title": "Reset ends the pulse",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull the reset inputs low during a pulse."],
+   "measure": {"quantity": "logic", "nets": ["DM_RST_N_A", "DM_RST_N_B", "DM_Q_A", "DM_Q_B"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "Both outputs go low at once.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  }
+ ]
+}

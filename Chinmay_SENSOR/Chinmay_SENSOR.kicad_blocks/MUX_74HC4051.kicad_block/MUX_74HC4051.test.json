@@ -1,0 +1,139 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "MUX_74HC4051",
+ "family": "Chinmay_SENSOR",
+ "description": "Eight analog or digital signals on one pin: 8-channel multiplexer, SOIC-16 from many makers. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["No negative supply: the 0R link holds MUX_VEE at GND."],
+ "model": {
+  "supplies": {"VDD": {"min": 2, "nom": 3.3, "max": 6, "limit_ma": 20}},
+  "skip": ["MUX_A0", "MUX_A1", "MUX_A2", "MUX_A3", "MUX_A4", "MUX_A5", "MUX_A6", "MUX_A7", "MUX_COM"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.mux-en-n",
+   "title": "MUX_EN_N to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MUX_EN_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["MUX_A0", "MUX_A1", "MUX_A2", "MUX_A3", "MUX_A4", "MUX_A5", "MUX_A6", "MUX_A7", "MUX_COM", "MUX_S0", "MUX_S1", "MUX_S2"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "nom": 3.3, "max": 6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.mux-en-n",
+   "title": "MUX_EN_N and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["MUX_EN_N", "MUX_VEE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.select",
+   "title": "Channel selection",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Connect 100 kohm from MUX_COM to GND.",
+    "For each of the 8 codes connect each input to VDD in turn, 64 cases. The other inputs stay at GND through 10 kohm."
+   ],
+   "measure": {
+    "quantity": "logic",
+    "nets": ["MUX_A0", "MUX_A1", "MUX_A2", "MUX_A3", "MUX_A4", "MUX_A5", "MUX_A6", "MUX_A7", "MUX_COM"],
+    "reference": "GND",
+    "instrument": "multimeter or host firmware"
+   },
+   "expect": "MUX_COM is at VDD only for the channel that MUX_S2, MUX_S1 and MUX_S0 name as a binary number.",
+   "basis": {"kind": "block-notes", "text": "MUX_S2, S1 and S0 choose the channel."}
+  },
+  {
+   "id": "f.on-resistance",
+   "title": "Resistance of a closed channel",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "VDD = 5.0 V. Choose the channel and feed 1 mA into it. MUX_COM to GND.",
+    "Resistance = voltage at the input divided by 1 mA. Repeat for all channels."
+   ],
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["MUX_A0", "MUX_A1", "MUX_A2", "MUX_A3", "MUX_A4", "MUX_A5", "MUX_A6", "MUX_A7"],
+    "reference": "MUX_COM",
+    "instrument": "multimeter"
+   },
+   "limits": {"nom": 80, "max": 180, "unit": "ohm"},
+   "basis": {"kind": "block-notes", "text": "About 80 ohm at 4.5 V. The upper limit is the usual maximum of 74HC4051 parts at 4.5 V, not looked up again."},
+   "note": "It is higher at 3.3 V."
+  },
+  {
+   "id": "f.disable",
+   "title": "All channels off",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["MUX_EN_N high, all inputs at VDD, 100 kohm from MUX_COM to GND."],
+   "measure": {"quantity": "voltage", "nets": ["MUX_COM"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 20, "unit": "mV"},
+   "basis": {"kind": "calculated", "text": "0.2 uA of leakage in 100 kohm. The leakage is an estimate."}
+  },
+  {
+   "id": "f.settling",
+   "title": "Settling after a change of channel",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["One input at VDD, the next at GND, both driven directly. Switch between them.", "Measure at MUX_COM until it is within 1 % of the new value."],
+   "measure": {"quantity": "time", "nets": ["MUX_COM"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 1, "unit": "us"},
+   "basis": {"kind": "rule-of-thumb", "text": "A few hundred ohm into a 10x probe. An ADC input and a source with a filter take longer."}
+  }
+ ]
+}

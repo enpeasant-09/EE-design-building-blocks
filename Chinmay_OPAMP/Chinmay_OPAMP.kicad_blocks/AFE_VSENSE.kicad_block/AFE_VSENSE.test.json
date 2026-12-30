@@ -1,0 +1,104 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_VSENSE",
+ "family": "Chinmay_OPAMP",
+ "description": "DC voltage input 0-60 V to 0-2.4 V: divider, RC filter, clamp and zero-drift buffer. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDDA": {"min": 3.0, "nom": 3.3, "max": 5.5, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.vs-in",
+   "title": "VS_IN to GND: 979 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VS_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 489600, "nom": 979200, "max": 1028000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VS_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.gain",
+   "title": "Output at 24.00 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 24.00 V to VS_IN."],
+   "measure": {"quantity": "voltage", "nets": ["VS_OUT"], "reference": "GND", "instrument": "precision voltage source and multimeter"},
+   "limits": {"min": 0.94, "nom": 0.96, "max": 0.98, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "Gain 0.0400 with 2 % for three 1 % resistors."}
+  },
+  {
+   "id": "f.zero",
+   "title": "Output at 0 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect VS_IN to GND."],
+   "measure": {"quantity": "voltage", "nets": ["VS_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 5, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "Lowest output level of the buffer."}
+  },
+  {
+   "id": "f.overrange",
+   "title": "Overvoltage",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 100 V to VS_IN with a limit of 1 mA for 10 s. The block must work normally afterwards."],
+   "measure": {"quantity": "voltage", "nets": ["VS_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VDDA", "max_pct": 1, "max": 3.333},
+   "basis": {"kind": "block-notes", "text": "The clamp steers less than 0.1 mA into VDDA."},
+   "hazard": "100 V DC. Do not touch the input."
+  },
+  {
+   "id": "f.bandwidth",
+   "title": "Corner frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply a small sine to VS_IN. Read the output at a low frequency.", "Raise the frequency until the output is 0.707 of that."],
+   "measure": {"quantity": "frequency", "nets": ["VS_OUT"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"min": 0.336, "nom": 0.42, "max": 0.504, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "420 Hz in the notes."}
+  }
+ ]
+}

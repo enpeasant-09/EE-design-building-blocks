@@ -1,0 +1,93 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_LPF4",
+ "family": "Chinmay_OPAMP",
+ "description": "4th-order Butterworth low-pass 1 kHz, unity gain Sallen-Key, dual op amp, anti-alias filter. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDDA": {"min": 3.0, "nom": 3.3, "max": 5.5, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LP_IN", "LP_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.dc-gain",
+   "title": "DC gain",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 1.650 V to LP_IN."],
+   "measure": {"quantity": "voltage", "nets": ["LP_OUT"], "reference": "GND", "instrument": "precision voltage source and multimeter"},
+   "limits": {"min": 1.64, "nom": 1.65, "max": 1.66, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "Gain 1, plus the offset of two op amps."}
+  },
+  {
+   "id": "f.bandwidth",
+   "title": "Corner frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Apply a small sine to LP_IN (0.5 V peak to peak around half supply). Read the output at a low frequency.",
+    "Raise the frequency until the output is 0.707 of that."
+   ],
+   "measure": {"quantity": "frequency", "nets": ["LP_OUT"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"min": 0.93, "nom": 1.0, "max": 1.07, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "Butterworth corner. Capacitors of 5 % move it by up to 5 %."}
+  },
+  {
+   "id": "f.stop-band",
+   "title": "Attenuation at 10 kHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 2 V peak to peak at 10 kHz, around half supply."],
+   "measure": {"quantity": "attenuation", "nets": ["LP_OUT"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"min": 65, "nom": 80, "unit": "dB"},
+   "basis": {"kind": "block-notes", "text": "About 80 dB in the notes. The noise of the oscilloscope limits the reading."}
+  },
+  {
+   "id": "f.flatness",
+   "title": "Peaking below 800 Hz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Sweep from 20 Hz to 800 Hz."],
+   "measure": {"quantity": "gain", "nets": ["LP_OUT"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"min": -2.5, "nom": 0, "max": 0.4, "unit": "dB"},
+   "basis": {"kind": "calculated", "text": "A Butterworth filter has no peak and loses 0.7 dB at 800 Hz. A peak means swapped capacitors."}
+  }
+ ]
+}

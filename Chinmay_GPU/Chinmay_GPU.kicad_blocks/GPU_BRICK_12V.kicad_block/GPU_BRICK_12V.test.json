@@ -1,0 +1,187 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "GPU_BRICK_12V",
+ "family": "Chinmay_GPU",
+ "description": "Isolated 48 V to 12 V 600 W quarter-brick supply for one GPU. Supply ports and GND are global nets: rename them per instance.",
+ "status": "draft",
+ "hazards": ["48 V to 60 V at high current. Fuse the input.", "Up to 50 A at 12 V: a short circuit can start a fire."],
+ "model": {
+  "supplies": {
+   "BK_48V": {"min": 44, "nom": 48, "max": 60, "limit_ma": 1000, "reference": "BK_48V_RTN"},
+   "+3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 50},
+   "BK_12V": {"min": 11.64, "nom": 12, "max": 12.36, "source": "block", "basis": "Fixed output of the brick with the trim pin open, 3 %."}
+  },
+  "skip": ["BK_ONOFF", "BK_TRIM", "BK_LEDK"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.bk-48v",
+   "title": "BK_48V is not shorted to BK_48V_RTN",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BK_48V"], "reference": "BK_48V_RTN", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.bk-12v",
+   "title": "BK_12V is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BK_12V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.bk-en",
+   "title": "BK_EN to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BK_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BK_48V_RTN", "BK_LEDK", "BK_ONOFF", "BK_TRIM"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.bk-48v",
+   "title": "BK_48V voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BK_48V"], "reference": "BK_48V_RTN", "instrument": "multimeter"},
+   "limits": {"min": 44, "nom": 48, "max": 60, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.bk-12v",
+   "title": "BK_12V voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BK_12V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 11.64, "nom": 12, "max": 12.36, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Fixed output of the brick with the trim pin open, 3 %."}
+  },
+  {
+   "id": "v.node.bk-en",
+   "title": "BK_EN and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BK_EN", "BSS138.G"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.off",
+   "title": "Off while BK_EN is low",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["BK_48V on, BK_EN low, 1 kohm at BK_12V."],
+   "measure": {"quantity": "voltage", "nets": ["BK_12V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "BK_EN high turns the brick on."}
+  },
+  {
+   "id": "f.load",
+   "title": "Output at 10 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load 10 A. Then raise it in steps to the planned current with the fan running."],
+   "measure": {"quantity": "voltage", "nets": ["BK_12V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 11.64, "nom": 12, "max": 12.36, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "12 V, 50 A."},
+   "hazard": "600 W. Use thick, short cables and check their temperature."
+  },
+  {
+   "id": "f.ripple",
+   "title": "Output ripple at 10 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["20 MHz bandwidth, ground spring."],
+   "measure": {"quantity": "voltage ripple, peak to peak", "nets": ["BK_12V"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 120, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "1 % of the output."}
+  },
+  {
+   "id": "f.start",
+   "title": "Input voltage where it starts",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Raise BK_48V slowly, BK_EN high."],
+   "measure": {"quantity": "voltage", "nets": ["BK_48V"], "reference": "BK_48V_RTN", "instrument": "multimeter"},
+   "limits": {"min": 40, "nom": 43, "max": 44, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Starts at about 43 V."}
+  },
+  {
+   "id": "f.isolation",
+   "title": "No DC path between the sides",
+   "type": "functional",
+   "origin": "manual",
+   "state": "unpowered",
+   "steps": ["Nothing connected. Read with the multimeter."],
+   "measure": {"quantity": "resistance", "nets": ["BK_48V_RTN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 10, "unit": "Mohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Only capacitors connect the two grounds."}
+  },
+  {
+   "id": "f.thermal",
+   "title": "Base plate temperature",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Planned load and airflow for 15 minutes. Subtract the room temperature."],
+   "measure": {"quantity": "temperature", "nets": ["BK_12V"], "instrument": "thermocouple"},
+   "limits": {"max": 60, "unit": "K"},
+   "basis": {"kind": "rule-of-thumb", "text": "25 W of heat at full load."}
+  }
+ ]
+}

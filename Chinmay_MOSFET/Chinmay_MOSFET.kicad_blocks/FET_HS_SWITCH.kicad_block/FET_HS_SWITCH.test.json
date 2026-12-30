@@ -1,0 +1,111 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FET_HS_SWITCH",
+ "family": "Chinmay_MOSFET",
+ "description": "High-side P-MOSFET load switch with soft start and logic enable, 5-20 V 2 A. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "model": {"supplies": {"HS_VIN": {"min": 5, "nom": 12, "max": 20, "limit_ma": 100}, "HS_VOUT": {}}},
+ "tests": [
+  {
+   "id": "z.rail.hs-vin",
+   "title": "HS_VIN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HS_VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.hs-vout",
+   "title": "HS_VOUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HS_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.hs-en",
+   "title": "HS_EN to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HS_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "v.rail.hs-vin",
+   "title": "HS_VIN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["HS_VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5, "nom": 12, "max": 20, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.2n7002-g",
+   "title": "2N7002.G and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["2N7002.G", "HS_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.on",
+   "title": "Output at 1 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["HS_EN at 3.3 V, load 1 A."],
+   "measure": {"quantity": "voltage", "nets": ["HS_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "HS_VIN", "min_pct": -1.5, "max_pct": 0, "nom": 12, "min": 11.82, "max": 12},
+   "basis": {"kind": "calculated", "text": "P-MOSFET with about 50 mohm."}
+  },
+  {
+   "id": "f.off",
+   "title": "Off when HS_EN floats",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Leave HS_EN open. Load 10 kohm."],
+   "measure": {"quantity": "voltage", "nets": ["HS_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 0.1, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Off by default."}
+  },
+  {
+   "id": "f.soft-start",
+   "title": "Slope of the output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["12 V in, 100 uF at the output. Switch HS_EN on."],
+   "measure": {"quantity": "slew rate", "nets": ["HS_VOUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 7, "nom": 13, "max": 22, "unit": "V/ms"},
+   "basis": {"kind": "simulated", "text": "13 V/ms in simulation."}
+  },
+  {
+   "id": "f.hot-plug",
+   "title": "No pulse at plug-in",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["HS_EN low. Switch HS_VIN on with a fast edge. Read the peak at HS_VOUT with 1 kohm."],
+   "measure": {"quantity": "voltage", "nets": ["HS_VOUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 0.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "The capacitor at the gate keeps the switch off."}
+  }
+ ]
+}

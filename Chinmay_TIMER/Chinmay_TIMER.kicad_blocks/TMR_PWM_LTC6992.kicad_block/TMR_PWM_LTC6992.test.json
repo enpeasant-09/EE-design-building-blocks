@@ -1,0 +1,130 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMR_PWM_LTC6992",
+ "family": "Chinmay_TIMER",
+ "description": "Voltage-controlled PWM generator, 25 kHz, 0-1 V control. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 2.25, "nom": 3.3, "max": 5.5, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 1.158 Mohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.pw-mod",
+   "title": "PW_MOD to GND: 1.01 Mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PW_MOD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 505000, "nom": 1010000, "max": 1060000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PW_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.25, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.ltc6992-1-div",
+   "title": "LTC6992-1.DIV: divider, 518.7 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LTC6992-1.DIV"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.4895, "nom": 0.5187, "max": 0.5401, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and VDD 3.3 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   },
+   "note": "Source resistance 153.4 kohm: a 10 Mohm meter reads about 510.8 mV. The lower limit allows for it."
+  },
+  {
+   "id": "v.node.ltc6992-1-mod",
+   "title": "LTC6992-1.MOD and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LTC6992-1.MOD", "PW_MOD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.frequency",
+   "title": "Frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 0.500 V to PW_MOD."],
+   "measure": {"quantity": "frequency", "nets": ["PW_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 24.3, "nom": 25.2, "max": 26.1, "unit": "kHz"},
+   "basis": {"kind": "calculated", "text": "1 MHz x 50 kohm / (16 x 124 kohm). Limits: IC and 1 % resistor."}
+  },
+  {
+   "id": "f.duty-50",
+   "title": "Duty cycle at 0.5 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 0.500 V to PW_MOD."],
+   "measure": {"quantity": "duty cycle", "nets": ["PW_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 46, "nom": 50, "max": 54, "unit": "%"},
+   "basis": {"kind": "calculated", "text": "(V - 0.1 V) / 0.8 V."}
+  },
+  {
+   "id": "f.duty-25",
+   "title": "Duty cycle at 0.3 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 0.300 V."],
+   "measure": {"quantity": "duty cycle", "nets": ["PW_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 21, "nom": 25, "max": 29, "unit": "%"},
+   "basis": {"kind": "calculated", "text": "(V - 0.1 V) / 0.8 V."}
+  },
+  {
+   "id": "f.off",
+   "title": "PW_MOD open",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Leave PW_MOD open."],
+   "measure": {"quantity": "logic", "nets": ["PW_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "PW_OUT is low.",
+   "basis": {"kind": "block-notes", "text": "Open means 0 %."}
+  }
+ ]
+}

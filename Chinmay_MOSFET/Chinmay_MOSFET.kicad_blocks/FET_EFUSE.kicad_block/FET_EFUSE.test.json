@@ -1,0 +1,138 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FET_EFUSE",
+ "family": "Chinmay_MOSFET",
+ "description": "Resettable electronic fuse with P-MOSFET, transistor current sense and latch, about 1.9 A, 6-16 V. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "model": {"supplies": {"EF_VIN": {"min": 6, "nom": 12, "max": 16, "limit_ma": 3000}, "EF_VOUT": {}}},
+ "tests": [
+  {
+   "id": "z.rail.ef-vin",
+   "title": "EF_VIN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["EF_VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.ef-vout",
+   "title": "EF_VOUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["EF_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.ef-en",
+   "title": "EF_EN to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["EF_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.shunt.330-mohm",
+   "title": "Sense resistor 330 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["AO3401A.S", "EF_VIN"]],
+    "parts": ["R 0.33R 1W (AO3401A.S to EF_VIN)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.3201, "nom": 0.33, "max": 0.3399, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part."}
+  },
+  {
+   "id": "v.rail.ef-vin",
+   "title": "EF_VIN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["EF_VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 6, "nom": 12, "max": 16, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.2n7002-g",
+   "title": "2N7002.G and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["2N7002.G", "EF_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.on",
+   "title": "Output with EF_EN high",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Drive EF_EN high (3.3 V). Load with 1 A."],
+   "measure": {"quantity": "voltage", "nets": ["EF_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "EF_VIN", "min_pct": -6, "max_pct": 0, "nom": 12, "min": 11.28, "max": 12},
+   "basis": {"kind": "calculated", "text": "0.33 ohm sense resistor and the MOSFET at 1 A: about 0.4 V."}
+  },
+  {
+   "id": "f.trip",
+   "title": "Trip current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Raise the load in steps of 50 mA until the output switches off."],
+   "measure": {"quantity": "current", "nets": ["EF_VOUT"], "instrument": "electronic load"},
+   "limits": {"min": 1.5, "nom": 1.9, "max": 2.2, "unit": "A"},
+   "basis": {"kind": "block-notes", "text": "0.63 V / 0.33 ohm. Range over parts in the notes."}
+  },
+  {
+   "id": "f.latch",
+   "title": "Stays off after a trip",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Remove the load after the trip. Toggle EF_EN."],
+   "measure": {"quantity": "voltage", "nets": ["EF_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 0.2, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Only removing EF_VIN for a second resets the latch."}
+  },
+  {
+   "id": "f.short",
+   "title": "Short circuit",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Short EF_VOUT with a MOSFET or relay. Measure the length of the current pulse with a current probe."],
+   "measure": {"quantity": "time", "nets": ["EF_VOUT"], "reference": "GND", "instrument": "oscilloscope with a current probe"},
+   "limits": {"nom": 20, "max": 60, "unit": "us"},
+   "basis": {"kind": "simulated", "text": "Off after about 20 us in simulation."},
+   "hazard": "Large current pulse. Put 1000 uF at EF_VIN and use short wires."
+  },
+  {
+   "id": "f.start",
+   "title": "Start into 47 uF",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect 47 uF and 0.5 A. Switch EF_EN on."],
+   "measure": {"quantity": "voltage", "nets": ["EF_VOUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"unit": "V", "relative_to": "EF_VIN", "min_pct": -6, "max_pct": 0, "nom": 12, "min": 11.28, "max": 12},
+   "basis": {"kind": "block-notes", "text": "Load plus charging current must stay below 1.4 A, so the fuse must not trip."}
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_ANT_MATCH",
+ "family": "Chinmay_RF",
+ "description": "Pi matching network with U.FL connector and low-capacitance ESD diode. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "setup": ["Calibrate the network analyser at the end of its cables. Solder short coaxial leads to the ports, or use the connector."],
+ "model": {"supplies": {}},
+ "tests": [
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["MA_ANT", "MA_RF"]], "parts": ["L 0R (MA_ANT to MA_RF)"], "instrument": "multimeter"},
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "z.trace.se-rf3g-50s-120ps",
+   "title": "Trace impedance SE_RF3G_50S_120ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["MA_ANT", "MA_RF"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Up to 3 GHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "f.line",
+   "title": "Loss of the path with L1 = 0R",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["L1 = 0R, C1 and C2 not fitted. Measure S21 at your band. Enter the loss as a positive value."],
+   "measure": {"quantity": "insertion loss", "nets": ["MA_RF", "MA_ANT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"nom": 0.2, "max": 0.6, "unit": "dB"},
+   "basis": {"kind": "rule-of-thumb", "text": "A short 50 ohm line with an ESD diode of 0.4 pF."}
+  },
+  {
+   "id": "f.antenna",
+   "title": "Return loss with the antenna",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the antenna in the final housing. Measure S11 at MA_RF over the whole band.", "Choose C1, L1 and C2, and measure again."],
+   "measure": {"quantity": "return loss", "nets": ["MA_RF"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 10, "unit": "dB"},
+   "basis": {"kind": "rule-of-thumb", "text": "10 dB over the whole band."}
+  }
+ ]
+}

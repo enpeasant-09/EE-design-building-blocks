@@ -1,0 +1,247 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "ETH_PHY_DP83825I",
+ "family": "Chinmay_ETH_PHY",
+ "description": "Texas Instruments DP83825I ultra-small low-power 10/100 RMII Ethernet PHY, WQFN-24 3x3 0.4 mm pitch (leader/follower RMII). 25 MHz crystal (leader) giving 50 MHz out, RBIAS 6.49k, decoupling. MDI as labels for a magnetics block.",
+ "status": "draft",
+ "setup": ["The block has no magnetics. Test it together with a jack block and a MAC."],
+ "model": {"supplies": {"VDD33": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 150}, "VDDIO": {"min": 1.71, "nom": 3.3, "max": 3.465, "limit_ma": 50}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd33",
+   "title": "VDD33 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD33"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vddio",
+   "title": "VDDIO is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDIO"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.mdio",
+   "title": "MDIO to VDDIO: 2.2 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MDIO"], "reference": "VDDIO", "instrument": "multimeter"},
+   "limits": {"min": 1100, "nom": 2200, "max": 2310, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.rbias",
+   "title": "RBIAS to GND: 6.49 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["RBIAS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3245, "nom": 6490, "max": 6814, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "LED0",
+     "MDC",
+     "MDIO",
+     "MDI_RDM",
+     "MDI_RDP",
+     "MDI_TDM",
+     "MDI_TDP",
+     "PHY_INT_N",
+     "PHY_RST_N",
+     "RMII_CRS_DV",
+     "RMII_REF_CLK",
+     "RMII_RXD0",
+     "RMII_RXD1",
+     "RMII_RX_ER",
+     "RMII_TXD0",
+     "RMII_TXD1",
+     "RMII_TX_EN",
+     "XIN",
+     "XOUT"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["MDI_RDP", "MDI_RDM"], ["MDI_TDP", "MDI_TDM"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-eth100-100d-3ns",
+   "title": "Trace impedance DIFF_ETH100_100D_3ns: 100 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["MDI_RDM", "MDI_RDP", "MDI_TDM", "MDI_TDP"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 90, "nom": 100, "max": 110, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (100 ohm: TI DP83825I and Microchip KSZ8081 layout notes. 100BASE-TX edge 3 to 5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-mdio-50s-10ns",
+   "title": "Trace impedance SE_MDIO_50S_10ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["MDC", "MDIO"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm: TI DP83867 data sheet. Edge est.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-rmii-50s-1ns",
+   "title": "Trace impedance SE_RMII_50S_1ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["RMII_CRS_DV", "RMII_REF_CLK", "RMII_RXD0", "RMII_RXD1", "RMII_RX_ER", "RMII_TXD0", "RMII_TXD1", "RMII_TX_EN"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm: TI DP83825I data sheet. Edge 1 ns is the fastest that RMII allows.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdd33",
+   "title": "VDD33 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD33"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vddio",
+   "title": "VDDIO voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDIO"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.71, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.mdio",
+   "title": "MDIO: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["MDIO"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDDIO 3.3 V."},
+   "note": "With the pin released: U DP83825I."
+  },
+  {
+   "id": "f.reference-clock",
+   "title": "RMII_REF_CLK output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold the reset high. Read the clock with a counter."],
+   "measure": {"quantity": "frequency", "nets": ["RMII_REF_CLK"], "reference": "GND", "instrument": "frequency counter"},
+   "limits": {"min": 49995.0, "nom": 50000, "max": 50005.0, "unit": "kHz"},
+   "basis": {"kind": "data-sheet", "text": "100 ppm: the Ethernet limit."},
+   "note": "Do not probe XIN or XOUT."
+  },
+  {
+   "id": "f.phy-id",
+   "title": "PHY identifier",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read registers 2 and 3 over MDIO. Try all 32 addresses. Write down the address."],
+   "measure": {"quantity": "data", "nets": ["MDC", "MDIO"], "instrument": "host firmware"},
+   "expect": "0x2000 and 0xA150 to 0xA15F",
+   "basis": {"kind": "data-sheet", "text": "The same ID as in the Linux driver. The last digit is the revision."}
+  },
+  {
+   "id": "f.reset",
+   "title": "Reset",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Write a different value to register 0.", "Pull PHY_RST_N low for 1 ms, release it, wait 100 ms. Read register 0."],
+   "measure": {"quantity": "data", "nets": ["PHY_RST_N", "MDIO"], "instrument": "host firmware"},
+   "expect": "Register 0 returns to its start value.",
+   "basis": {"kind": "data-sheet", "text": "IEEE 802.3 register map."}
+  },
+  {
+   "id": "f.link",
+   "title": "Link at 100 Mbit/s",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the magnetics, the jack and a switch.", "Read the link bit of register 1 twice."],
+   "measure": {"quantity": "data", "nets": ["MDI_TDP", "MDI_RDP"], "instrument": "link partner"},
+   "expect": "Link up in less than 5 s, 100 Mbit/s full duplex.",
+   "basis": {"kind": "data-sheet", "text": "Auto-negotiation."}
+  },
+  {
+   "id": "f.packets",
+   "title": "Packet errors",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send 1 million packets of 1500 byte in each direction, over 1 m and over 100 m of cable.", "Read the CRC error counters."],
+   "measure": {"quantity": "data", "nets": ["MDI_TDP", "MDI_RDP"], "instrument": "link partner"},
+   "limits": {"nom": 0, "max": 1, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "At most one error in a million packets."}
+  }
+ ]
+}

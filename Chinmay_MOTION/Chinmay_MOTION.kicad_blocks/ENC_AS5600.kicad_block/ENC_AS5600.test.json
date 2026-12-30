@@ -1,0 +1,153 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "ENC_AS5600",
+ "family": "Chinmay_MOTION",
+ "description": "Magnetic angle sensor, 12 bit over one turn, I2C and analog or PWM output, for motor shafts and knobs. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": [
+  "The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD.",
+  "Magnet: 6 mm disc, magnetised across the diameter, 0.5 to 3 mm above the package."
+ ],
+ "model": {"supplies": {"VDD": {"min": 3.0, "nom": 3.3, "max": 3.6, "limit_ma": 30}}, "skip": ["ENC_OUT"]},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.enc-dir",
+   "title": "ENC_DIR to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ENC_DIR"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ENC_OUT", "ENC_SCL", "ENC_SDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.enc-dir",
+   "title": "ENC_DIR: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ENC_DIR"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.address",
+   "title": "Answers at 0x36",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the I2C bus at 100 kHz from 0x08 to 0x77."],
+   "measure": {"quantity": "data", "nets": ["ENC_SDA", "ENC_SCL"], "instrument": "logic analyser or host firmware"},
+   "expect": "The device answers at the 7-bit address 0x36.",
+   "basis": {"kind": "block-notes", "text": "Fixed address."},
+   "note": "The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD."
+  },
+  {
+   "id": "f.magnet",
+   "title": "Magnet is found",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Put the magnet in its final place. Read register 0x0B."],
+   "measure": {"quantity": "data", "nets": ["ENC_SDA", "ENC_SCL"], "instrument": "host firmware"},
+   "expect": "Register 0x0B: bit 5 (magnet detected) is 1, bit 4 (too weak) is 0 and bit 3 (too strong) is 0.",
+   "basis": {"kind": "data-sheet", "text": "Status register of the AS5600."},
+   "note": "Without a magnet bit 5 is 0."
+  },
+  {
+   "id": "f.one-turn",
+   "title": "Angle over one turn",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Turn the shaft slowly by one turn and record the raw angle."],
+   "measure": {"quantity": "data", "nets": ["ENC_SDA", "ENC_SCL"], "instrument": "host firmware"},
+   "expect": "The angle in registers 0x0C and 0x0D runs once through 0 to 4095 without jumps or missing parts.",
+   "basis": {"kind": "block-notes", "text": "4096 steps per turn."}
+  },
+  {
+   "id": "f.linearity",
+   "title": "Largest angle error",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Compare the reading with a reference at 12 positions of one turn, for example the steps of a stepper motor."],
+   "measure": {"quantity": "angle", "instrument": "host firmware and a reference"},
+   "limits": {"min": -2, "nom": 0, "max": 2, "unit": "deg"},
+   "basis": {"kind": "rule-of-thumb", "text": "Most of the error comes from a magnet that is not centred."}
+  },
+  {
+   "id": "f.direction",
+   "title": "Direction pin",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Turn the shaft clockwise with ENC_DIR open, then connected to VDD."],
+   "measure": {"quantity": "data", "nets": ["ENC_DIR"], "instrument": "host firmware"},
+   "expect": "Clockwise rotation, seen from above, counts up with ENC_DIR low and down with ENC_DIR high.",
+   "basis": {"kind": "block-notes", "text": "The pull-down selects \"up\" for clockwise."}
+  },
+  {
+   "id": "f.analog",
+   "title": "Analog output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Default setting of the output. Turn the shaft until the raw angle is 2048.", "Read ENC_OUT."],
+   "measure": {"quantity": "voltage", "nets": ["ENC_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VDD", "min_pct": -55, "max_pct": -45, "min": 1.485, "max": 1.815},
+   "basis": {"kind": "block-notes", "text": "0 to VDD over one turn, so half of VDD here."}
+  },
+  {
+   "id": "f.current",
+   "title": "Supply current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["No traffic. Meter in series with VDD."],
+   "measure": {"quantity": "current", "nets": ["VDD"], "instrument": "multimeter"},
+   "limits": {"max": 6.5, "unit": "mA"},
+   "basis": {"kind": "block-notes", "text": "6.5 mA."}
+  }
+ ]
+}

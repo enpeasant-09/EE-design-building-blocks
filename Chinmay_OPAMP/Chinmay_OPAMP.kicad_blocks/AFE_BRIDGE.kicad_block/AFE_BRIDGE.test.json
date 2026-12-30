@@ -1,0 +1,153 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_BRIDGE",
+ "family": "Chinmay_OPAMP",
+ "description": "Bridge and strain gauge amplifier, gain 101, AD623 or INA126 in the standard AD620 pinout, filtered excitation. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "VDDA": {"min": 3.0, "nom": 3.3, "max": 5.5, "limit_ma": 50},
+   "BR_VREF": {"min": 1.6467, "nom": 1.65, "max": 1.6533, "limit_ma": 20, "tol_pct": 0.2, "note": "Applied from outside, from a low-impedance reference."}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.br-vref",
+   "title": "BR_VREF is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BR_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.br-exc",
+   "title": "BR_EXC to VDDA: 10 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BR_EXC"], "reference": "VDDA", "instrument": "multimeter"},
+   "limits": {"min": 5, "nom": 10, "max": 10.5, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BR_EXC", "BR_IN_N", "BR_IN_P", "BR_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["AD623.+", "AD623.-"], ["BR_IN_P", "BR_IN_N"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.br-vref",
+   "title": "BR_VREF voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BR_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.647, "nom": 1.65, "max": 1.653, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside, from a low-impedance reference."
+  },
+  {
+   "id": "v.node.br-exc",
+   "title": "BR_EXC: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BR_EXC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDDA 3.3 V."}
+  },
+  {
+   "id": "f.zero",
+   "title": "Output with shorted inputs",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Join BR_IN_P and BR_IN_N and connect them to BR_VREF.", "Read BR_OUT to BR_VREF."],
+   "measure": {"quantity": "voltage", "nets": ["BR_OUT"], "reference": "BR_VREF", "instrument": "multimeter"},
+   "limits": {"min": -60, "nom": 0, "max": 60, "unit": "mV"},
+   "basis": {"kind": "block-notes", "text": "Offset of the amplifier times 101. The notes give 20 mV; the limit leaves room for the low-grade part."}
+  },
+  {
+   "id": "f.gain",
+   "title": "Output change for 10.00 mV",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 10.00 mV between BR_IN_P and BR_IN_N. Subtract the zero reading."],
+   "measure": {"quantity": "voltage", "nets": ["BR_OUT"], "reference": "BR_VREF", "instrument": "precision voltage source and multimeter"},
+   "limits": {"min": 0.99, "nom": 1.01, "max": 1.03, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "Gain 101 with 2 %. With the INA126 the gain is 85: expect 0.85 V."}
+  },
+  {
+   "id": "f.excitation",
+   "title": "Excitation with a 350 ohm bridge",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect 350 ohm from BR_EXC to GND."],
+   "measure": {"quantity": "voltage", "nets": ["BR_EXC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VDDA", "min_pct": -5, "max_pct": 0, "nom": 3.3, "min": 3.135, "max": 3.3},
+   "basis": {"kind": "calculated", "text": "10 ohm in series with the bridge: 2.8 % less than VDDA."}
+  },
+  {
+   "id": "f.bandwidth",
+   "title": "Corner frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply a small sine to BR_IN_P. Read the output at a low frequency.", "Raise the frequency until the output is 0.707 of that."],
+   "measure": {"quantity": "frequency", "nets": ["BR_OUT"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"min": 6.08, "nom": 7.6, "max": 9.12, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "Filter in the notes."}
+  }
+ ]
+}

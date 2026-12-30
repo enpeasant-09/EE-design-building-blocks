@@ -1,0 +1,84 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "PROC_DEBUG_TC2050",
+ "family": "Chinmay_PROC_CORE",
+ "description": "Tag-Connect TC2050-IDC-NL debug port (SWD + JTAG, ARM Cortex 10-pin pinout), footprint only. Reused by all PROC_CORE MCU blocks.",
+ "status": "draft",
+ "model": {"supplies": {"VTREF": {"min": 1.71, "nom": 3.3, "max": 3.6, "limit_ma": 20, "source": "host"}}, "skip": ["NRST"]},
+ "tests": [
+  {
+   "id": "z.rail.vtref",
+   "title": "VTREF is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VTREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["NRST", "SWCLK", "SWDIO", "SWO", "TDI"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-debug-50s-5ns",
+   "title": "Trace impedance SE_DEBUG_50S_5ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["SWCLK", "SWDIO", "SWO", "TDI"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. SWD and JTAG, edge est. 5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vtref",
+   "title": "VTREF voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VTREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.71, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."}
+  },
+  {
+   "id": "f.pads",
+   "title": "Order of the pads",
+   "type": "functional",
+   "origin": "manual",
+   "state": "unpowered",
+   "steps": ["Check from each pad to its net with the multimeter."],
+   "measure": {"quantity": "resistance", "nets": ["VTREF", "SWDIO", "SWCLK", "SWO", "TDI", "NRST"], "reference": "GND", "instrument": "multimeter"},
+   "expect": "Pad 1 VTREF, 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 6 SWO, 8 TDI, 9 GND, 10 NRST.",
+   "basis": {"kind": "block-notes", "text": "Pin order of the 10-pin Cortex debug connector."}
+  },
+  {
+   "id": "f.connect",
+   "title": "Debugger connects",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the cable. Read the ID 20 times."],
+   "measure": {"quantity": "data", "nets": ["SWDIO", "SWCLK"], "instrument": "SWD debugger"},
+   "expect": "The debugger reads the ID of the target.",
+   "basis": {"kind": "rule-of-thumb", "text": "Every attempt must pass."}
+  }
+ ]
+}

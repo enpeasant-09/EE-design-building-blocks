@@ -1,0 +1,396 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "ETH_PHY_DP83867",
+ "family": "Chinmay_ETH_PHY",
+ "description": "Texas Instruments DP83867IR robust 10/100/1000 Ethernet PHY with RGMII (QFN-48 RGZ 7x7), MDC/MDIO, 25 MHz crystal, RBIAS 11k, 1 uF + 0.1 uF per supply pin on 2.5 V / 1.0 V / VDDIO. MDI pins as labels for a magnetics block.",
+ "status": "draft",
+ "setup": ["The block has no magnetics. Test it together with a jack block and a MAC."],
+ "model": {
+  "supplies": {
+   "VDD2P5": {"min": 2.375, "nom": 2.5, "max": 2.625, "limit_ma": 200},
+   "VDD1P0": {"min": 0.95, "nom": 1.0, "max": 1.155, "limit_ma": 250},
+   "VDDIO": {"min": 1.71, "nom": 3.3, "max": 3.45, "limit_ma": 100},
+   "VDD1P8_13": {"min": 1.71, "nom": 1.8, "max": 1.89, "source": "block", "basis": "Made inside the PHY.", "note": "Leave this pin open."},
+   "VDD1P8_48": {"min": 1.71, "nom": 1.8, "max": 1.89, "source": "block", "basis": "Made inside the PHY.", "note": "Leave this pin open."}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdd2p5",
+   "title": "VDD2P5 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD2P5"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vdd1p0",
+   "title": "VDD1P0 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD1P0"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vddio",
+   "title": "VDDIO is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDIO"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vdd1p8-13",
+   "title": "VDD1P8_13 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD1P8_13"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vdd1p8-48",
+   "title": "VDD1P8_48 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD1P8_48"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.mdio",
+   "title": "MDIO to VDDIO: 1.5 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MDIO"], "reference": "VDDIO", "instrument": "multimeter"},
+   "limits": {"min": 750, "nom": 1500, "max": 1575, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.rbias",
+   "title": "RBIAS to GND: 11 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["RBIAS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5500, "nom": 11000, "max": 11550, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "CLK_OUT",
+     "GPIO0",
+     "GPIO1",
+     "JTAG_CLK",
+     "JTAG_TDI",
+     "JTAG_TDO",
+     "JTAG_TMS",
+     "LED0",
+     "LED1",
+     "LED2",
+     "MDC",
+     "MDIO",
+     "MDI_A_N",
+     "MDI_A_P",
+     "MDI_B_N",
+     "MDI_B_P",
+     "MDI_C_N",
+     "MDI_C_P",
+     "MDI_D_N",
+     "MDI_D_P",
+     "PHY_INT_N",
+     "PHY_RST_N",
+     "RGMII_RXC",
+     "RGMII_RXD0",
+     "RGMII_RXD1",
+     "RGMII_RXD2",
+     "RGMII_RXD3",
+     "RGMII_RX_CTL",
+     "RGMII_TXC",
+     "RGMII_TXD0",
+     "RGMII_TXD1",
+     "RGMII_TXD2",
+     "RGMII_TXD3",
+     "RGMII_TX_CTL",
+     "XIN",
+     "XOUT"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["MDI_A_N", "MDI_B_N"], ["MDI_A_P", "MDI_A_N"], ["MDI_B_P", "MDI_B_N"], ["MDI_C_P", "MDI_C_N"], ["MDI_D_P", "MDI_D_N"]],
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.hsml-gbe-100d-4ns",
+   "title": "Trace impedance HSML_GBE_100D_4ns: 100 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["MDI_A_N", "MDI_A_P", "MDI_B_N", "MDI_B_P", "MDI_C_N", "MDI_C_P", "MDI_D_N", "MDI_D_P"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 90, "nom": 100, "max": 110, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (100 ohm: TI DP83867 data sheet layout section. 1000BASE-T edge est. 4 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-clk-50s-2ns",
+   "title": "Trace impedance SE_CLK_50S_2ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["CLK_OUT"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm, 27 ohm series resistor at the oscillator. Edge est. 2 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-debug-50s-5ns",
+   "title": "Trace impedance SE_DEBUG_50S_5ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["JTAG_CLK", "JTAG_TDI", "JTAG_TDO", "JTAG_TMS"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. SWD and JTAG, edge est. 5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-mdio-50s-10ns",
+   "title": "Trace impedance SE_MDIO_50S_10ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["MDC", "MDIO"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm: TI DP83867 data sheet. Edge est.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-rgmii-50s-750ps",
+   "title": "Trace impedance SE_RGMII_50S_750ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": [
+     "RGMII_RXC",
+     "RGMII_RXD0",
+     "RGMII_RXD1",
+     "RGMII_RXD2",
+     "RGMII_RXD3",
+     "RGMII_RX_CTL",
+     "RGMII_TXC",
+     "RGMII_TXD0",
+     "RGMII_TXD1",
+     "RGMII_TXD2",
+     "RGMII_TXD3",
+     "RGMII_TX_CTL"
+    ],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm and 0.75 ns: TI DP83867 data sheet.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdd2p5",
+   "title": "VDD2P5 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD2P5"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.375, "nom": 2.5, "max": 2.625, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vdd1p0",
+   "title": "VDD1P0 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD1P0"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.95, "nom": 1, "max": 1.155, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vddio",
+   "title": "VDDIO voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDIO"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.71, "nom": 3.3, "max": 3.45, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vdd1p8-13",
+   "title": "VDD1P8_13 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD1P8_13"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.71, "nom": 1.8, "max": 1.89, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Made inside the PHY."},
+   "note": "Leave this pin open."
+  },
+  {
+   "id": "v.rail.vdd1p8-48",
+   "title": "VDD1P8_48 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD1P8_48"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.71, "nom": 1.8, "max": 1.89, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Made inside the PHY."},
+   "note": "Leave this pin open."
+  },
+  {
+   "id": "v.node.mdio",
+   "title": "MDIO: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["MDIO"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDDIO 3.3 V."},
+   "note": "With the pin released: U DP83867."
+  },
+  {
+   "id": "f.reference-clock",
+   "title": "CLK_OUT output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold the reset high. Read the clock with a counter."],
+   "measure": {"quantity": "frequency", "nets": ["CLK_OUT"], "reference": "GND", "instrument": "frequency counter"},
+   "limits": {"min": 24997.5, "nom": 25000, "max": 25002.5, "unit": "kHz"},
+   "basis": {"kind": "data-sheet", "text": "100 ppm: the Ethernet limit."},
+   "note": "Do not probe XIN or XOUT."
+  },
+  {
+   "id": "f.phy-id",
+   "title": "PHY identifier",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read registers 2 and 3 over MDIO. Try all 32 addresses. Write down the address."],
+   "measure": {"quantity": "data", "nets": ["MDC", "MDIO"], "instrument": "host firmware"},
+   "expect": "0x2000 and 0xA230 to 0xA23F",
+   "basis": {"kind": "data-sheet", "text": "The same ID as in the Linux driver. The last digit is the revision."}
+  },
+  {
+   "id": "f.reset",
+   "title": "Reset",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Write a different value to register 0.", "Pull PHY_RST_N low for 1 ms, release it, wait 100 ms. Read register 0."],
+   "measure": {"quantity": "data", "nets": ["PHY_RST_N", "MDIO"], "instrument": "host firmware"},
+   "expect": "Register 0 returns to its start value.",
+   "basis": {"kind": "data-sheet", "text": "IEEE 802.3 register map."}
+  },
+  {
+   "id": "f.link",
+   "title": "Link at 1000 Mbit/s",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the magnetics, the jack and a switch.", "Read the link bit of register 1 twice."],
+   "measure": {"quantity": "data", "nets": ["MDI_A_P", "MDI_B_P", "MDI_C_P", "MDI_D_P"], "instrument": "link partner"},
+   "expect": "Link up in less than 5 s, 1000 Mbit/s full duplex.",
+   "basis": {"kind": "data-sheet", "text": "Auto-negotiation."}
+  },
+  {
+   "id": "f.packets",
+   "title": "Packet errors",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send 1 million packets of 1500 byte in each direction, over 1 m and over 100 m of cable.", "Read the CRC error counters."],
+   "measure": {"quantity": "data", "nets": ["MDI_A_P", "MDI_B_P", "MDI_C_P", "MDI_D_P"], "instrument": "link partner"},
+   "limits": {"nom": 0, "max": 1, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "At most one error in a million packets."}
+  },
+  {
+   "id": "f.rgmii-delay",
+   "title": "RGMII clock to data",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send traffic at 1000 Mbit/s. Measure from the change of RXD0 to the next edge of RXC at the MAC."],
+   "measure": {"quantity": "time", "nets": ["RGMII_RXC", "RGMII_RXD0"], "reference": "GND", "instrument": "oscilloscope of 1 GHz or more"},
+   "limits": {"min": 1.0, "max": 2.6, "unit": "ns"},
+   "basis": {"kind": "block-notes", "text": "RGMII needs at least 1 ns of set-up time at the receiver. Without a PHY delay the board must add 1.5 ns."}
+  }
+ ]
+}

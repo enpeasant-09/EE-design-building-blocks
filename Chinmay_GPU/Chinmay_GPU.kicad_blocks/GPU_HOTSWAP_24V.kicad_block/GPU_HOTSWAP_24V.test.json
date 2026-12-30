@@ -1,0 +1,259 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "GPU_HOTSWAP_24V",
+ "family": "Chinmay_GPU",
+ "description": "Hot-swap and inrush limiter for a 24 V robot battery, 11 A limit. Supply ports and GND are global nets: rename them per instance.",
+ "status": "draft",
+ "setup": ["Use a supply that can give the current limit. Start without a load."],
+ "hazards": ["A battery or a server bus can feed hundreds of amperes into a fault. Fuse the input."],
+ "model": {
+  "supplies": {
+   "+3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 20},
+   "HL_VIN": {"min": 18.8, "nom": 24, "max": 29, "limit_ma": 500},
+   "HL_VOUT": {"source": "block"}
+  },
+  "skip": ["HL_UVLO", "HL_OVLO", "HL_TIMER", "HL_PWR", "HL_PGD", "HL_VOUT"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.hl-vin",
+   "title": "HL_VIN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HL_VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "max": 28170, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 26.83 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.hl-vout",
+   "title": "HL_VOUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HL_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.hl-off",
+   "title": "HL_OFF to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HL_OFF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.hl-ovlo",
+   "title": "HL_OVLO to GND: 4.05 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HL_OVLO"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2027, "nom": 4054, "max": 4257, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.hl-pgd",
+   "title": "HL_PGD to +3V3: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HL_PGD"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.hl-pwr",
+   "title": "HL_PWR to GND: 15.8 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HL_PWR"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 7900, "nom": 15800, "max": 16590, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.hl-uvlo",
+   "title": "HL_UVLO to GND: 7.62 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HL_UVLO"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3808, "nom": 7617, "max": 7998, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["HL_PGD", "HL_TIMER"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.shunt.5-mohm",
+   "title": "Sense resistor 5 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["LM5069-2.SENSE", "HL_VIN"]],
+    "parts": ["R 5mR (LM5069-2.SENSE to HL_VIN)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.00485, "nom": 0.005, "max": 0.00515, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part."}
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.hl-vin",
+   "title": "HL_VIN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["HL_VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 18.8, "nom": 24, "max": 29, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.bss138-g",
+   "title": "BSS138.G and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BSS138.G", "HL_OFF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.on",
+   "title": "Switch-on voltage",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["No load. Raise the supply slowly until VOUT comes up."],
+   "measure": {"quantity": "voltage", "nets": ["HL_VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 17.4, "nom": 18.0, "max": 18.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Divider in the notes. 3.5 % for the threshold and the resistors."}
+  },
+  {
+   "id": "f.off",
+   "title": "Switch-off voltage",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Lower the supply until VOUT falls."],
+   "measure": {"quantity": "voltage", "nets": ["HL_VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 16.4, "nom": 17.0, "max": 17.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Divider in the notes."}
+  },
+  {
+   "id": "f.over",
+   "title": "Overvoltage switch-off",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Raise the supply until VOUT falls. Go no higher than 5 % above the nominal limit."],
+   "measure": {"quantity": "voltage", "nets": ["HL_VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 29.9, "nom": 31, "max": 32.1, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Divider in the notes."}
+  },
+  {
+   "id": "f.inrush",
+   "title": "Start into the load capacitance",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["470 uF at the output, no load. Record the voltage and the input current."],
+   "measure": {"quantity": "waveform", "nets": ["HL_VOUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "One ramp, no restart. HL_PGD goes high after the ramp.",
+   "basis": {"kind": "block-notes", "text": "Up to 470 uF."}
+  },
+  {
+   "id": "f.drop",
+   "title": "Drop at 8 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load 8 A. Read between input and output at the terminals."],
+   "measure": {"quantity": "voltage", "nets": ["HL_VIN"], "reference": "HL_VOUT", "instrument": "multimeter"},
+   "limits": {"max": 100, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "Shunt, MOSFET and copper."}
+  },
+  {
+   "id": "f.limit",
+   "title": "Current limit",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Raise an electronic load slowly at the output until the voltage falls."],
+   "measure": {"quantity": "current", "nets": ["HL_VOUT"], "instrument": "current probe and oscilloscope"},
+   "limits": {"min": 9.3, "nom": 11, "max": 13.0, "unit": "A"},
+   "basis": {"kind": "calculated", "text": "55 mV over the shunt. 15 to 18 % for the threshold."},
+   "hazard": "Keep the overload short. The controller tries again by itself."
+  },
+  {
+   "id": "f.off-pin",
+   "title": "OFF input",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull HL_OFF to 3.3 V. 1 kohm at the output."],
+   "measure": {"quantity": "voltage", "nets": ["HL_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "High switches off."}
+  }
+ ]
+}

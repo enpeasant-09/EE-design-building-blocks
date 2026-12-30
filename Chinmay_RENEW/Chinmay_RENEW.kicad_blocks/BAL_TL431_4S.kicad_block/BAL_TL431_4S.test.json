@@ -1,0 +1,126 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "BAL_TL431_4S",
+ "family": "Chinmay_RENEW",
+ "description": "Passive balancer for four series Li-ion cells: TL431 and PNP shunt per cell, 4.135 V threshold, 90 mA, one LED per cell. No single-source IC. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "setup": ["Test one stage at a time with one isolated supply."],
+ "hazards": ["This block does not protect the cells."],
+ "model": {"supplies": {}},
+ "tests": [
+  {
+   "id": "z.res.cbal-bal1",
+   "title": "CBAL_BAL1 to GND: 50 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CBAL_BAL1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 25, "nom": 50, "max": 52.5, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.cbal-bal2",
+   "title": "CBAL_BAL2 and 1 more to GND: 25.4 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CBAL_BAL2", "CBAL_C1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 12720, "nom": 25450, "max": 26720, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.cbal-bal3",
+   "title": "CBAL_BAL3 and 1 more to GND: 50.8 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CBAL_BAL3", "CBAL_C2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 25420, "nom": 50850, "max": 53390, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.cbal-bal4",
+   "title": "CBAL_BAL4 and 1 more to GND: 76.2 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CBAL_BAL4", "CBAL_C3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 38120, "nom": 76250, "max": 80060, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.cbal-c4",
+   "title": "CBAL_C4 to GND: 102 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CBAL_C4"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50800, "nom": 101600, "max": 106700, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "f.threshold",
+   "title": "Voltage where a stage starts",
+   "type": "functional",
+   "origin": "manual",
+   "state": "powered",
+   "steps": [
+    "Bench supply from CBAL_C1 to GND, limit 0.2 A. Raise it slowly from 3.9 V until the current passes 20 mA.",
+    "Do the same between CBAL_C2 and CBAL_C1, CBAL_C3 and CBAL_C2, CBAL_C4 and CBAL_C3."
+   ],
+   "measure": {"quantity": "voltage", "nets": ["CBAL_C1"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.05, "nom": 4.135, "max": 4.22, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "2.495 V x (1 + 10k / 15.4k) + 2 uA x 10k. 4.07 to 4.20 V over the tolerance of the parts."}
+  },
+  {
+   "id": "f.current",
+   "title": "Current with a stage on",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["4.20 V over one stage."],
+   "measure": {"quantity": "current", "nets": ["CBAL_C1"], "instrument": "multimeter"},
+   "limits": {"min": 75, "nom": 90, "max": 105, "unit": "mA"},
+   "basis": {"kind": "simulated", "text": "80 mA in the resistors, 90 mA in all."},
+   "hazard": "The resistors get hot."
+  },
+  {
+   "id": "f.standby",
+   "title": "Current at 3.90 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["3.90 V over one stage."],
+   "measure": {"quantity": "current", "nets": ["CBAL_C1"], "instrument": "multimeter"},
+   "limits": {"min": 0.1, "nom": 0.2, "max": 0.35, "unit": "mA"},
+   "basis": {"kind": "simulated", "text": "0.2 mA for each cell."}
+  },
+  {
+   "id": "f.leds",
+   "title": "LEDs show the full cells",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["During the threshold test."],
+   "measure": {"quantity": "visual", "nets": ["CBAL_C1", "CBAL_C2", "CBAL_C3", "CBAL_C4"], "instrument": "multimeter"},
+   "expect": "Only the LED of the stage under test is on.",
+   "basis": {"kind": "block-notes", "text": "One LED for each cell."}
+  }
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMR_WATCHDOG_TPL5010",
+ "family": "Chinmay_TIMER",
+ "description": "Nano-power watchdog and wake timer, 10 s fitted. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 1.8, "nom": 3.3, "max": 5.5, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.wt-done",
+   "title": "WT_DONE to GND: 101 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WT_DONE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50500, "nom": 101000, "max": 106000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.wt-man",
+   "title": "WT_MAN to GND: 11.3 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WT_MAN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5650, "nom": 11300, "max": 11860, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.wt-rst-n",
+   "title": "WT_RST_N to VDD: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WT_RST_N"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["WT_RST_N", "WT_WAKE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.8, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.tpl5010-done",
+   "title": "TPL5010.DONE and 2 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TPL5010.DONE", "WT_DONE", "WT_MAN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "v.node.wt-rst-n",
+   "title": "WT_RST_N: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["WT_RST_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."},
+   "note": "With the pin released: U TPL5010."
+  },
+  {
+   "id": "f.interval",
+   "title": "Interval of WT_WAKE",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Answer every WT_WAKE pulse with a pulse on WT_DONE."],
+   "measure": {"quantity": "time", "nets": ["WT_WAKE"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 9.6, "nom": 10, "max": 10.4, "unit": "s"},
+   "basis": {"kind": "block-notes", "text": "11.3 kohm gives 10 s."}
+  },
+  {
+   "id": "f.wake-pulse",
+   "title": "Length of WT_WAKE",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure the pulse."],
+   "measure": {"quantity": "time", "nets": ["WT_WAKE"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 16, "nom": 20, "max": 24, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "20 ms."}
+  },
+  {
+   "id": "f.missed",
+   "title": "Reset after a missed answer",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Stop the answers. Measure the low time of WT_RST_N."],
+   "measure": {"quantity": "time", "nets": ["WT_RST_N"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 260, "nom": 320, "max": 380, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "320 ms."}
+  },
+  {
+   "id": "f.manual",
+   "title": "Manual reset",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull WT_MAN to VDD for 50 ms."],
+   "measure": {"quantity": "logic", "nets": ["WT_MAN", "WT_RST_N"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "WT_RST_N goes low.",
+   "basis": {"kind": "block-notes", "text": "20 ms or more."}
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMR_ONESHOT_555",
+ "family": "Chinmay_TIMER",
+ "description": "CMOS 555 one-shot, 10 ms, falling edge. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 2, "nom": 3.3, "max": 12, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.ms-rst-n",
+   "title": "MS_RST_N to VDD: 101 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MS_RST_N"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 50500, "nom": 101000, "max": 106000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MS_OUT", "MS_RST_N", "MS_TRIG_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "nom": 3.3, "max": 12, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.ms-rst-n",
+   "title": "MS_RST_N and 2 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["MS_RST_N", "TLC555.THRES", "TLC555.~{RST}"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "f.pulse",
+   "title": "Pulse length",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply a falling edge to MS_TRIG_N every 100 ms.", "Measure the pulse at MS_OUT."],
+   "measure": {"quantity": "time", "nets": ["MS_TRIG_N", "MS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 8.8, "nom": 10, "max": 11.4, "unit": "ms"},
+   "basis": {"kind": "calculated", "text": "1.1 x R x C, with 10 % for the capacitor and the IC."}
+  },
+  {
+   "id": "f.long-trigger",
+   "title": "A long trigger does not stretch the pulse",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold the trigger active for 50 ms."],
+   "measure": {"quantity": "time", "nets": ["MS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 8.8, "nom": 10, "max": 11.4, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "Only the edge counts."}
+  },
+  {
+   "id": "f.power-up",
+   "title": "No pulse at power-up",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold the trigger input at its rest level. Switch VDD on 10 times."],
+   "measure": {"quantity": "logic", "nets": ["MS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "MS_OUT stays at its rest level.",
+   "basis": {"kind": "rule-of-thumb", "text": "A pulse here can start a load by accident."}
+  },
+  {
+   "id": "f.reset",
+   "title": "Reset ends the pulse",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Trigger, then pull MS_RST_N low after 3 ms."],
+   "measure": {"quantity": "logic", "nets": ["MS_RST_N", "MS_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "MS_OUT goes low at once.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  }
+ ]
+}

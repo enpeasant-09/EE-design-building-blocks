@@ -1,0 +1,141 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_INA3",
+ "family": "Chinmay_OPAMP",
+ "description": "Three-op-amp instrumentation amplifier, gain 50.8 set by one resistor, buffered reference, SOIC-14 quad op amp. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "VDDA": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 20},
+   "IA_VREF": {"min": 2.495, "nom": 2.5, "max": 2.505, "limit_ma": 20, "tol_pct": 0.2, "note": "Applied from outside, from a low-impedance reference."}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.ia-vref",
+   "title": "IA_VREF is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["IA_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["IA_IN_N", "IA_IN_P", "IA_OUT", "IA_REFB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["IA_IN_P", "IA_IN_N"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.ia-vref",
+   "title": "IA_VREF voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["IA_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.495, "nom": 2.5, "max": 2.505, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside, from a low-impedance reference."
+  },
+  {
+   "id": "f.zero",
+   "title": "Output with shorted inputs",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Join both inputs and connect them to IA_VREF. Read IA_OUT to IA_REFB."],
+   "measure": {"quantity": "voltage", "nets": ["IA_OUT"], "reference": "IA_REFB", "instrument": "multimeter"},
+   "limits": {"min": -150, "nom": 0, "max": 150, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "Offset of the fitted op amp times 50.8. A zero-drift part stays below 2 mV."}
+  },
+  {
+   "id": "f.gain",
+   "title": "Output change for 20.00 mV",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 20.00 mV between the inputs. Subtract the zero reading."],
+   "measure": {"quantity": "voltage", "nets": ["IA_OUT"], "reference": "IA_REFB", "instrument": "precision voltage source and multimeter"},
+   "limits": {"min": 1.0, "nom": 1.016, "max": 1.032, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "Gain 50.8 with 1.5 %."}
+  },
+  {
+   "id": "f.reference-buffer",
+   "title": "Buffered reference",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read IA_REFB."],
+   "measure": {"quantity": "voltage", "nets": ["IA_REFB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "IA_VREF", "min_pct": -0.4, "max_pct": 0.4, "nom": 2.5, "min": 2.49, "max": 2.51},
+   "basis": {"kind": "block-notes", "text": "Copy of IA_VREF."}
+  },
+  {
+   "id": "f.common-mode",
+   "title": "Common-mode rejection",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Join both inputs. Move them from 1 V to 3 V. Read the change of the output."],
+   "measure": {"quantity": "voltage change", "nets": ["IA_OUT"], "reference": "GND", "instrument": "precision voltage source and multimeter"},
+   "limits": {"max": 10, "unit": "mV"},
+   "basis": {"kind": "block-notes", "text": "At least 88 dB: 2 V x 50.8 / 25 000 = 4 mV, plus the op amps."}
+  },
+  {
+   "id": "f.bandwidth",
+   "title": "Corner frequency",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply a small sine to IA_IN_P. Read the output at a low frequency.", "Raise the frequency until the output is 0.707 of that."],
+   "measure": {"quantity": "frequency", "nets": ["IA_OUT"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "limits": {"min": 3.22, "nom": 4.6, "max": 5.98, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "Simulated value in the notes."}
+  }
+ ]
+}

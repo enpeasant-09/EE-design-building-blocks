@@ -1,0 +1,132 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_ISRC",
+ "family": "Chinmay_OPAMP",
+ "description": "Precision 1 mA current source for RTDs, buffered Howland, zero-drift dual op amp, buffered sense output. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "VDDA": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 20},
+   "CS_VREF": {"min": 2.495, "nom": 2.5, "max": 2.505, "limit_ma": 20, "tol_pct": 0.2, "note": "Applied from outside, from a low-impedance reference."}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.cs-vref",
+   "title": "CS_VREF is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CS_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.cs-out",
+   "title": "CS_OUT to GND: 110 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CS_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 55120, "nom": 110200, "max": 115800, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.cs-sense",
+   "title": "CS_SENSE to CS_VREF: 110 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CS_SENSE"], "reference": "CS_VREF", "instrument": "multimeter"},
+   "limits": {"min": 55000, "nom": 110000, "max": 115500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CS_SENSE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.cs-vref",
+   "title": "CS_VREF voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CS_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.495, "nom": 2.5, "max": 2.505, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside, from a low-impedance reference."
+  },
+  {
+   "id": "f.current",
+   "title": "Output current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect a milliammeter from CS_OUT to GND."],
+   "measure": {"quantity": "current", "nets": ["CS_OUT"], "instrument": "multimeter"},
+   "limits": {"min": 1.0, "nom": 1.004, "max": 1.008, "unit": "mA"},
+   "basis": {"kind": "calculated", "text": "2.5 V / 10 / 249 ohm. Limits: 0.1 % parts and the meter."}
+  },
+  {
+   "id": "f.compliance",
+   "title": "Current does not follow the load",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the current into 0 ohm and into 1 kohm."],
+   "measure": {"quantity": "current change", "nets": ["CS_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 5, "unit": "uA"},
+   "basis": {"kind": "block-notes", "text": "Output impedance of at least 600 kohm in the worst case: 1 V / 600 kohm = 1.7 uA, plus the meter."}
+  },
+  {
+   "id": "f.sense",
+   "title": "Sense output with 100.0 ohm",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect a 100 ohm resistor of 0.1 % from CS_OUT to GND."],
+   "measure": {"quantity": "voltage", "nets": ["CS_SENSE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100.0, "nom": 100.4, "max": 100.9, "unit": "mV"},
+   "basis": {"kind": "calculated", "text": "1.004 mA x 100 ohm."}
+  }
+ ]
+}

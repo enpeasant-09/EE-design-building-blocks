@@ -1,0 +1,106 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_VMID",
+ "family": "Chinmay_OPAMP",
+ "description": "Buffered half-supply reference, 10 mA, stable with capacitive load. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDDA": {"min": 3.0, "nom": 3.3, "max": 5.5, "limit_ma": 50}}},
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 210000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 200 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VM_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.tlv9061-p",
+   "title": "TLV9061.+: divider, 1.65 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TLV9061.+"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.61, "nom": 1.65, "max": 1.681, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and VDDA 3.3 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   }
+  },
+  {
+   "id": "f.output",
+   "title": "Output voltage",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Wait 2 s after power-up. Read VM_OUT and VDDA without a load."],
+   "measure": {"quantity": "voltage", "nets": ["VM_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VDDA", "min_pct": -51, "max_pct": -49, "nom_pct": -50, "nom": 1.65, "min": 1.617, "max": 1.683},
+   "basis": {"kind": "calculated", "text": "Half of VDDA. Limits: 0.1 % divider, offset of the op amp and the reading of VDDA."}
+  },
+  {
+   "id": "f.load",
+   "title": "Change with 5 mA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect 330 ohm from VM_OUT to GND, then to VDDA. Compare with the open reading."],
+   "measure": {"quantity": "voltage change", "nets": ["VM_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 5, "unit": "mV"},
+   "basis": {"kind": "block-notes", "text": "The loop corrects the drop of the 10 ohm resistor. Rated for 10 mA either way."}
+  },
+  {
+   "id": "f.stability",
+   "title": "No oscillation",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Repeat with 10 uF from VM_OUT to GND."],
+   "measure": {"quantity": "voltage ripple, peak to peak", "nets": ["VM_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 5, "unit": "mV"},
+   "basis": {"kind": "block-notes", "text": "Up to 10 uF may be added."}
+  },
+  {
+   "id": "f.start",
+   "title": "Settling time",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch VDDA on. Measure the time to 99 %."],
+   "measure": {"quantity": "time", "nets": ["VM_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"nom": 0.4, "max": 1, "unit": "s"},
+   "basis": {"kind": "block-notes", "text": "About 0.4 s."}
+  }
+ ]
+}

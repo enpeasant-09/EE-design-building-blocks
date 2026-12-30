@@ -1,0 +1,181 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "LOADCELL_NAU7802",
+ "family": "Chinmay_SENSOR",
+ "description": "Load cell input: 24-bit ADC with gain 128 and its own excitation supply on I2C, for scales and force sensors. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD."],
+ "model": {
+  "supplies": {
+   "VDD": {"min": 2.7, "nom": 3.3, "max": 5.5, "limit_ma": 50},
+   "LC_EXC": {
+    "min": 2.85,
+    "nom": 3,
+    "max": 3.15,
+    "source": "block",
+    "basis": "Regulator in the chip, set to 3.0 V by the firmware. It is off after power-up.",
+    "note": "Read it after the firmware has set the regulator."
+   }
+  },
+  "skip": ["LC_SP", "LC_SN", "LC_INP", "LC_INN", "LC_PGA_P", "LC_PGA_N", "LC_VBG"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.lc-exc",
+   "title": "LC_EXC is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LC_EXC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["LC_DRDY", "LC_INN", "LC_INP", "LC_PGA_N", "LC_PGA_P", "LC_SCL", "LC_SDA", "LC_SN", "LC_SP", "LC_VBG"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["LC_INP", "LC_INN"], ["LC_SP", "LC_SN"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.7, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.lc-exc",
+   "title": "LC_EXC voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LC_EXC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.85, "nom": 3, "max": 3.15, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Regulator in the chip, set to 3.0 V by the firmware. It is off after power-up."},
+   "note": "Read it after the firmware has set the regulator."
+  },
+  {
+   "id": "f.address",
+   "title": "Answers at 0x2A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the I2C bus at 100 kHz from 0x08 to 0x77."],
+   "measure": {"quantity": "data", "nets": ["LC_SDA", "LC_SCL"], "instrument": "logic analyser or host firmware"},
+   "expect": "The device answers at the 7-bit address 0x2A.",
+   "basis": {"kind": "block-notes", "text": "Fixed address."},
+   "note": "The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD."
+  },
+  {
+   "id": "f.id",
+   "title": "Revision register",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read register 0x1F."],
+   "measure": {"quantity": "data", "nets": ["LC_SDA", "LC_SCL"], "instrument": "logic analyser or host firmware"},
+   "expect": "The lower four bits of register 0x1F are 0xF.",
+   "basis": {"kind": "data-sheet", "text": "Revision code of the NAU7802, as in the driver of SparkFun."}
+  },
+  {
+   "id": "f.excitation-load",
+   "title": "LC_EXC with a load cell",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["VDD = 3.3 V, regulator set to 3.0 V. Connect a 350 ohm load cell or resistor.", "Read LC_EXC."],
+   "measure": {"quantity": "voltage", "nets": ["LC_EXC"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.85, "nom": 3, "max": 3.15, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "10 mA is enough for one 350 ohm cell. The 5 % is an estimate."}
+  },
+  {
+   "id": "f.rate",
+   "title": "Data rate",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set 10 samples per second and read each result. Measure LC_DRDY."],
+   "measure": {"quantity": "frequency", "nets": ["LC_DRDY"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 9, "nom": 10, "max": 11, "unit": "Hz"},
+   "basis": {"kind": "block-notes", "text": "10 to 320 samples per second. The 10 % for the internal oscillator is an estimate."}
+  },
+  {
+   "id": "f.zero",
+   "title": "Reading with no signal",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Connect 1 kohm from LC_EXC to LC_SP and 1 kohm from LC_SP to GND. Join LC_SN to LC_SP.",
+    "Run the offset calibration of the chip, then average 50 readings at gain 128."
+   ],
+   "measure": {"quantity": "voltage referred to the input", "nets": ["LC_SP"], "reference": "LC_SN", "instrument": "host firmware"},
+   "limits": {"min": -0.2, "nom": 0, "max": 0.2, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "An estimate. After the calibration the offset is normally far smaller."}
+  },
+  {
+   "id": "f.noise",
+   "title": "Noise",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Same set-up. 100 readings at 10 samples per second. Take the largest minus the smallest."],
+   "measure": {"quantity": "voltage referred to the input, peak to peak", "nets": ["LC_SP"], "reference": "LC_SN", "instrument": "host firmware"},
+   "limits": {"max": 1, "unit": "uV"},
+   "basis": {"kind": "rule-of-thumb", "text": "An estimate for a clean layout. 1 uV is about 1/6000 of the full scale of a 2 mV/V cell at 3 V."}
+  },
+  {
+   "id": "f.weight",
+   "title": "Known weight",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the load cell. Put on three equal weights one after the other and take them off again."],
+   "measure": {"quantity": "data", "instrument": "host firmware"},
+   "expect": "The reading changes by the same step for each equal weight, with the same sign.",
+   "basis": {"kind": "rule-of-thumb", "text": "The steps should agree within the class of the load cell."}
+  }
+ ]
+}

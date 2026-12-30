@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enpeasant-09/EE-design-building-blocks/blob/main/Chinmay_TEST/blocktest/test.schema.json",
+  "title": "Bring-up tests of a design block or a board",
+  "type": "object",
+  "required": ["format", "kind", "name", "status", "model", "tests"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "blocktest/1"},
+    "kind": {"enum": ["block", "board"]},
+    "name": {"type": "string", "minLength": 1},
+    "family": {"type": "string"},
+    "description": {"type": "string"},
+    "status": {"enum": ["draft", "tried", "approved"], "description": "draft: no hardware has been measured with these limits. tried: used on one board. approved: limits confirmed."},
+    "setup": {"type": "array", "items": {"type": "string"}, "description": "What to connect before the powered tests"},
+    "hazards": {"type": "array", "items": {"type": "string"}},
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the electrical tests are calculated from, next to the schematic",
+      "properties": {
+        "supplies": {"type": "object", "additionalProperties": {"$ref": "#/$defs/supply"}},
+        "regulators": {"type": "array", "items": {"$ref": "#/$defs/regulator"}},
+        "levels": {"type": "object", "additionalProperties": {"$ref": "#/$defs/level"}},
+        "skip": {"type": "array", "items": {"type": "string"}, "description": "Nets whose DC level the resistors alone do not set"}
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "description": "Board only: the design blocks that were found",
+      "items": {
+        "type": "object",
+        "required": ["name", "block"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "block": {"type": "string"},
+          "sheet": {"type": "string"},
+          "nets": {"type": "object", "additionalProperties": {"type": "string"}},
+          "not_copied": {"type": "array", "items": {"type": "string"}, "description": "Tests that need the block on its own board"},
+          "review": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "open_points": {"type": "array", "items": {"type": "string"}, "description": "Board only: what the tool could not decide"},
+    "tests": {"type": "array", "items": {"$ref": "#/$defs/test"}}
+  },
+  "$defs": {
+    "supply": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": {"type": "number"},
+        "nom": {"type": "number"},
+        "max": {"type": "number"},
+        "tol_pct": {"type": "number", "minimum": 0},
+        "limit_ma": {"type": "number", "exclusiveMinimum": 0, "description": "Current limit of the bench supply for the first power-up"},
+        "source": {"enum": ["bench", "block", "host"], "description": "bench: applied from outside. block: made on this block. host: made by the board around it."},
+        "reference": {"type": "string"},
+        "basis": {"type": "string"},
+        "note": {"type": "string"}
+      }
+    },
+    "regulator": {
+      "type": "object",
+      "required": ["out"],
+      "additionalProperties": false,
+      "properties": {
+        "in": {"type": "string"},
+        "out": {"type": "string"},
+        "mode": {"enum": ["fb", "adj", "set", "fixed"], "description": "fb: reference between feedback and ground. adj: reference between output and feedback. set: current through a resistor."},
+        "feedback": {"type": "string"},
+        "ref_v": {"type": "number"},
+        "pin_ua": {"type": "number"},
+        "volts": {"type": "number"},
+        "tol_pct": {"type": "number"}
+      }
+    },
+    "level": {
+      "type": "object",
+      "required": ["nom"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "string"},
+        "nom": {"type": "number"},
+        "min": {"type": "number"},
+        "max": {"type": "number"},
+        "tol_pct": {"type": "number"},
+        "kind": {"$ref": "#/$defs/basis"},
+        "basis": {"type": "string"},
+        "note": {"type": "string"}
+      }
+    },
+    "basis": {"enum": ["calculated", "data-sheet", "block-notes", "simulated", "rule-of-thumb", "net-class", "net-name", "to-fill"]},
+    "test": {
+      "type": "object",
+      "required": ["id", "title", "type", "origin", "state", "measure", "basis"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9_.+-]+$"},
+        "title": {"type": "string", "minLength": 1},
+        "type": {"enum": ["impedance", "voltage", "functional"]},
+        "origin": {"enum": ["auto", "manual", "block", "blank"], "description": "auto: calculated, rewritten by the tool. manual: written by a person, never changed by the tool. block: copied to a board from a block. blank: to be filled in."},
+        "state": {"enum": ["bare-board", "unpowered", "powered", "running"]},
+        "block": {"type": "string", "description": "Board only: the block instance the test belongs to"},
+        "block_only": {"type": "boolean", "description": "The test needs the block on its own board, so it is not copied to a board"},
+        "setup": {"type": "string"},
+        "steps": {"type": "array", "items": {"type": "string"}},
+        "measure": {
+          "type": "object",
+          "required": ["quantity"],
+          "additionalProperties": false,
+          "properties": {
+            "quantity": {"type": "string"},
+            "nets": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+            "reference": {"type": "string"},
+            "across": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
+            "parts": {"type": "array", "items": {"type": "string"}},
+            "instrument": {"type": "string"}
+          }
+        },
+        "limits": {
+          "type": "object",
+          "required": ["unit"],
+          "additionalProperties": false,
+          "properties": {
+            "min": {"type": "number"},
+            "nom": {"type": "number"},
+            "max": {"type": "number"},
+            "unit": {"type": "string"},
+            "relative_to": {"type": "string", "description": "The limits follow the voltage of this supply"},
+            "min_pct": {"type": "number"},
+            "nom_pct": {"type": "number"},
+            "max_pct": {"type": "number"}
+          }
+        },
+        "expect": {"type": "string", "description": "What must happen, for a test without a number"},
+        "basis": {
+          "type": "object",
+          "required": ["kind", "text"],
+          "additionalProperties": false,
+          "properties": {"kind": {"$ref": "#/$defs/basis"}, "text": {"type": "string"}}
+        },
+        "note": {"type": "string"},
+        "hazard": {"type": "string"},
+        "review": {"type": "array", "items": {"type": "string"}, "description": "Board only: why the limits may not fit this board"}
+      }
+    }
+  }
+}

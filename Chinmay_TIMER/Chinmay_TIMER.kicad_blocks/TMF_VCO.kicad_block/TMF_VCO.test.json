@@ -1,0 +1,92 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMF_VCO",
+ "family": "Chinmay_TIMER",
+ "description": "MOSFET VCO, 2.5 V to 5 V control. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.fv-out",
+   "title": "FV_OUT to VDD: 1 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FV_OUT"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 500, "nom": 1000, "max": 1050, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FV_CTRL", "FV_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.low",
+   "title": "Frequency at 2.5 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 2.50 V to FV_CTRL."],
+   "measure": {"quantity": "frequency", "nets": ["FV_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 1.5, "nom": 2.0, "max": 2.5, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "2.0 kHz in simulation, 25 % for the MOSFET threshold."}
+  },
+  {
+   "id": "f.mid",
+   "title": "Frequency at 4 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 4.00 V."],
+   "measure": {"quantity": "frequency", "nets": ["FV_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 3.4, "nom": 4.5, "max": 5.6, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "4.5 kHz in simulation, 25 %."}
+  },
+  {
+   "id": "f.high",
+   "title": "Frequency at 5 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 5.00 V."],
+   "measure": {"quantity": "frequency", "nets": ["FV_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 4.6, "nom": 6.1, "max": 7.6, "unit": "kHz"},
+   "basis": {"kind": "simulated", "text": "6.1 kHz in simulation, 25 %."}
+  }
+ ]
+}

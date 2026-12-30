@@ -1,0 +1,125 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FET_POWER_MUX",
+ "family": "Chinmay_MOSFET",
+ "description": "Automatic power path: main supply through Schottky, battery through P-MOSFET. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {"PM_VMAIN": {"min": 4.5, "nom": 5, "max": 5.5, "limit_ma": 1200}, "PM_VBAT": {"min": 3.0, "nom": 3.7, "max": 4.2, "limit_ma": 1200}, "PM_VOUT": {}}
+ },
+ "tests": [
+  {
+   "id": "z.rail.pm-vmain",
+   "title": "PM_VMAIN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PM_VMAIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 10 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.pm-vbat",
+   "title": "PM_VBAT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PM_VBAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.pm-vout",
+   "title": "PM_VOUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PM_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "v.rail.pm-vmain",
+   "title": "PM_VMAIN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["PM_VMAIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.pm-vbat",
+   "title": "PM_VBAT voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["PM_VBAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.7, "max": 4.2, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.ao3401a-g",
+   "title": "AO3401A.G: pulled up, 5 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["AO3401A.G"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5, "max": 5.15, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to PM_VMAIN 5 V."}
+  },
+  {
+   "id": "f.main",
+   "title": "Output from the main supply at 1 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Both supplies on, 5.0 V and 4.0 V. Load 1 A."],
+   "measure": {"quantity": "voltage", "nets": ["PM_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.4, "nom": 4.6, "max": 4.85, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "5 V minus the drop of the Schottky diode."}
+  },
+  {
+   "id": "f.battery",
+   "title": "Output from the battery at 1 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch PM_VMAIN off."],
+   "measure": {"quantity": "voltage", "nets": ["PM_VOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "PM_VBAT", "min_pct": -5, "max_pct": 0, "nom": 3.7, "min": 3.515, "max": 3.7},
+   "basis": {"kind": "block-notes", "text": "About 0.1 V of drop."}
+  },
+  {
+   "id": "f.no-back-feed",
+   "title": "No current into the battery",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["PM_VMAIN at 5 V, load 100 mA. Read the battery current."],
+   "measure": {"quantity": "current", "nets": ["PM_VBAT"], "instrument": "multimeter"},
+   "limits": {"min": -0.1, "nom": 0, "max": 0.1, "unit": "mA"},
+   "basis": {"kind": "block-notes", "text": "The MOSFET is off while the main supply is present."}
+  },
+  {
+   "id": "f.change-over",
+   "title": "Lowest voltage during the change-over",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["4 V battery, 1 A, 47 uF at PM_VOUT. Pull the main plug."],
+   "measure": {"quantity": "voltage", "nets": ["PM_VOUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 3.0, "nom": 3.3, "unit": "V"},
+   "basis": {"kind": "simulated", "text": "3.3 V for some microseconds in simulation."}
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_ISENSE_HI",
+ "family": "Chinmay_OPAMP",
+ "description": "High-side current sense for 5-36 V buses, 10 mOhm shunt, op amp and P-FET, 0.5 V per amp. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "model": {"supplies": {"ISH_IN": {"min": 5, "nom": 12, "max": 36, "limit_ma": 100}, "ISH_VOP": {"source": "block"}}},
+ "tests": [
+  {
+   "id": "z.rail.ish-in",
+   "title": "ISH_IN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ISH_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.ish-vop",
+   "title": "ISH_VOP is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ISH_VOP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.ish-out",
+   "title": "ISH_OUT to GND: 5.99 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ISH_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2995, "nom": 5990, "max": 6290, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.ish-s",
+   "title": "ISH_S to ISH_IN: 100 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ISH_S"], "reference": "ISH_IN", "instrument": "multimeter"},
+   "limits": {"min": 50, "nom": 100, "max": 105, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ISH_OUTP", "ISH_S"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.shunt.10-mohm",
+   "title": "Sense resistor 10 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["ISH_IN", "ISH_OUTP"]],
+    "parts": ["R 10mR (ISH_IN to ISH_OUTP)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.0097, "nom": 0.01, "max": 0.0103, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part."}
+  },
+  {
+   "id": "v.rail.ish-in",
+   "title": "ISH_IN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ISH_IN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5, "nom": 12, "max": 36, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.ish-outp",
+   "title": "ISH_OUTP and 1 more: pulled up, 12 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ISH_OUTP", "OPA197.+"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 10.8, "nom": 12, "max": 12.36, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to ISH_IN 12 V."}
+  },
+  {
+   "id": "f.zero",
+   "title": "Output without current",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Leave ISH_OUTP open."],
+   "measure": {"quantity": "voltage", "nets": ["ISH_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 10, "unit": "mV"},
+   "basis": {"kind": "block-notes", "text": "0.1 mV offset gives 10 mA, so 5 mV."}
+  },
+  {
+   "id": "f.gain",
+   "title": "Output at 1.000 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Draw 1.000 A from ISH_OUTP."],
+   "measure": {"quantity": "voltage", "nets": ["ISH_OUT"], "reference": "GND", "instrument": "electronic load and multimeter"},
+   "limits": {"min": 0.475, "nom": 0.5, "max": 0.525, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "0.5 V per A. Limits: 1 % shunt, 1 % resistors, 10 mA offset, meter."}
+  },
+  {
+   "id": "f.gain-high",
+   "title": "Output at 5.00 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Draw 5.00 A for less than 10 s."],
+   "measure": {"quantity": "voltage", "nets": ["ISH_OUT"], "reference": "GND", "instrument": "electronic load and multimeter"},
+   "limits": {"min": 2.42, "nom": 2.5, "max": 2.58, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "0.5 V per A with 3 %."}
+  },
+  {
+   "id": "f.bus-range",
+   "title": "Reading does not follow the bus voltage",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Keep 1 A. Change ISH_IN from 6 V to 30 V."],
+   "measure": {"quantity": "voltage change", "nets": ["ISH_OUT"], "reference": "GND", "instrument": "electronic load and multimeter"},
+   "limits": {"max": 10, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "2 % of the reading."}
+  },
+  {
+   "id": "f.clamp",
+   "title": "Output clamp",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set 12 V in with a limit of 15 A. Pulse the load with 12 A for 1 ms."],
+   "measure": {"quantity": "voltage", "nets": ["ISH_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"nom": 5.6, "max": 6.2, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "The zener holds the output near 5.6 V."}
+  },
+  {
+   "id": "f.thermal",
+   "title": "Shunt temperature at 5 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run 5 A for 10 minutes. Subtract the room temperature."],
+   "measure": {"quantity": "temperature rise", "nets": ["ISH_OUTP"], "reference": "GND", "instrument": "thermal camera or thermocouple"},
+   "limits": {"max": 50, "unit": "K"},
+   "basis": {"kind": "rule-of-thumb", "text": "0.25 W in the shunt."},
+   "hazard": "5 A: use short, thick wires."
+  }
+ ]
+}

@@ -1,0 +1,119 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_ZIGBEE_XBEE3",
+ "family": "Chinmay_RF",
+ "description": "Zigbee 3.0 module Digi XBee 3 SMT. Power ports +3V3 and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"+3V3": {"min": 2.1, "nom": 3.3, "max": 3.6, "limit_ma": 250}}},
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.zb-comm",
+   "title": "ZB_COMM and 1 more to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["ZB_COMM", "ZB_RESET_N"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["ZB_ASSOC", "ZB_COMM", "ZB_CTS", "ZB_ON_SLEEP", "ZB_RESET_N", "ZB_RTS", "ZB_RXD", "ZB_SLEEP_RQ", "ZB_TXD"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.1, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.zb-comm",
+   "title": "ZB_COMM and 1 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ZB_COMM", "ZB_RESET_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: U XBee 3."
+  },
+  {
+   "id": "f.command",
+   "title": "Command mode",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["9600 baud. Wait 1 s, send +++ without a line end, wait 1 s."],
+   "measure": {"quantity": "data", "nets": ["ZB_TXD", "ZB_RXD"], "instrument": "USB to UART adapter, 3.3 V"},
+   "expect": "The module answers OK.",
+   "basis": {"kind": "data-sheet", "text": "Command mode of the Digi firmware."}
+  },
+  {
+   "id": "f.version",
+   "title": "Firmware version",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send ATVR and a carriage return in command mode."],
+   "measure": {"quantity": "data", "nets": ["ZB_TXD"], "instrument": "USB to UART adapter, 3.3 V"},
+   "expect": "The module sends its version. Write it down.",
+   "basis": {"kind": "data-sheet", "text": "Standard Digi command."}
+  },
+  {
+   "id": "f.link",
+   "title": "Link to a second unit",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send 1000 packets to a second unit at 10 m distance. Read the RSSI and count the packets."],
+   "measure": {"quantity": "data", "instrument": "host firmware and a second unit"},
+   "expect": "At least 990 of 1000 packets arrive.",
+   "basis": {"kind": "rule-of-thumb", "text": "A radio with a wrong antenna path loses 20 dB or more, and that shows here at once."}
+  },
+  {
+   "id": "f.dip",
+   "title": "Supply voltage while transmitting",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send packets at the highest power. Trigger on the falling edge of +3V3 close to the module and read the lowest value."],
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 2.1, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range in the notes."}
+  }
+ ]
+}

@@ -1,0 +1,178 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "PWR_INPUT_DC",
+ "family": "Chinmay_POWER",
+ "description": "DC power input 6 to 24 V, 3 A: fuse, surge clamp, reverse polarity P-MOSFET, input filter and bulk capacitor. Power ports VIN and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["Bench supply on DCIN_RAW, electronic load on VIN."],
+ "model": {
+  "supplies": {
+   "DCIN_RAW": {"min": 6, "nom": 12, "max": 24, "limit_ma": 200},
+   "VIN": {
+    "min": 11.4,
+    "nom": 11.95,
+    "max": 12.05,
+    "source": "block",
+    "basis": "DCIN_RAW = 12 V. The MOSFET and the inductor drop only millivolts without a load."
+   }
+  },
+  "skip": ["DCIN_F", "DCIN_P", "DCIN_G"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.dcin-raw",
+   "title": "DCIN_RAW is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["DCIN_RAW"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vin",
+   "title": "VIN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.dcin-g",
+   "title": "DCIN_G to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["DCIN_G"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["DCIN_F"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["DCIN_F", "DCIN_RAW"], ["DCIN_P", "VIN"]],
+    "parts": ["F 4A (DCIN_F to DCIN_RAW)", "L 2.2uH (DCIN_P to VIN)"],
+    "instrument": "multimeter"
+   },
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "v.rail.dcin-raw",
+   "title": "DCIN_RAW voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["DCIN_RAW"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 6, "nom": 12, "max": 24, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vin",
+   "title": "VIN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 11.4, "nom": 11.95, "max": 12.05, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "DCIN_RAW = 12 V. The MOSFET and the inductor drop only millivolts without a load."}
+  },
+  {
+   "id": "f.drop",
+   "title": "Drop from the connector to VIN at 2 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["12 V at the input, 2 A load on VIN.", "Read DCIN_RAW minus VIN at the pads."],
+   "measure": {"quantity": "voltage difference", "across": [["DCIN_RAW", "VIN"]], "instrument": "multimeter"},
+   "limits": {"min": 20, "max": 350, "unit": "mV"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Two amps through 40 to 65 mohm of the MOSFET, and an estimate of 20 to 60 mohm for the fuse and the inductor together. The upper limit covers a warm MOSFET."
+   },
+   "hazard": "The MOSFET loses about 0.3 W."
+  },
+  {
+   "id": "f.gate",
+   "title": "Gate voltage of the MOSFET at 24 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["24 V at the input, no load.", "Read DCIN_P minus DCIN_G."],
+   "measure": {"quantity": "voltage difference", "across": [["DCIN_P", "DCIN_G"]], "instrument": "multimeter"},
+   "limits": {"min": 10.5, "nom": 12, "max": 13.5, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "The 12 V zener diode holds it. The MOSFET stands 20 V."}
+  },
+  {
+   "id": "f.reverse-polarity",
+   "title": "No current with reversed supply",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": [
+    "Take off everything that is connected to VIN.",
+    "Current limit of the bench supply 100 mA. Connect 12 V the wrong way round.",
+    "Read the current of the supply. VIN must stay within 0.5 V of GND."
+   ],
+   "measure": {"quantity": "current", "nets": ["DCIN_RAW"], "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 1, "unit": "mA"},
+   "basis": {"kind": "block-notes", "text": "The P-MOSFET blocks and the TVS is bidirectional. The limit is an estimate."},
+   "hazard": "Only with the current limit set. Never with a board connected."
+  },
+  {
+   "id": "f.hot-plug",
+   "title": "Overshoot at plug-in",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["24 V supply that is already on, 1 m of cable, no load.", "Plug in ten times. Read the highest peak at VIN."],
+   "measure": {"quantity": "voltage", "nets": ["VIN"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 36, "unit": "V"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "1.5 times the supply. Compare it with the maximum rating of the regulator that follows, which is the real limit."
+   },
+   "hazard": "Sparks at the connector are normal."
+  },
+  {
+   "id": "f.thermal",
+   "title": "Case temperature at 3 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["3 A load at 12 V for 10 minutes without airflow.", "Read the MOSFET, the fuse and the inductor. Subtract the room temperature."],
+   "measure": {"quantity": "temperature rise", "instrument": "thermal camera or thermocouple"},
+   "limits": {"max": 50, "unit": "K"},
+   "basis": {"kind": "block-notes", "text": "The notes give 0.6 W in the MOSFET at 3 A. The limit is an estimate."},
+   "hazard": "The MOSFET gets hot."
+  }
+ ]
+}

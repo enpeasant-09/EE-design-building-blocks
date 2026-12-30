@@ -1,0 +1,136 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMR_SEQ_74HC4017",
+ "family": "Chinmay_TIMER",
+ "description": "Ten-step sequencer, one-hot outputs, 74HC4017. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 3, "nom": 3.3, "max": 6, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.sq-clk",
+   "title": "SQ_CLK to GND: 101 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["SQ_CLK"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50500, "nom": 101000, "max": 106000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.sq-hold",
+   "title": "SQ_HOLD to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["SQ_HOLD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["SQ_CARRY", "SQ_MOD", "SQ_Q0", "SQ_Q1", "SQ_Q2", "SQ_Q3", "SQ_Q4", "SQ_Q5", "SQ_Q6", "SQ_Q7", "SQ_Q8", "SQ_Q9", "SQ_RST"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.74hc4017-clk",
+   "title": "74HC4017.CLK and 2 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["74HC4017.CLK", "SQ_CLK", "SQ_HOLD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.sequence",
+   "title": "Ten steps",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 1 kHz to SQ_CLK. Record all outputs."],
+   "measure": {
+    "quantity": "logic",
+    "nets": ["SQ_Q0", "SQ_Q1", "SQ_Q2", "SQ_Q3", "SQ_Q4", "SQ_Q5", "SQ_Q6", "SQ_Q7", "SQ_Q8", "SQ_Q9"],
+    "reference": "GND",
+    "instrument": "logic analyser"
+   },
+   "expect": "Exactly one output is high, and it moves on with every rising edge of SQ_CLK.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  },
+  {
+   "id": "f.carry",
+   "title": "Carry output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["1 kHz at SQ_CLK."],
+   "measure": {"quantity": "frequency", "nets": ["SQ_CARRY"], "reference": "GND", "instrument": "logic analyser"},
+   "limits": {"min": 99, "nom": 100, "max": 101, "unit": "Hz"},
+   "basis": {"kind": "calculated", "text": "Clock / 10."}
+  },
+  {
+   "id": "f.hold",
+   "title": "Hold",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull SQ_HOLD high."],
+   "measure": {"quantity": "logic", "nets": ["SQ_HOLD", "SQ_Q0"], "reference": "GND", "instrument": "logic analyser"},
+   "expect": "The outputs stand still.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  },
+  {
+   "id": "f.reset",
+   "title": "Reset at power-up",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch VDD on 20 times without a clock."],
+   "measure": {"quantity": "logic", "nets": ["SQ_RST", "SQ_Q0"], "reference": "GND", "instrument": "logic analyser"},
+   "expect": "SQ_Q0 is high after each of 20 power-ups.",
+   "basis": {"kind": "block-notes", "text": "RC reset of about 10 ms."}
+  }
+ ]
+}

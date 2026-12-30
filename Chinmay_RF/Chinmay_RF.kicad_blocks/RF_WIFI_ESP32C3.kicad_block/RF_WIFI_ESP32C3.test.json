@@ -1,0 +1,199 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_WIFI_ESP32C3",
+ "family": "Chinmay_RF",
+ "description": "Wi-Fi 4 and Bluetooth LE 5 module ESP32-C3-WROOM-02. Power ports +3V3 and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"+3V3": {"min": 3.0, "nom": 3.3, "max": 3.6, "limit_ma": 700}}},
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.w3-boot",
+   "title": "W3_BOOT and 3 more to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["W3_BOOT", "W3_EN", "W3_IO2", "W3_IO8"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "W3_BOOT",
+     "W3_EN",
+     "W3_IO0",
+     "W3_IO1",
+     "W3_IO10",
+     "W3_IO2",
+     "W3_IO3",
+     "W3_IO4",
+     "W3_IO5",
+     "W3_IO6",
+     "W3_IO7",
+     "W3_IO8",
+     "W3_RXD",
+     "W3_TXD",
+     "W3_TXO",
+     "W3_USB_DM",
+     "W3_USB_DP"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["W3_USB_DP", "W3_USB_DM"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-usb2fs-90d-4ns",
+   "title": "Trace impedance DIFF_USB2FS_90D_4ns: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["W3_USB_DM", "W3_USB_DP"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm and 4 ns: USB 2.0, 12 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.w3-boot",
+   "title": "W3_BOOT and 2 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["W3_BOOT", "W3_IO2", "W3_IO8"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: U ESP32-C3-WROOM-02."
+  },
+  {
+   "id": "v.node.w3-en",
+   "title": "W3_EN: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["W3_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."}
+  },
+  {
+   "id": "f.reset",
+   "title": "Rise of W3_EN",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch the supply on. Measure from +3V3 = 3.0 V to W3_EN = 2.0 V."],
+   "measure": {"quantity": "time", "nets": ["W3_EN", "+3V3"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 3, "nom": 10, "max": 25, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "R1 and C1 delay EN by about 10 ms."}
+  },
+  {
+   "id": "f.boot-log",
+   "title": "Boot log on the UART",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["115200 baud at W3_TXO. Pull W3_EN low and release it."],
+   "measure": {"quantity": "data", "nets": ["W3_TXO", "W3_RXD"], "instrument": "USB to UART adapter, 3.3 V"},
+   "expect": "The log shows the chip name, and boot mode SPI_FAST_FLASH_BOOT.",
+   "basis": {"kind": "data-sheet", "text": "Text of the ROM loader."}
+  },
+  {
+   "id": "f.download",
+   "title": "Loader starts",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold W3_BOOT low, pulse W3_EN low. Run \"esptool chip_id\"."],
+   "measure": {"quantity": "data", "nets": ["W3_BOOT", "W3_EN"], "instrument": "PC with esptool"},
+   "expect": "esptool reads the chip type and the MAC address.",
+   "basis": {"kind": "block-notes", "text": "W3_BOOT low at reset starts the loader."}
+  },
+  {
+   "id": "f.usb",
+   "title": "USB device appears",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect the USB lines to a PC through a connector block."],
+   "measure": {"quantity": "data", "nets": ["W3_USB_DP", "W3_USB_DM"], "instrument": "PC"},
+   "expect": "The PC lists a USB JTAG/serial device, 303A:1001.",
+   "basis": {"kind": "data-sheet", "text": "Vendor ID of Espressif and the built-in USB serial port."}
+  },
+  {
+   "id": "f.dip",
+   "title": "Supply voltage while transmitting",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send Wi-Fi packets at the highest power. Trigger on the falling edge of +3V3 close to the module and read the lowest value."],
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 3.0, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range in the notes."}
+  },
+  {
+   "id": "f.wifi",
+   "title": "Wi-Fi signal level",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run a scan 3 m from an access point."],
+   "measure": {"quantity": "signal level", "instrument": "host firmware"},
+   "limits": {"min": -55, "unit": "dBm"},
+   "basis": {"kind": "rule-of-thumb", "text": "-35 to -50 dBm is usual at 3 m. A blocked antenna gives -70 dBm or less."}
+  }
+ ]
+}

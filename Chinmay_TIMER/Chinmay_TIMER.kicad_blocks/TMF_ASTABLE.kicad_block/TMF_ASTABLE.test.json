@@ -1,0 +1,92 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMF_ASTABLE",
+ "family": "Chinmay_TIMER",
+ "description": "Two-MOSFET astable multivibrator, 1 kHz. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 3, "nom": 3.3, "max": 5.5, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.fa-out",
+   "title": "FA_OUT to VDD: 1 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FA_OUT"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 500, "nom": 1000, "max": 1050, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FA_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.period",
+   "title": "Period",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure the period."],
+   "measure": {"quantity": "time", "nets": ["FA_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 0.8, "nom": 1.0, "max": 1.25, "unit": "ms"},
+   "basis": {"kind": "simulated", "text": "Range over MOSFET threshold and supply in the notes (ngspice, generic models)."}
+  },
+  {
+   "id": "f.swing",
+   "title": "High level",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the top of the wave without a load."],
+   "measure": {"quantity": "voltage", "nets": ["FA_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"unit": "V", "relative_to": "VDD", "min_pct": -10, "max_pct": 3, "nom": 3.3, "min": 2.97, "max": 3.399},
+   "basis": {"kind": "rule-of-thumb", "text": "The output must reach the logic level of the next stage."}
+  },
+  {
+   "id": "f.start",
+   "title": "Starts every time",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch VDD on 20 times: 10 times fast, 10 times with a ramp of 1 s."],
+   "measure": {"quantity": "logic", "nets": ["FA_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "The output oscillates after each of 20 starts, with a slow and with a fast supply.",
+   "basis": {"kind": "block-notes", "text": "The start circuit prevents a state with both MOSFETs on."}
+  }
+ ]
+}

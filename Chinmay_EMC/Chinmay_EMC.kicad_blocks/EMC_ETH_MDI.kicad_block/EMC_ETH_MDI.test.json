@@ -1,0 +1,77 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "EMC_ETH_MDI",
+ "family": "Chinmay_EMC",
+ "description": "10/100 Ethernet MDI ESD protection: TI TPD4E05U06 4-channel 0.5 pF array on TX and RX pairs (PHY side of the magnetics). Embedded by SPI Ethernet blocks; reusable for RMII PHY blocks.",
+ "status": "draft",
+ "model": {"supplies": {}},
+ "tests": [
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["MDI_RD_N", "MDI_RD_P", "MDI_TD_N", "MDI_TD_P"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["MDI_RD_P", "MDI_RD_N"], ["MDI_TD_P", "MDI_TD_N"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-eth100-100d-3ns",
+   "title": "Trace impedance DIFF_ETH100_100D_3ns: 100 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["MDI_RD_N", "MDI_RD_P", "MDI_TD_N", "MDI_TD_P"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 90, "nom": 100, "max": 110, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (100 ohm: TI DP83825I and Microchip KSZ8081 layout notes. 100BASE-TX edge 3 to 5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "f.leakage",
+   "title": "Leakage of the protection",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 3.3 V to one line at a time through 10 kohm.", "Read the voltage across the resistor and divide by 10 kohm."],
+   "measure": {"quantity": "current", "nets": ["MDI_TD_P", "MDI_TD_N", "MDI_RD_P", "MDI_RD_N"], "instrument": "multimeter"},
+   "limits": {"max": 1.0, "unit": "uA"},
+   "basis": {"kind": "rule-of-thumb", "text": "Low-capacitance diodes leak far below 1 uA."},
+   "note": "A damaged protection diode is the usual reason for a high reading."
+  },
+  {
+   "id": "f.link",
+   "title": "Link quality with the PHY",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Fit the block between the PHY and the magnetics.", "Bring up a 100 Mbit/s link over 100 m of cable. Send 1 million packets."],
+   "measure": {"quantity": "data", "nets": ["MDI_TD_P", "MDI_RD_P"], "instrument": "link partner"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "No CRC errors."}
+  }
+ ]
+}

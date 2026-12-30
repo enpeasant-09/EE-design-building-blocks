@@ -1,0 +1,398 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FPGA_ICE40UP5K",
+ "family": "Chinmay_FPGA",
+ "description": "Lattice iCE40UP5K FPGA core: 5280 LUTs, 1.2 V and 3.3 V LDOs from 5 V in the required order, 128 Mbit configuration flash (reused NOR block), 12 MHz oscillator (reused XO block), Tag-Connect flash programming pads. Supply rails are global power ports: rename them when two FPGA blocks share one project.",
+ "status": "draft",
+ "setup": ["Hold ICE_CRESET low while the programmer writes the flash."],
+ "model": {
+  "supplies": {
+   "+5V": {"min": 3.7, "nom": 5, "max": 5.5, "limit_ma": 200},
+   "+1V2": {"min": 1.164, "nom": 1.2, "max": 1.236, "source": "block", "basis": "Fixed 1.2 V LDO, 3 %."},
+   "+3V3": {"min": 3.2, "nom": 3.3, "max": 3.4, "source": "block", "basis": "Fixed 3.3 V LDO, 3 %."},
+   "VCCPLL": {"min": 1.14, "nom": 1.2, "max": 1.236, "source": "block", "basis": "+1V2 through 100 ohm."},
+   "VCC_VPP": {"min": 2.7, "nom": 3.0, "max": 3.3, "source": "block", "basis": "+3V3 minus a diode, about 3.0 V."},
+   "VCCIO0": {"min": 3.135, "nom": 3.3, "max": 3.465, "source": "block", "basis": "+3V3 through a 0 ohm link."},
+   "VCCIO2": {"min": 3.135, "nom": 3.3, "max": 3.465, "source": "block", "basis": "+3V3 through a 0 ohm link."}
+  },
+  "skip": ["ICE_CDONE", "ICE_CLK", "TLV75533PDBV.EN"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.p5v",
+   "title": "+5V is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+5V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.p1v2",
+   "title": "+1V2 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+1V2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vccpll",
+   "title": "VCCPLL is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VCCPLL"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vcc-vpp",
+   "title": "VCC_VPP is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VCC_VPP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vccio0",
+   "title": "VCCIO0 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VCCIO0"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vccio2",
+   "title": "VCCIO2 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VCCIO2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.ice-cclk",
+   "title": "ICE_CCLK and 9 more to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["ICE_CCLK", "ICE_CDONE", "ICE_CRESET", "ICE_FCS", "ICE_FD2", "ICE_FD3", "ICE_OSC_EN", "NOR_CLK", "NOR_IO2", "NOR_IO3"],
+    "reference": "+3V3",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "ICE_CCLK",
+     "ICE_CDONE",
+     "ICE_CLK",
+     "ICE_CRESET",
+     "ICE_FCS",
+     "ICE_FD0",
+     "ICE_FD1",
+     "ICE_FD2",
+     "ICE_FD3",
+     "ICE_IOB_0a",
+     "ICE_IOB_13b",
+     "ICE_IOB_16a",
+     "ICE_IOB_18a",
+     "ICE_IOB_20a",
+     "ICE_IOB_23b",
+     "ICE_IOB_25b_G3",
+     "ICE_IOB_29b",
+     "ICE_IOB_2a",
+     "ICE_IOB_31b",
+     "ICE_IOB_3b_G6",
+     "ICE_IOB_4a",
+     "ICE_IOB_5b",
+     "ICE_IOB_6a",
+     "ICE_IOB_8a",
+     "ICE_IOB_9b",
+     "ICE_IOT_36b",
+     "ICE_IOT_37a",
+     "ICE_IOT_38b",
+     "ICE_IOT_39a",
+     "ICE_IOT_41a",
+     "ICE_IOT_42b",
+     "ICE_IOT_43a",
+     "ICE_IOT_44b",
+     "ICE_IOT_45a_G1",
+     "ICE_IOT_48b",
+     "ICE_IOT_49a",
+     "ICE_IOT_50b",
+     "ICE_IOT_51a",
+     "ICE_OSC_EN",
+     "ICE_RGB0",
+     "ICE_RGB1",
+     "ICE_RGB2",
+     "NOR_CLK",
+     "NOR_IO0",
+     "NOR_IO1",
+     "NOR_IO2",
+     "NOR_IO3"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-clk-50s-2ns",
+   "title": "Trace impedance SE_CLK_50S_2ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["12MHz.OUT", "ICE_CLK"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm, 27 ohm series resistor at the oscillator. Edge est. 2 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-qspi-50s-1ns",
+   "title": "Trace impedance SE_QSPI_50S_1ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["ICE_CCLK", "ICE_FCS", "ICE_FD0", "ICE_FD1", "ICE_FD2", "ICE_FD3", "NOR_CLK", "NOR_IO0", "NOR_IO1", "NOR_IO2", "NOR_IO3"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm with series resistor. 104 to 133 MHz, edge est. 1 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.p5v",
+   "title": "+5V voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+5V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.7, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.p1v2",
+   "title": "+1V2 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+1V2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.164, "nom": 1.2, "max": 1.236, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Fixed 1.2 V LDO, 3 %."}
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.2, "nom": 3.3, "max": 3.4, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Fixed 3.3 V LDO, 3 %."}
+  },
+  {
+   "id": "v.rail.vccpll",
+   "title": "VCCPLL voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VCCPLL"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.14, "nom": 1.2, "max": 1.236, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "+1V2 through 100 ohm."}
+  },
+  {
+   "id": "v.rail.vcc-vpp",
+   "title": "VCC_VPP voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VCC_VPP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.7, "nom": 3, "max": 3.3, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "+3V3 minus a diode, about 3.0 V."}
+  },
+  {
+   "id": "v.rail.vccio0",
+   "title": "VCCIO0 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VCCIO0"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "+3V3 through a 0 ohm link."}
+  },
+  {
+   "id": "v.rail.vccio2",
+   "title": "VCCIO2 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VCCIO2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "+3V3 through a 0 ohm link."}
+  },
+  {
+   "id": "v.node.ice-cclk",
+   "title": "ICE_CCLK and 1 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ICE_CCLK", "NOR_CLK"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: U ICE40UP5K-SG48I."
+  },
+  {
+   "id": "v.node.ice-creset",
+   "title": "ICE_CRESET: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ICE_CRESET"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."}
+  },
+  {
+   "id": "v.node.ice-fcs",
+   "title": "ICE_FCS: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ICE_FCS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: J TC2050-IDC-NL, U ICE40UP5K-SG48I."
+  },
+  {
+   "id": "v.node.ice-fd2",
+   "title": "ICE_FD2 and 3 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["ICE_FD2", "ICE_FD3", "NOR_IO2", "NOR_IO3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: U ICE40UP5K-SG48I, U W25Q128JVSIQ."
+  },
+  {
+   "id": "f.order-1",
+   "title": "+3V3 starts after +1V2",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch +5V on. Measure from +1V2 at 90 % to +3V3 at 10 %."],
+   "measure": {"quantity": "time", "nets": ["+1V2", "+3V3"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 0.5, "nom": 3, "max": 8, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "About 3 ms from 100 kohm and 100 nF at the enable pin. +1V2 must be first."}
+  },
+  {
+   "id": "f.flash",
+   "title": "Flash ID",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the ID through the programmer."],
+   "measure": {"quantity": "data", "nets": ["ICE_FCS", "ICE_CCLK"], "instrument": "programmer"},
+   "expect": "JEDEC ID EF 40 18.",
+   "basis": {"kind": "data-sheet", "text": "W25Q128JV. The same value is in the Linux driver."}
+  },
+  {
+   "id": "f.clock",
+   "title": "Clock 12 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read with a counter.", "Then pull ICE_OSC_EN low: the clock must stop."],
+   "measure": {"quantity": "frequency", "nets": ["ICE_CLK"], "reference": "GND", "instrument": "frequency counter"},
+   "limits": {"min": 11.9988, "nom": 12, "max": 12.0012, "unit": "MHz"},
+   "basis": {"kind": "data-sheet", "text": "50 ppm for the oscillator and 50 ppm for a simple counter."}
+  },
+  {
+   "id": "f.boot",
+   "title": "Loads itself from the flash",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Write a blink design to the flash. Switch the supply off and on."],
+   "measure": {"quantity": "voltage", "nets": ["ICE_CDONE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "+3V3", "min_pct": -10, "max_pct": 3, "nom": 3.3, "min": 2.97, "max": 3.399},
+   "basis": {"kind": "block-notes", "text": "Master SPI mode. The pin goes high after the configuration."}
+  },
+  {
+   "id": "f.core",
+   "title": "Core voltage under load",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Run a design with the expected load. Read at the capacitors of the FPGA."],
+   "measure": {"quantity": "voltage", "nets": ["+1V2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.14, "nom": 1.2, "max": 1.26, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "1.2 V with 5 % for the core."}
+  },
+  {
+   "id": "f.ripple",
+   "title": "Core ripple",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["20 MHz bandwidth, ground spring at a capacitor of the FPGA."],
+   "measure": {"quantity": "voltage ripple, peak to peak", "nets": ["+1V2"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 36, "unit": "mV"},
+   "basis": {"kind": "rule-of-thumb", "text": "3 % of 1.2 V."}
+  }
+ ]
+}

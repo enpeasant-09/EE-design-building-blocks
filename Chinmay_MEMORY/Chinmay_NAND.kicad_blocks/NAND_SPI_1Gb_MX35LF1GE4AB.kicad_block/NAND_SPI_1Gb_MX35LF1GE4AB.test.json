@@ -1,0 +1,165 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "NAND_SPI_1Gb_MX35LF1GE4AB",
+ "family": "Chinmay_NAND",
+ "description": "1Gbit SLC SPI NAND flash, on-die 4-bit ECC, 104 MHz, 2.7-3.6 V, WSON-8 8x6 MX35LF1GE4AB-Z4I block with decoupling, CS# pull-up, CLK series termination and IO termination provision. filesystem / data-logging storage over QSPI.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 2.7, "nom": 3.3, "max": 3.6, "limit_ma": 50}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.cs-n",
+   "title": "CS# and 4 more to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CS#", "IO2", "IO3", "NAND_IO2", "NAND_IO3"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["CLK", "CS#", "IO0", "IO1", "IO2", "IO3", "NAND_CLK", "NAND_IO0", "NAND_IO1", "NAND_IO2", "NAND_IO3"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-qspi-50s-1ns",
+   "title": "Trace impedance SE_QSPI_50S_1ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["CLK", "CS#", "IO0", "IO1", "IO2", "IO3", "NAND_CLK", "NAND_IO0", "NAND_IO1", "NAND_IO2", "NAND_IO3"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm with series resistor. 104 to 133 MHz, edge est. 1 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.7, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.cs-n",
+   "title": "CS#: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CS#"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "v.node.io2",
+   "title": "IO2 and 3 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["IO2", "IO3", "NAND_IO2", "NAND_IO3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."},
+   "note": "With the pin released: U MX35LF1GE4AB-Z4I."
+  },
+  {
+   "id": "f.id",
+   "title": "Device ID",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["SPI mode 0, 1 MHz.", "Send RDID (0x9F) and one dummy byte, read 2 bytes."],
+   "measure": {"quantity": "data", "nets": ["CS#", "CLK", "IO0", "IO1"], "instrument": "logic analyser or host firmware"},
+   "expect": "0xC2 0x12",
+   "basis": {"kind": "data-sheet", "text": "The ID is the same as in the table of the Linux kernel driver for this part."}
+  },
+  {
+   "id": "f.write-read",
+   "title": "Write, power off, read back",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Erase one free block. Check that it reads 0xFF.",
+    "Write 0x55, 0xAA and a counter pattern to one page.",
+    "Remove power for 10 s. Read back and compare."
+   ],
+   "measure": {"quantity": "data", "nets": ["IO0", "IO1"], "instrument": "logic analyser or host firmware"},
+   "expect": "No uncorrected ECC error, and the data are the same after 10 s without power.",
+   "basis": {"kind": "rule-of-thumb", "text": "Checks the supply current of a write and the data lines."}
+  },
+  {
+   "id": "f.quad",
+   "title": "Quad read",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Set the quad-enable bit.", "Read the same page with the quad command at the highest clock of the host, 1000 times."],
+   "measure": {"quantity": "data", "nets": ["IO0", "IO1", "IO2", "IO3"], "instrument": "logic analyser or host firmware"},
+   "expect": "The same data as with the single-line read.",
+   "basis": {"kind": "rule-of-thumb", "text": "Checks IO2 and IO3 and the timing margin."}
+  },
+  {
+   "id": "f.clock-edges",
+   "title": "Clock quality at the memory",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Run the clock at 50 MHz or at the highest speed of the host.",
+    "Probe at the clock pin of the memory with a ground spring. Read the part above VDD or below 0 V."
+   ],
+   "measure": {"quantity": "voltage overshoot", "nets": ["NAND_CLK"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 0.5, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Usual absolute maximum of 0.5 V beyond the supply. The 27 ohm resistor at the source should keep it below."}
+  },
+  {
+   "id": "f.bad-blocks",
+   "title": "Factory bad blocks",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the bad-block mark of all 1024 blocks before the first erase. Store the list."],
+   "measure": {"quantity": "data", "nets": ["IO0", "IO1"], "instrument": "logic analyser or host firmware"},
+   "limits": {"min": 0, "max": 20, "unit": "blocks"},
+   "basis": {"kind": "data-sheet", "text": "SLC NAND of 1 Gbit guarantees at least 1004 good blocks. Block 0 must be good."},
+   "note": "An erase destroys the marks."
+  }
+ ]
+}

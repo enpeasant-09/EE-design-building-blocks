@@ -1,0 +1,321 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "GPU_CSI_CAM",
+ "family": "Chinmay_GPU",
+ "description": "Two MIPI CSI camera ports with I2C switch. Supply ports and GND are global nets: rename them per instance.",
+ "status": "draft",
+ "hazards": ["A wrong FFC cable type puts 3.3 V on ground. Check the cable before you connect a camera."],
+ "model": {
+  "supplies": {"+3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 600}, "+1V8": {"min": 1.71, "nom": 1.8, "max": 1.89, "limit_ma": 50}},
+  "skip": ["CM_A_PWDN", "CM_B_PWDN", "CM_A_PWDN_3V3", "CM_B_PWDN_3V3"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.p1v8",
+   "title": "+1V8 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+1V8"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.cm-a-pwdn-3v3",
+   "title": "CM_A_PWDN_3V3 and 2 more to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CM_A_PWDN_3V3", "CM_B_PWDN_3V3", "CM_MUX_RST_N"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.cm-a-scl",
+   "title": "CM_A_SCL and 3 more to +3V3: 2.2 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CM_A_SCL", "CM_A_SDA", "CM_B_SCL", "CM_B_SDA"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 1100, "nom": 2200, "max": 2310, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "CM_A_3V3",
+     "CM_A_CLK_N",
+     "CM_A_CLK_P",
+     "CM_A_D0_N",
+     "CM_A_D0_P",
+     "CM_A_D1_N",
+     "CM_A_D1_P",
+     "CM_A_D2_N",
+     "CM_A_D2_P",
+     "CM_A_D3_N",
+     "CM_A_D3_P",
+     "CM_A_MCLK",
+     "CM_A_PWDN",
+     "CM_A_PWDN_3V3",
+     "CM_A_SCL",
+     "CM_A_SDA",
+     "CM_B_3V3",
+     "CM_B_CLK_N",
+     "CM_B_CLK_P",
+     "CM_B_D0_N",
+     "CM_B_D0_P",
+     "CM_B_D1_N",
+     "CM_B_D1_P",
+     "CM_B_D2_N",
+     "CM_B_D2_P",
+     "CM_B_D3_N",
+     "CM_B_D3_P",
+     "CM_B_MCLK",
+     "CM_B_PWDN",
+     "CM_B_PWDN_3V3",
+     "CM_B_SCL",
+     "CM_B_SDA",
+     "CM_C_SCL",
+     "CM_C_SDA",
+     "CM_D_SCL",
+     "CM_D_SDA",
+     "CM_MUX_RST_N",
+     "CM_SCL",
+     "CM_SDA"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["+3V3", "CM_A_3V3"], ["+3V3", "CM_B_3V3"]],
+    "parts": ["FB 220R@100MHz (+3V3 to CM_A_3V3)", "FB 220R@100MHz (+3V3 to CM_B_3V3)"],
+    "instrument": "multimeter"
+   },
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [
+     ["CM_A_CLK_N", "CM_B_CLK_N"],
+     ["CM_A_CLK_P", "CM_A_CLK_N"],
+     ["CM_A_D0_N", "CM_B_D0_N"],
+     ["CM_A_D0_P", "CM_A_D0_N"],
+     ["CM_A_D1_N", "CM_B_D1_N"],
+     ["CM_A_D1_P", "CM_A_D1_N"],
+     ["CM_A_D2_N", "CM_B_D2_N"],
+     ["CM_A_D2_P", "CM_A_D2_N"],
+     ["CM_A_D3_N", "CM_B_D3_N"],
+     ["CM_A_D3_P", "CM_A_D3_N"],
+     ["CM_B_CLK_P", "CM_B_CLK_N"],
+     ["CM_B_D0_P", "CM_B_D0_N"],
+     ["CM_B_D1_P", "CM_B_D1_N"],
+     ["CM_B_D2_P", "CM_B_D2_N"],
+     ["CM_B_D3_P", "CM_B_D3_N"]
+    ],
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.hsml-csi-100d-50ps",
+   "title": "Trace impedance HSML_CSI_100D_50ps: 100 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": [
+     "CM_A_CLK_N",
+     "CM_A_CLK_P",
+     "CM_A_D0_N",
+     "CM_A_D0_P",
+     "CM_A_D1_N",
+     "CM_A_D1_P",
+     "CM_A_D2_N",
+     "CM_A_D2_P",
+     "CM_A_D3_N",
+     "CM_A_D3_P",
+     "CM_B_CLK_N",
+     "CM_B_CLK_P",
+     "CM_B_D0_N",
+     "CM_B_D0_P",
+     "CM_B_D1_N",
+     "CM_B_D1_P",
+     "CM_B_D2_N",
+     "CM_B_D2_P",
+     "CM_B_D3_N",
+     "CM_B_D3_P"
+    ],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 90, "nom": 100, "max": 110, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (100 ohm: block notes. D-PHY at 1.5 to 2.5 Gb/s, shortest edge 50 ps.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-clk-50s-2ns",
+   "title": "Trace impedance SE_CLK_50S_2ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["CM_A_MCLK", "CM_B_MCLK"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm, 27 ohm series resistor at the oscillator. Edge est. 2 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.p1v8",
+   "title": "+1V8 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+1V8"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.71, "nom": 1.8, "max": 1.89, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.bss138-g",
+   "title": "BSS138.G and 1 more: pulled up, 1.8 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BSS138.G", "BSS138.G#2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.62, "nom": 1.8, "max": 1.854, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +1V8 1.8 V."}
+  },
+  {
+   "id": "v.node.cm-a-3v3",
+   "title": "CM_A_3V3 and 2 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CM_A_3V3", "CM_B_3V3", "CM_MUX_RST_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."}
+  },
+  {
+   "id": "v.node.cm-a-scl",
+   "title": "CM_A_SCL and 3 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CM_A_SCL", "CM_A_SDA", "CM_B_SCL", "CM_B_SDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: U TCA9546A."
+  },
+  {
+   "id": "f.address",
+   "title": "I2C switch answers",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the bus."],
+   "measure": {"quantity": "data", "nets": ["CM_SCL", "CM_SDA"], "instrument": "logic analyser or host firmware"},
+   "expect": "ACK at 0x70.",
+   "basis": {"kind": "block-notes", "text": "U1 address is 0x70."}
+  },
+  {
+   "id": "f.camera",
+   "title": "Each camera answers on its own channel",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Write 0x01, then 0x02 to 0x70. Scan each time."],
+   "measure": {"quantity": "data", "nets": ["CM_A_SCL", "CM_A_SDA", "CM_B_SCL", "CM_B_SDA"], "instrument": "logic analyser or host firmware"},
+   "expect": "The camera address answers on channel A only, then on channel B only.",
+   "basis": {"kind": "block-notes", "text": "The switch keeps equal addresses apart."}
+  },
+  {
+   "id": "f.pwdn",
+   "title": "Level shift of the power-down line",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Drive CM_A_PWDN and CM_B_PWDN to 1.8 V. Then drive them low: the outputs must fall below 0.3 V."],
+   "measure": {"quantity": "voltage", "nets": ["CM_A_PWDN_3V3", "CM_B_PWDN_3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "+3V3", "min_pct": -5, "max_pct": 2, "nom": 3.3, "min": 3.135, "max": 3.366},
+   "basis": {"kind": "block-notes", "text": "Shifts 1.8 V to 3.3 V."}
+  },
+  {
+   "id": "f.stream",
+   "title": "Pictures without errors",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Stream 1000 frames from each camera at its highest rate."],
+   "measure": {"quantity": "error count", "instrument": "host firmware or a Linux command line"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors in 1000 frames"},
+   "basis": {"kind": "rule-of-thumb", "text": "Count CRC and frame errors in the driver log."}
+  }
+ ]
+}

@@ -1,0 +1,234 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "VTT_TPS51200",
+ "family": "Chinmay_POWER",
+ "description": "DDR termination supply: VTT that sinks and sources up to 3 A, and a buffered VREF, for DDR2, DDR3, DDR3L and DDR4. Power ports VDD, VDDQ, VTT and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["Two bench supplies: 3.3 V on VDD and 1.35 V on VDDQ."],
+ "model": {
+  "supplies": {
+   "VDD": {"min": 2.4, "nom": 3.3, "max": 3.5, "limit_ma": 50},
+   "VDDQ": {"min": 1.2, "nom": 1.35, "max": 1.8, "limit_ma": 500},
+   "VTT_REFOUT": {
+    "min": 0.653,
+    "nom": 0.675,
+    "max": 0.697,
+    "source": "block",
+    "basis": "Half of VDDQ from the 10 kohm divider with 1 % resistors, plus 12 mV of the buffer. For VDDQ = 1.35 V."
+   },
+   "VTT": {"min": 0.638, "nom": 0.675, "max": 0.712, "source": "block", "basis": "REFOUT +/-15 mV without a load (TI data sheet). For VDDQ = 1.35 V."}
+  },
+  "skip": ["VTT_REFIN"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vddq",
+   "title": "VDDQ is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDQ"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "max": 21000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 20 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vtt-refout",
+   "title": "VTT_REFOUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VTT_REFOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vtt",
+   "title": "VTT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VTT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.vtt-en",
+   "title": "VTT_EN and 1 more to VDD: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VTT_EN", "VTT_PGOOD"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.vtt-refin",
+   "title": "VTT_REFIN to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VTT_REFIN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VTT_EN", "VTT_PGOOD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.4, "nom": 3.3, "max": 3.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vddq",
+   "title": "VDDQ voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDQ"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.2, "nom": 1.35, "max": 1.8, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vtt-refout",
+   "title": "VTT_REFOUT voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VTT_REFOUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.653, "nom": 0.675, "max": 0.697, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "Half of VDDQ from the 10 kohm divider with 1 % resistors, plus 12 mV of the buffer. For VDDQ = 1.35 V."}
+  },
+  {
+   "id": "v.rail.vtt",
+   "title": "VTT voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VTT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.638, "nom": 0.675, "max": 0.712, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "REFOUT +/-15 mV without a load (TI data sheet). For VDDQ = 1.35 V."}
+  },
+  {
+   "id": "v.node.vtt-en",
+   "title": "VTT_EN: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VTT_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "v.node.vtt-pgood",
+   "title": "VTT_PGOOD: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VTT_PGOOD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."},
+   "note": "With the pin released: U TPS51200."
+  },
+  {
+   "id": "f.tracking",
+   "title": "VTT follows REFOUT",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["No load.", "Read VTT to VTT_REFOUT with the meter in its mV range."],
+   "measure": {"quantity": "voltage difference", "nets": ["VTT"], "reference": "VTT_REFOUT", "instrument": "multimeter"},
+   "limits": {"min": -15, "nom": 0, "max": 15, "unit": "mV"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: +/-15 mV without a load."}
+  },
+  {
+   "id": "f.source",
+   "title": "VTT while it sources 1 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load VTT to GND with 1 A.", "Read VTT to VTT_REFOUT at the output capacitors."],
+   "measure": {"quantity": "voltage difference", "nets": ["VTT"], "reference": "VTT_REFOUT", "instrument": "multimeter"},
+   "limits": {"min": -25, "max": 25, "unit": "mV"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: +/-25 mV between -2 A and +2 A."},
+   "note": "Raise the current limit of the VDDQ supply to 1.5 A first."
+  },
+  {
+   "id": "f.sink",
+   "title": "VTT while it sinks 0.5 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect 1.2 ohm, 1 W from VDDQ to VTT. At VDDQ = 1.35 V this feeds about 0.56 A into VTT.", "Read VTT to VTT_REFOUT."],
+   "measure": {"quantity": "voltage difference", "nets": ["VTT"], "reference": "VTT_REFOUT", "instrument": "multimeter"},
+   "limits": {"min": -25, "max": 25, "unit": "mV"},
+   "basis": {"kind": "data-sheet", "text": "Read in the TI data sheet of the part: +/-25 mV between -2 A and +2 A."}
+  },
+  {
+   "id": "f.power-good",
+   "title": "PGOOD follows VTT",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read VTT_PGOOD with VTT_EN high.", "Then pull VTT_EN low: VTT_PGOOD must fall below 0.4 V."],
+   "measure": {"quantity": "voltage", "nets": ["VTT_PGOOD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VDD", "min_pct": -10, "max_pct": 2, "nom": 3.3, "min": 2.97, "max": 3.366},
+   "basis": {"kind": "block-notes", "text": "Open drain with a pull-up to VDD."}
+  },
+  {
+   "id": "f.standby",
+   "title": "VTT is off and REFOUT stays in standby",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull VTT_EN low, no load. Read VTT after 1 s.", "VTT_REFOUT must stay at half of VDDQ."],
+   "measure": {"quantity": "voltage", "nets": ["VTT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 50, "unit": "mV"},
+   "basis": {
+    "kind": "data-sheet",
+    "text": "Read in the TI data sheet of the part: the part discharges VTT through about 18 ohm, and REFOUT does not depend on EN."
+   }
+  }
+ ]
+}

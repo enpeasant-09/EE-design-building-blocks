@@ -1,0 +1,128 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "PIEZO_SSHI",
+ "family": "Chinmay_RENEW",
+ "description": "Piezo vibration harvester: self-powered P-SSHI switch, low-leakage bridge, 16 V clamped store and a 9 V on / 3.0 V off output switch. Discrete parts only. Power ports PIEZO_STORE, PIEZO_OUT, GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["Neither side of the piezo source may touch GND."],
+ "model": {
+  "supplies": {"PIEZO_STORE": {"source": "block"}, "PIEZO_OUT": {"source": "block"}},
+  "skip": ["PIEZO_STORE", "PIEZO_OUT", "PZH_A", "PZH_B", "PZH_BASE", "PZH_ENVN", "PZH_ENVP", "PZH_FLIP", "PZH_SWN", "PZH_SWP"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.piezo-store",
+   "title": "PIEZO_STORE is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PIEZO_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.piezo-out",
+   "title": "PIEZO_OUT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PIEZO_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.pzh-base",
+   "title": "PZH_BASE to GND: 212 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PZH_BASE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 106000, "nom": 212000, "max": 222600, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["PZH_B", "PZH_ENVN", "PZH_ENVP", "PZH_SWN", "PZH_SWP"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.series-50",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["PZH_A", "PZH_FLIP"]], "parts": ["L 1mH (PZH_A to PZH_FLIP)"], "instrument": "multimeter"},
+   "limits": {"max": 50, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "f.on",
+   "title": "Output switches on",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Supply through 10 kohm at PIEZO_STORE, 100 kohm at PIEZO_OUT. Raise slowly until PIEZO_OUT rises."],
+   "measure": {"quantity": "voltage", "nets": ["PIEZO_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 7.5, "nom": 9, "max": 10.5, "unit": "V"},
+   "basis": {"kind": "simulated", "text": "About 9 V in simulation. The leakage of D6 moves it."}
+  },
+  {
+   "id": "f.off",
+   "title": "Output switches off",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Lower the supply until PIEZO_OUT falls."],
+   "measure": {"quantity": "voltage", "nets": ["PIEZO_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.4, "nom": 3.0, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "simulated", "text": "About 3.0 V in simulation at 25 degC."}
+  },
+  {
+   "id": "f.clamp",
+   "title": "Clamp voltage",
+   "type": "voltage",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["100 uA into PIEZO_STORE with the output switch open (no load)."],
+   "measure": {"quantity": "voltage", "nets": ["PIEZO_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 14.5, "nom": 16, "max": 17.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "D5 holds 16 V."}
+  },
+  {
+   "id": "f.flip",
+   "title": "Voltage flip on the piezo",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Drive a piezo element, or 22 nF in series with a floating 10 V peak source of 70 Hz. Use a differential 10x probe."],
+   "measure": {"quantity": "waveform", "nets": ["PZH_A"], "reference": "PZH_B", "instrument": "oscilloscope with a differential probe"},
+   "expect": "The voltage flips within 30 us at each peak, to at least 40 % of the peak with the other sign.",
+   "basis": {"kind": "simulated", "text": "Function in the notes: L1 flips the voltage in a few microseconds."}
+  },
+  {
+   "id": "f.power",
+   "title": "Power into the store at 9 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["22 nF source, 70 Hz, 10 V peak. Zener or supply holds the store at 9 V. Multiply by the current."],
+   "measure": {"quantity": "power", "nets": ["PIEZO_STORE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "nom": 217, "unit": "uW"},
+   "basis": {"kind": "simulated", "text": "217 uW in simulation without core loss, so half of it is accepted here."}
+  }
+ ]
+}

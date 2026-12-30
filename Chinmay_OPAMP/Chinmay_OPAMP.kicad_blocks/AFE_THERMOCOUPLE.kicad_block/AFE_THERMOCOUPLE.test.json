@@ -1,0 +1,181 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_THERMOCOUPLE",
+ "family": "Chinmay_OPAMP",
+ "description": "Thermocouple amplifier, gain 122, 0.5 V bias, open-wire detection, NTC cold junction, zero-drift dual op amp. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "VDDA": {"min": 3.0, "nom": 5, "max": 5.5, "limit_ma": 20},
+   "TC_VREF": {"min": 2.495, "nom": 2.5, "max": 2.505, "limit_ma": 20, "tol_pct": 0.2, "note": "Applied from outside, from a low-impedance reference."}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.tc-vref",
+   "title": "TC_VREF is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TC_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 52710, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 50.2 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.tc-cj",
+   "title": "TC_CJ to TC_VREF: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TC_CJ"], "reference": "TC_VREF", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TC_CJ", "TC_N", "TC_OUT", "TC_P"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["TC_P", "TC_N"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.tc-vref",
+   "title": "TC_VREF voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TC_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.495, "nom": 2.5, "max": 2.505, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside, from a low-impedance reference."
+  },
+  {
+   "id": "v.node.opa2333-p",
+   "title": "OPA2333.+ and 1 more: pulled up, 5 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["OPA2333.+", "TC_P"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5, "max": 5.15, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDDA 5 V."}
+  },
+  {
+   "id": "v.node.opa2333-p-n2",
+   "title": "OPA2333.+#2: divider, 498 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["OPA2333.+#2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.4883, "nom": 0.498, "max": 0.5073, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and TC_VREF 2.5 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   }
+  },
+  {
+   "id": "f.zero",
+   "title": "Output with shorted inputs",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Join TC_P and TC_N with a short wire."],
+   "measure": {"quantity": "voltage", "nets": ["TC_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.49, "nom": 0.498, "max": 0.506, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "0.498 V bias. Limits: 0.1 % parts and 10 uV offset times 122."}
+  },
+  {
+   "id": "f.gain",
+   "title": "Output change for 10.00 mV",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 10.00 mV from TC_N to TC_P. Subtract the zero reading."],
+   "measure": {"quantity": "voltage", "nets": ["TC_OUT"], "reference": "GND", "instrument": "precision voltage source and multimeter"},
+   "limits": {"min": 1.2, "nom": 1.22, "max": 1.24, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "Gain 122."}
+  },
+  {
+   "id": "f.open-wire",
+   "title": "Open sensor",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Disconnect the thermocouple."],
+   "measure": {"quantity": "voltage", "nets": ["TC_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VDDA", "min_pct": -6, "max_pct": 1, "nom": 5, "min": 4.7, "max": 5.05},
+   "basis": {"kind": "block-notes", "text": "The 10 Mohm resistor pulls the input up, so the output goes to full scale."}
+  },
+  {
+   "id": "f.cold-junction",
+   "title": "Cold-junction sensor at 25 degC",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Let the board settle at 25 degC."],
+   "measure": {"quantity": "voltage", "nets": ["TC_CJ"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.21, "nom": 1.25, "max": 1.29, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "10 kohm NTC against 10 kohm from 2.5 V. 1 degC changes the reading by about 27 mV."},
+   "note": "Correct the limit for the real room temperature."
+  },
+  {
+   "id": "f.ice-boiling",
+   "title": "Real thermocouple",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Put a type K sensor into boiling water. Calculate the temperature in software with the cold junction."],
+   "measure": {"quantity": "temperature", "nets": ["TC_P", "TC_N"], "instrument": "type K thermocouple"},
+   "limits": {"min": 98, "nom": 100, "max": 102, "unit": "degC"},
+   "basis": {"kind": "rule-of-thumb", "text": "Correct for the air pressure: 1 degC per 300 m of height."}
+  }
+ ]
+}

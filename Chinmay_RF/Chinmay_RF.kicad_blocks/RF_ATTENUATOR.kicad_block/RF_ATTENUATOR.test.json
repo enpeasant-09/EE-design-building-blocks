@@ -1,0 +1,78 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_ATTENUATOR",
+ "family": "Chinmay_RF",
+ "description": "Pi attenuator 10 dB, 0402 resistors, with value table 3-20 dB. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "setup": ["Calibrate the network analyser at the end of its cables. Solder short coaxial leads to the ports, or use the connector."],
+ "model": {"supplies": {}},
+ "tests": [
+  {
+   "id": "z.res.at-in",
+   "title": "AT_IN and 1 more to GND: 60.6 ohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["AT_IN", "AT_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 57.62, "nom": 60.65, "max": 63.68, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "From the fitted resistors, with every path included."}
+  },
+  {
+   "id": "z.trace.se-rf3g-50s-120ps",
+   "title": "Trace impedance SE_RF3G_50S_120ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["AT_IN", "AT_OUT"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Up to 3 GHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.node.at-in",
+   "title": "AT_IN and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["AT_IN", "AT_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.loss",
+   "title": "Attenuation at 900 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure S21 and enter it as a positive value."],
+   "measure": {"quantity": "insertion loss", "nets": ["AT_IN", "AT_OUT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 9.5, "nom": 10.07, "max": 10.7, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "10.07 dB in simulation."}
+  },
+  {
+   "id": "f.dc",
+   "title": "Attenuation at DC",
+   "type": "functional",
+   "origin": "manual",
+   "state": "powered",
+   "steps": ["Connect 50 ohm (0.1 %) from AT_OUT to GND. Apply 1.000 V to AT_IN."],
+   "measure": {"quantity": "voltage", "nets": ["AT_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.298, "nom": 0.3136, "max": 0.33, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "71.5 ohm into 95.3 ohm in parallel with 50 ohm. Limits: 1 % parts, 5 % together."}
+  },
+  {
+   "id": "f.match",
+   "title": "Return loss at 900 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure S11 at 900 MHz with 50 ohm at the other ports. Enter the value without the minus sign."],
+   "measure": {"quantity": "return loss", "nets": ["AT_IN", "AT_OUT"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 20, "unit": "dB"},
+   "basis": {"kind": "rule-of-thumb", "text": "10 dB or more: less than 10 % of the power is reflected."}
+  }
+ ]
+}

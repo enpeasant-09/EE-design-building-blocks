@@ -1,0 +1,149 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TOF_VL53L1X",
+ "family": "Chinmay_SENSOR",
+ "description": "Laser distance sensor up to 4 m on I2C, with interrupt and shutdown. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD.", "Remove the protective film from the sensor."],
+ "model": {"supplies": {"VDD": {"min": 2.6, "nom": 3.3, "max": 3.5, "limit_ma": 60}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.tof-int-n",
+   "title": "TOF_INT_N and 1 more to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TOF_INT_N", "TOF_XSHUT"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TOF_INT_N", "TOF_SCL", "TOF_SDA", "TOF_XSHUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.6, "nom": 3.3, "max": 3.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.tof-int-n",
+   "title": "TOF_INT_N: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TOF_INT_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."},
+   "note": "With the pin released: U VL53L1X."
+  },
+  {
+   "id": "v.node.tof-xshut",
+   "title": "TOF_XSHUT: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TOF_XSHUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "f.address",
+   "title": "Answers at 0x29",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the I2C bus at 100 kHz from 0x08 to 0x77."],
+   "measure": {"quantity": "data", "nets": ["TOF_SDA", "TOF_SCL"], "instrument": "logic analyser or host firmware"},
+   "expect": "The device answers at the 7-bit address 0x29.",
+   "basis": {"kind": "block-notes", "text": "0x29 after power-up."},
+   "note": "The I2C pull-ups are not fitted. Use those of the host, or fit 4.7 kohm from SDA and SCL to VDD."
+  },
+  {
+   "id": "f.id",
+   "title": "Model ID",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read two bytes from the 16-bit register address 0x010F."],
+   "measure": {"quantity": "data", "nets": ["TOF_SDA", "TOF_SCL"], "instrument": "logic analyser or host firmware"},
+   "expect": "Registers 0x010F and 0x0110 read 0xEA and 0xCC.",
+   "basis": {"kind": "data-sheet", "text": "Model ID of the VL53L1X, as in the driver of Pololu."},
+   "note": "The other sensors that fit the pads have other IDs."
+  },
+  {
+   "id": "f.shutdown",
+   "title": "Shutdown pin",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull TOF_XSHUT low and scan the bus. Release it and scan again."],
+   "measure": {"quantity": "data", "nets": ["TOF_XSHUT"], "instrument": "logic analyser or host firmware"},
+   "expect": "The sensor does not answer while the pin is low and answers again within 2 ms after it is released.",
+   "basis": {"kind": "block-notes", "text": "Low is off."}
+  },
+  {
+   "id": "f.distance",
+   "title": "Distance to a white target",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Matt white target of 30 x 30 cm at 500 mm, room light, short mode, 50 ms per reading.", "Average 20 readings."],
+   "measure": {"quantity": "distance", "instrument": "host firmware"},
+   "limits": {"min": 470, "nom": 500, "max": 530, "unit": "mm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Usual accuracy without calibration. Calibrate the offset if a cover glass is fitted."}
+  },
+  {
+   "id": "f.no-target",
+   "title": "No false target",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Point the sensor at the open room with nothing within 5 m."],
+   "measure": {"quantity": "data", "instrument": "host firmware"},
+   "expect": "The sensor reports no target, or a range status that is not valid.",
+   "basis": {"kind": "rule-of-thumb", "text": "A steady short reading points to the protective film, dirt or a cover glass."}
+  },
+  {
+   "id": "f.interrupt",
+   "title": "Interrupt output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Start continuous readings and look at TOF_INT_N."],
+   "measure": {"quantity": "logic", "nets": ["TOF_INT_N"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "The pin goes low at each new result and high after the firmware clears it.",
+   "basis": {"kind": "block-notes", "text": "Low when a result is ready."}
+  }
+ ]
+}

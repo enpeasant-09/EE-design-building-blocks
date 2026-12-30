@@ -1,0 +1,122 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FET_BIDIR_SWITCH",
+ "family": "Chinmay_MOSFET",
+ "description": "Bidirectional blocking high-side switch, two back-to-back P-MOSFETs, 5-20 V 2 A. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "model": {"supplies": {"BD_A": {"min": 5, "nom": 12, "max": 20, "limit_ma": 100}, "BD_B": {}, "BD_S": {}}},
+ "tests": [
+  {
+   "id": "z.rail.bd-a",
+   "title": "BD_A is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BD_A"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.bd-b",
+   "title": "BD_B is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BD_B"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.bd-s",
+   "title": "BD_S is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BD_S"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.bd-en",
+   "title": "BD_EN to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["BD_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "v.rail.bd-a",
+   "title": "BD_A voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BD_A"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5, "nom": 12, "max": 20, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.2n7002-g",
+   "title": "2N7002.G and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["2N7002.G", "BD_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.on",
+   "title": "Voltage drop at 1 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 12 V to BD_A. Drive BD_EN high (3.3 V). Load BD_B with 1 A."],
+   "measure": {"quantity": "voltage difference", "across": [["BD_A", "BD_B"]], "instrument": "multimeter"},
+   "limits": {"nom": 0.1, "max": 0.2, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Two MOSFETs with about 0.1 ohm in total."}
+  },
+  {
+   "id": "f.off",
+   "title": "Blocked in the forward direction",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Leave BD_EN open. Load BD_B with 10 kohm."],
+   "measure": {"quantity": "voltage", "nets": ["BD_B"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 0.1, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Off when BD_EN floats."}
+  },
+  {
+   "id": "f.off-reverse",
+   "title": "Blocked in the reverse direction",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Move the supply to BD_B and the 10 kohm load to BD_A. Leave BD_EN open."],
+   "measure": {"quantity": "voltage", "nets": ["BD_A"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 0.1, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "The body diodes point at each other."}
+  },
+  {
+   "id": "f.switch-time",
+   "title": "Turn-on and turn-off time",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch BD_EN with a 100 mA load."],
+   "measure": {"quantity": "time", "nets": ["BD_B", "BD_EN"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 10, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "A few milliseconds."}
+  }
+ ]
+}

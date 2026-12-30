@@ -1,0 +1,222 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "CAN_TCAN1044AV",
+ "family": "Chinmay_CAN",
+ "description": "TCAN1044AVDRQ1 CAN FD transceiver with VIO, normal-mode strap and reused EMC_CAN_FD bus front end (ESD, 51 uH CMC, split termination provisions).",
+ "status": "draft",
+ "setup": ["Put 60 ohm between CANH and CANL (two 120 ohm ends). No termination is fitted in this block."],
+ "model": {
+  "supplies": {"3V3": {"min": 3.0, "nom": 3.3, "max": 3.6, "limit_ma": 80}, "5V": {"min": 4.5, "nom": 5, "max": 5.5, "limit_ma": 120}},
+  "levels": {
+   "CANH_X": {
+    "nom": 2.5,
+    "min": 2.0,
+    "max": 3.0,
+    "title": "CANH_X with an idle bus",
+    "basis": "ISO 11898-2 recessive level.",
+    "note": "Only with CAN_STB low and TXD high or open."
+   }
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.3v3",
+   "title": "3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.5v",
+   "title": "5V is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["5V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.can-stb",
+   "title": "CAN_STB to GND: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CAN_STB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["CANH", "CANH_X", "CANL", "CANL_X", "CAN_RXD", "CAN_SPLIT", "CAN_TXD"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["CANH", "CANL"], ["CANH_X", "CANL_X"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-canfd-120d-28ns",
+   "title": "Trace impedance DIFF_CANFD_120D_28ns: 120 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["CANH", "CANH_X", "CANL", "CANL_X"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 108, "nom": 120, "max": 132, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (120 ohm: block notes, ISO 11898-2. TI TCAN1044A-Q1 edge 28 ns typical.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-canttl-50s-10ns",
+   "title": "Trace impedance SE_CANTTL_50S_10ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["CAN_RXD", "CAN_TXD"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Logic side of the CAN transceiver, 10 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.3v3",
+   "title": "3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.5v",
+   "title": "5V voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["5V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.level.canh-x",
+   "title": "CANH_X with an idle bus",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CANH_X"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2, "nom": 2.5, "max": 3, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "ISO 11898-2 recessive level."},
+   "note": "Only with CAN_STB low and TXD high or open."
+  },
+  {
+   "id": "v.node.can-stb",
+   "title": "CAN_STB: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CAN_STB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.recessive",
+   "title": "Bus level with no traffic",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold CAN_TXD high.", "Read CANH and CANL to ground. They must be within 50 mV of each other."],
+   "measure": {"quantity": "voltage", "nets": ["CANH", "CANL"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.0, "nom": 2.5, "max": 3.0, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "ISO 11898-2 recessive level."}
+  },
+  {
+   "id": "f.dominant",
+   "title": "Differential bus voltage, dominant",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send traffic, or drive CAN_TXD low in pulses shorter than 1 ms.", "Measure CANH minus CANL during a dominant bit."],
+   "measure": {"quantity": "voltage", "nets": ["CANH"], "reference": "CANL", "instrument": "oscilloscope with two probes"},
+   "limits": {"min": 1.5, "nom": 2.0, "max": 3.0, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "ISO 11898-2: 1.5 V to 3 V into 50 to 65 ohm."},
+   "note": "A constant low level trips the dominant time-out of the transceiver after some milliseconds."
+  },
+  {
+   "id": "f.loop-delay",
+   "title": "Delay from TXD to RXD",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Send traffic at 500 kbit/s.", "Measure from an edge of CAN_TXD to the same edge of CAN_RXD."],
+   "measure": {"quantity": "time", "nets": ["CAN_TXD", "CAN_RXD"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 255, "unit": "ns"},
+   "basis": {"kind": "data-sheet", "text": "ISO 11898-2 limit for the sum of both directions."}
+  },
+  {
+   "id": "f.standby",
+   "title": "Standby pin",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Drive CAN_STB high. Send traffic on TXD."],
+   "measure": {"quantity": "logic", "nets": ["CAN_STB", "CAN_RXD"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "RXD does not follow the traffic of TXD while the pin is high.",
+   "basis": {"kind": "block-notes", "text": "High selects standby or silent mode. The 10 kohm resistor selects normal mode."}
+  },
+  {
+   "id": "f.bus-traffic",
+   "title": "Traffic with a second node",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Connect a second CAN node, for example a USB adapter.",
+    "Send 10 000 frames in each direction at 500 kbit/s, then with a 2 Mbit/s data phase if the host supports CAN FD."
+   ],
+   "measure": {"quantity": "data", "nets": ["CANH", "CANL"], "instrument": "CAN adapter"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "Error counters of both nodes stay at zero."}
+  }
+ ]
+}

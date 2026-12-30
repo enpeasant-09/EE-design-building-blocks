@@ -1,0 +1,102 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMF_ONESHOT",
+ "family": "Chinmay_TIMER",
+ "description": "MOSFET one-shot, 1 ms, rising edge. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 3, "nom": 3.3, "max": 5.5, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.fo-out",
+   "title": "FO_OUT to VDD: 4.7 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FO_OUT"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 2350, "nom": 4700, "max": 4935, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FO_OUT", "FO_TRIG"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.bss138-g",
+   "title": "BSS138.G: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BSS138.G"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.pulse",
+   "title": "Pulse length",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply a rising edge to FO_TRIG every 100 ms.", "Measure the pulse at FO_OUT."],
+   "measure": {"quantity": "time", "nets": ["FO_TRIG", "FO_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 0.8, "nom": 1.0, "max": 1.3, "unit": "ms"},
+   "basis": {"kind": "simulated", "text": "Range over MOSFET threshold and supply in the notes (ngspice, generic models)."}
+  },
+  {
+   "id": "f.long-trigger",
+   "title": "A long trigger does not stretch the pulse",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold the trigger active for 50 ms."],
+   "measure": {"quantity": "time", "nets": ["FO_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 0.8, "nom": 1.0, "max": 1.3, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "Only the edge counts."}
+  },
+  {
+   "id": "f.power-up",
+   "title": "No pulse at power-up",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Hold the trigger input at its rest level. Switch VDD on 10 times."],
+   "measure": {"quantity": "logic", "nets": ["FO_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "FO_OUT stays at its rest level.",
+   "basis": {"kind": "rule-of-thumb", "text": "A pulse here can start a load by accident."}
+  }
+ ]
+}

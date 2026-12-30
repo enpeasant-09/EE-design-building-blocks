@@ -1,0 +1,88 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_SPLITTER",
+ "family": "Chinmay_RF",
+ "description": "Lumped two-way Wilkinson power splitter / combiner 868/915 MHz. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "setup": ["Calibrate the network analyser at the end of its cables. Solder short coaxial leads to the ports, or use the connector."],
+ "model": {"supplies": {}},
+ "tests": [
+  {
+   "id": "z.series",
+   "title": "Inductors, ferrite beads and fuses conduct",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["SP_1", "SP_COM"], ["SP_2", "SP_COM"]],
+    "parts": ["L 13nH (SP_1 to SP_COM)", "L 13nH (SP_2 to SP_COM)"],
+    "instrument": "multimeter"
+   },
+   "limits": {"max": 1, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "An open part or a cold joint reads high. Subtract the resistance of the leads."}
+  },
+  {
+   "id": "z.trace.se-rf900-50s-380ps",
+   "title": "Trace impedance SE_RF900_50S_380ps: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["SP_1", "SP_2", "SP_COM"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm (100 ohm differential). 868/915 MHz, edge = 0.35 / f.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "f.split-1",
+   "title": "Loss to SP_1 at 868 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["50 ohm at SP_2."],
+   "measure": {"quantity": "insertion loss", "nets": ["SP_COM", "SP_1"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 3.0, "nom": 3.4, "max": 4.2, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "3.4 dB in simulation, 3.0 dB is the split itself."}
+  },
+  {
+   "id": "f.split-2",
+   "title": "Loss to SP_2 at 868 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["50 ohm at SP_1. The difference to SP_1 must be below 0.5 dB."],
+   "measure": {"quantity": "insertion loss", "nets": ["SP_COM", "SP_2"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 3.0, "nom": 3.4, "max": 4.2, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "3.4 dB in simulation."}
+  },
+  {
+   "id": "f.isolation",
+   "title": "Isolation between the outputs",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["50 ohm at SP_COM."],
+   "measure": {"quantity": "isolation", "nets": ["SP_1", "SP_2"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 18, "nom": 30, "unit": "dB"},
+   "basis": {"kind": "simulated", "text": "30 dB in simulation. Part tolerances take 10 dB."}
+  },
+  {
+   "id": "f.match",
+   "title": "Return loss at 868 MHz",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Measure S11 at 868 MHz with 50 ohm at the other ports. Enter the value without the minus sign."],
+   "measure": {"quantity": "return loss", "nets": ["SP_COM", "SP_1", "SP_2"], "reference": "GND", "instrument": "vector network analyser"},
+   "limits": {"min": 12, "unit": "dB"},
+   "basis": {"kind": "rule-of-thumb", "text": "10 dB or more: less than 10 % of the power is reflected."}
+  }
+ ]
+}

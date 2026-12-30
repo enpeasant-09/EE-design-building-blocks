@@ -1,0 +1,198 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "RF_BLE_NRF52840",
+ "family": "Chinmay_RF",
+ "description": "Bluetooth LE, Zigbee and Thread module with nRF52840. Power ports +3V3 and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"+3V3": {"min": 1.8, "nom": 3.3, "max": 3.6, "limit_ma": 100}}},
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "BN_DM",
+     "BN_DP",
+     "BN_P0_00",
+     "BN_P0_01",
+     "BN_P0_02",
+     "BN_P0_03",
+     "BN_P0_04",
+     "BN_P0_05",
+     "BN_P0_07",
+     "BN_P0_09",
+     "BN_P0_10",
+     "BN_P0_11",
+     "BN_P0_12",
+     "BN_P0_13",
+     "BN_P0_14",
+     "BN_P0_15",
+     "BN_P0_16",
+     "BN_P0_17",
+     "BN_P0_19",
+     "BN_P0_20",
+     "BN_P0_21",
+     "BN_P0_22",
+     "BN_P0_23",
+     "BN_P0_24",
+     "BN_P0_25",
+     "BN_P0_26",
+     "BN_P0_27",
+     "BN_P0_28",
+     "BN_P0_29",
+     "BN_P0_30",
+     "BN_P0_31",
+     "BN_P1_00",
+     "BN_P1_01",
+     "BN_P1_02",
+     "BN_P1_03",
+     "BN_P1_04",
+     "BN_P1_05",
+     "BN_P1_06",
+     "BN_P1_07",
+     "BN_P1_08",
+     "BN_P1_09",
+     "BN_P1_10",
+     "BN_P1_11",
+     "BN_P1_12",
+     "BN_P1_13",
+     "BN_P1_14",
+     "BN_P1_15",
+     "BN_RESET_N",
+     "BN_RXD",
+     "BN_SWCLK",
+     "BN_SWDIO",
+     "BN_TXD",
+     "BN_USB_DM",
+     "BN_USB_DP",
+     "BN_VBUS"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["BN_DP", "BN_DM"], ["BN_USB_DP", "BN_USB_DM"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.diff-usb2fs-90d-4ns",
+   "title": "Trace impedance DIFF_USB2FS_90D_4ns: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["BN_DM", "BN_DP", "BN_USB_DM", "BN_USB_DP"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm and 4 ns: USB 2.0, 12 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-debug-50s-5ns",
+   "title": "Trace impedance SE_DEBUG_50S_5ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["BN_SWCLK", "BN_SWDIO"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. SWD and JTAG, edge est. 5 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.8, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.debug",
+   "title": "Debug port answers",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect a debugger to BN_SWDIO, BN_SWCLK, GND and +3V3."],
+   "measure": {"quantity": "data", "nets": ["BN_SWDIO", "BN_SWCLK"], "instrument": "SWD debugger"},
+   "expect": "The debugger reads FICR.INFO.PART = 0x52840.",
+   "basis": {"kind": "data-sheet", "text": "Part number register of the nRF52840."}
+  },
+  {
+   "id": "f.uart",
+   "title": "UART works",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load a UART example. 115200 baud."],
+   "measure": {"quantity": "data", "nets": ["BN_TXD", "BN_RXD"], "instrument": "USB to UART adapter, 3.3 V"},
+   "expect": "The terminal shows the text of the test firmware, and it echoes characters.",
+   "basis": {"kind": "block-notes", "text": "BN_TXD is P0.06 and BN_RXD is P0.08."}
+  },
+  {
+   "id": "f.advertise",
+   "title": "A phone sees the module",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load an advertising example. Read the RSSI in a scanner app at 1 m distance."],
+   "measure": {"quantity": "signal level", "instrument": "phone with a Bluetooth scanner app"},
+   "limits": {"min": -65, "unit": "dBm"},
+   "basis": {"kind": "rule-of-thumb", "text": "0 dBm transmit power at 1 m gives about -50 dBm. A detuned antenna gives -70 dBm or less."}
+  },
+  {
+   "id": "f.usb",
+   "title": "USB device appears",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect 5 V to BN_VBUS. Load a USB example."],
+   "measure": {"quantity": "data", "nets": ["BN_USB_DP", "BN_USB_DM", "BN_VBUS"], "instrument": "PC"},
+   "expect": "The PC lists the USB device.",
+   "basis": {"kind": "block-notes", "text": "USB needs BN_VBUS."}
+  }
+ ]
+}

@@ -1,0 +1,179 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "GPU_FAN",
+ "family": "Chinmay_GPU",
+ "description": "4-pin fan port with 1.8 V to 3.3 V level shifters. Supply ports and GND are global nets: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "+3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 50},
+   "+1V8": {"min": 1.71, "nom": 1.8, "max": 1.89, "limit_ma": 50},
+   "FN_VFAN": {"min": 4.75, "nom": 12, "max": 12.6, "limit_ma": 1000}
+  },
+  "skip": ["FN_PWM", "FN_PWM_FAN", "FN_TACH", "FN_TACH_FAN", "FN_TACH_R"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.p1v8",
+   "title": "+1V8 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+1V8"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.fn-vfan",
+   "title": "FN_VFAN is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FN_VFAN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.fn-pwm-fan",
+   "title": "FN_PWM_FAN and 1 more to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FN_PWM_FAN", "FN_TACH_R"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.fn-tach",
+   "title": "FN_TACH to +1V8: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FN_TACH"], "reference": "+1V8", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.fn-tach-fan",
+   "title": "FN_TACH_FAN to +3V3: 11 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FN_TACH_FAN"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5500, "nom": 11000, "max": 11550, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["FN_PWM", "FN_PWM_FAN", "FN_TACH", "FN_TACH_FAN", "FN_TACH_R"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.p1v8",
+   "title": "+1V8 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+1V8"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.71, "nom": 1.8, "max": 1.89, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.fn-vfan",
+   "title": "FN_VFAN voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["FN_VFAN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 12, "max": 12.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.bss138-g",
+   "title": "BSS138.G and 1 more: pulled up, 1.8 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["BSS138.G", "BSS138.G#2"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.62, "nom": 1.8, "max": 1.854, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +1V8 1.8 V."}
+  },
+  {
+   "id": "f.full",
+   "title": "Full speed",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["FN_PWM at 1.8 V. Count FN_TACH: speed in rpm = 30 x frequency."],
+   "measure": {"quantity": "speed", "nets": ["FN_PWM_FAN", "FN_TACH_FAN"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 80, "nom": 100, "max": 120, "unit": "% of the rated speed"},
+   "basis": {"kind": "block-notes", "text": "Two pulses for each turn."}
+  },
+  {
+   "id": "f.half",
+   "title": "Speed follows the PWM",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["25 kHz at FN_PWM, 1.8 V level."],
+   "measure": {"quantity": "speed", "nets": ["FN_PWM", "FN_TACH"], "reference": "GND", "instrument": "signal generator and oscilloscope"},
+   "expect": "The speed falls when the duty cycle goes from 100 % to 40 %.",
+   "basis": {"kind": "block-notes", "text": "The fan standard asks for 25 kHz."}
+  },
+  {
+   "id": "f.level",
+   "title": "Level of the tach output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read the high level."],
+   "measure": {"quantity": "voltage", "nets": ["FN_TACH"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 1.6, "nom": 1.8, "max": 1.95, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Shifted to 1.8 V."}
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "AFE_TIA",
+ "family": "Chinmay_OPAMP",
+ "description": "Photodiode transimpedance amplifier, 1 V per uA, 34 kHz, single supply with 0.1 V pedestal. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "hazards": ["Clean the board before the test. A fingerprint leaks more than the photodiode."],
+ "model": {"supplies": {"VDDA": {"min": 3.0, "nom": 5, "max": 5.5, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "max": 107100, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 102 kohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.tia-vb",
+   "title": "TIA_VB to GND: 2 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TIA_VB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "nom": 2000, "max": 2100, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["TIA_OUT", "TIA_PD_K"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.tia-vb",
+   "title": "TIA_VB: divider, 98.04 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["TIA_VB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.08964, "nom": 0.09804, "max": 0.1064, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and VDDA 5 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   }
+  },
+  {
+   "id": "f.dark",
+   "title": "Output in the dark",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Leave TIA_PD_K open or cover the photodiode."],
+   "measure": {"quantity": "voltage", "nets": ["TIA_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.09, "nom": 0.098, "max": 0.106, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "Voltage of the 100 kohm and 2 kohm divider plus the offset of the op amp."}
+  },
+  {
+   "id": "f.gain",
+   "title": "Output change for 1.000 uA",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Draw 1.000 uA out of TIA_PD_K with a current source, or connect 100 kohm from TIA_PD_K to GND (0.98 uA)."],
+   "measure": {"quantity": "voltage", "nets": ["TIA_OUT"], "reference": "GND", "instrument": "current source and multimeter"},
+   "limits": {"min": 0.97, "nom": 1.0, "max": 1.03, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "1 V per uA, 1 % resistor."}
+  },
+  {
+   "id": "f.step",
+   "title": "Rise time",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Light the photodiode with a fast LED and a square wave of 1 kHz.", "Measure from 10 % to 90 %."],
+   "measure": {"quantity": "time", "nets": ["TIA_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 8, "nom": 10.3, "max": 14, "unit": "us"},
+   "basis": {"kind": "calculated", "text": "0.35 / 34 kHz. Ringing means too much capacitance at the input."}
+  }
+ ]
+}

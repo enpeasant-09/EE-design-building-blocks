@@ -1,0 +1,141 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FET_CC_SINK",
+ "family": "Chinmay_MOSFET",
+ "description": "Linear constant-current sink, op amp plus N-MOSFET and 0.1R shunt, 0-2.5 A. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "hazards": ["Keep the power in the MOSFET below 1 W without extra copper."],
+ "model": {"supplies": {"VDDA": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.cc-set",
+   "title": "CC_SET to GND: 101 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CC_SET"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50500, "nom": 101000, "max": 106000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["CC_LOAD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.shunt.100-mohm",
+   "title": "Sense resistor 100 mohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["CC_ISENSE", "GND"]],
+    "parts": ["R 0.1R 1W (CC_ISENSE to GND)"],
+    "instrument": "milliohm meter or 1 A source and multimeter"
+   },
+   "limits": {"min": 0.097, "nom": 0.1, "max": 0.103, "unit": "ohm"},
+   "basis": {"kind": "calculated", "text": "Four-wire reading at the pads. The leads of a hand-held meter add about 0.2 ohm, so it cannot check this part."}
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.cc-set",
+   "title": "CC_SET and 1 more: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["CC_SET", "TLV9061.+"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "f.scale",
+   "title": "Current at CC_SET = 1.000 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect 2 V with a limit of 3 A to CC_LOAD. Apply 1.000 V to CC_SET."],
+   "measure": {"quantity": "current", "nets": ["CC_LOAD"], "instrument": "two bench supplies and an ammeter"},
+   "limits": {"min": 0.95, "nom": 0.99, "max": 1.03, "unit": "A"},
+   "basis": {"kind": "calculated", "text": "0.99 A per V. Limits: 1 % shunt, 16 mA offset, meter."},
+   "hazard": "The MOSFET is a heater: 2 W here. Keep the test short."
+  },
+  {
+   "id": "f.sense",
+   "title": "Sense output at 1 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["The same set-up."],
+   "measure": {"quantity": "voltage", "nets": ["CC_ISENSE"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.095, "nom": 0.1, "max": 0.105, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "0.1 V per A."}
+  },
+  {
+   "id": "f.off",
+   "title": "Current at CC_SET = 0",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect CC_SET to GND."],
+   "measure": {"quantity": "current", "nets": ["CC_LOAD"], "instrument": "multimeter"},
+   "limits": {"max": 20, "unit": "mA"},
+   "basis": {"kind": "block-notes", "text": "The offset of the op amp can leave up to 16 mA."}
+  },
+  {
+   "id": "f.step",
+   "title": "Step response",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Step CC_SET from 0 V to 1 V. Measure the settling time. The current must not ring."],
+   "measure": {"quantity": "time", "nets": ["CC_ISENSE"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"nom": 0.5, "max": 1.5, "unit": "ms"},
+   "basis": {"kind": "block-notes", "text": "About 0.5 ms."}
+  },
+  {
+   "id": "f.regulation",
+   "title": "Current does not follow the load voltage",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["0.5 A. Change the voltage at CC_LOAD from 1 V to 4 V."],
+   "measure": {"quantity": "current change", "nets": ["CC_LOAD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 10, "unit": "mA"},
+   "basis": {"kind": "rule-of-thumb", "text": "2 % of the current."}
+  }
+ ]
+}

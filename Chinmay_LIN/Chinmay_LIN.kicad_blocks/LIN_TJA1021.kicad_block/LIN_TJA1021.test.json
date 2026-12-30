@@ -1,0 +1,225 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "LIN_TJA1021",
+ "family": "Chinmay_LIN",
+ "description": "LIN bus port with TJA1021: slave by default, master with two more parts, wake-up, regulator control and ESD protection. Power ports VBAT, VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "setup": ["12 V on VBAT, 3.3 V on VDD."],
+ "model": {
+  "supplies": {"VBAT": {"min": 7, "nom": 12, "max": 18, "limit_ma": 100}, "VDD": {"min": 3.0, "nom": 3.3, "max": 5.25, "limit_ma": 50}},
+  "skip": ["LIN_BUS", "LIN_INH"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.vbat",
+   "title": "VBAT is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VBAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.lin-rxd",
+   "title": "LIN_RXD to VDD: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LIN_RXD"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.lin-slp-n",
+   "title": "LIN_SLP_N to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LIN_SLP_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.lin-wake-n",
+   "title": "LIN_WAKE_N to VBAT: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LIN_WAKE_N"], "reference": "VBAT", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LIN_BUS", "LIN_INH", "LIN_RXD", "LIN_TXD", "LIN_WAKE_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vbat",
+   "title": "VBAT voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VBAT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 7, "nom": 12, "max": 18, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.lin-rxd",
+   "title": "LIN_RXD: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LIN_RXD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."},
+   "note": "With the pin released: U TJA1021."
+  },
+  {
+   "id": "v.node.lin-slp-n",
+   "title": "LIN_SLP_N: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LIN_SLP_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "v.node.lin-wake-n",
+   "title": "LIN_WAKE_N: pulled up, 12 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LIN_WAKE_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 10.8, "nom": 12, "max": 12.36, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VBAT 12 V."}
+  },
+  {
+   "id": "f.recessive",
+   "title": "Bus level with no traffic",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Drive LIN_SLP_N high, then LIN_TXD high.", "Read LIN_BUS."],
+   "measure": {"quantity": "voltage", "nets": ["LIN_BUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VBAT", "min_pct": -15, "max_pct": 0, "nom": 12, "min": 10.2, "max": 12},
+   "basis": {"kind": "calculated", "text": "The 30 kohm pull-up in the part and its series diode hold the bus just below VBAT."}
+  },
+  {
+   "id": "f.dominant",
+   "title": "Bus level while driving low",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect 1 kohm from VBAT to LIN_BUS as the master pull-up.", "Send bytes of 0x00 at 19.2 kBd and read the low level."],
+   "measure": {"quantity": "voltage", "nets": ["LIN_BUS"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"max": 2, "unit": "V"},
+   "basis": {"kind": "rule-of-thumb", "text": "LIN transceivers stay below about 2 V at 18 V and lower at 12 V."},
+   "note": "A constant low level on TXD trips the dominant time-out."
+  },
+  {
+   "id": "f.loop",
+   "title": "RXD repeats TXD",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["1 kohm from VBAT to LIN_BUS.", "Send 10 000 bytes at 19.2 kBd and compare the bytes that come back on LIN_RXD."],
+   "measure": {"quantity": "data", "nets": ["LIN_TXD", "LIN_RXD"], "instrument": "logic analyser or host firmware"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "A LIN node always hears its own bytes."}
+  },
+  {
+   "id": "f.slope",
+   "title": "Edges of the bus",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Same traffic as before. Look at both edges."],
+   "measure": {"quantity": "visual", "nets": ["LIN_BUS"], "instrument": "oscilloscope"},
+   "expect": "Both edges are smooth ramps of several microseconds, without ringing or steps.",
+   "basis": {"kind": "rule-of-thumb", "text": "The part limits the slope to keep emissions low."}
+  },
+  {
+   "id": "f.inh",
+   "title": "LIN_INH while awake",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Drive LIN_SLP_N high.", "Connect 100 kohm from LIN_INH to GND and read it."],
+   "measure": {"quantity": "voltage", "nets": ["LIN_INH"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"unit": "V", "relative_to": "VBAT", "min_pct": -10, "max_pct": 0, "nom": 12, "min": 10.8, "max": 12},
+   "basis": {"kind": "block-notes", "text": "INH is at VBAT level while the part is awake."}
+  },
+  {
+   "id": "f.sleep",
+   "title": "Supply current in sleep",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "block_only": true,
+   "steps": ["Send traffic, then hold LIN_TXD high and drive LIN_SLP_N low. Wait 1 s.", "Read the current into VBAT."],
+   "measure": {"quantity": "current", "nets": ["VBAT"], "instrument": "multimeter in its uA range"},
+   "limits": {"nom": 7, "max": 20, "unit": "uA"},
+   "basis": {"kind": "block-notes", "text": "About 7 uA. The upper limit leaves room for the leakage of the capacitors."}
+  },
+  {
+   "id": "f.wake",
+   "title": "Wake-up from the bus and from the pin",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": [
+    "Same set-up as for sleep, with 100 kohm from LIN_INH to GND.",
+    "Pull LIN_BUS low for 1 ms and release it. Read LIN_INH.",
+    "Go back to sleep and pull LIN_WAKE_N low. Read LIN_INH again."
+   ],
+   "measure": {"quantity": "voltage", "nets": ["LIN_INH"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"unit": "V", "relative_to": "VBAT", "min_pct": -10, "max_pct": 0, "nom": 12, "min": 10.8, "max": 12},
+   "basis": {"kind": "block-notes", "text": "A bus message or a low level on LIN_WAKE_N wakes the part."}
+  }
+ ]
+}

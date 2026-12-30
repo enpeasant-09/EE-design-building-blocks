@@ -1,0 +1,244 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "GPU_USB3_A",
+ "family": "Chinmay_GPU",
+ "description": "USB 3.2 Gen 1 type A host port with power switch and ESD protection. Supply ports and GND are global nets: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "+3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 20},
+   "+5V": {"min": 4.75, "nom": 5, "max": 5.25, "limit_ma": 1500},
+   "U3_VBUS": {"source": "block"}
+  },
+  "skip": ["U3_VBUS"]
+ },
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.p5v",
+   "title": "+5V is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+5V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.u3-vbus",
+   "title": "U3_VBUS is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["U3_VBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 20, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.u3-en",
+   "title": "U3_EN to GND: 100 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["U3_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 50000, "nom": 100000, "max": 105000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.u3-oc-n",
+   "title": "U3_OC_N to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["U3_OC_N"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": ["U3_DM", "U3_DP", "U3_OC_N", "U3_RX_N", "U3_RX_P", "U3_TXC_N", "U3_TXC_P", "U3_TX_N", "U3_TX_P"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "across": [["U3_DP", "U3_DM"], ["U3_RX_P", "U3_RX_N"], ["U3_TXC_P", "U3_TXC_N"], ["U3_TX_P", "U3_TX_N"]],
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.hsdiff-usb2hs-90d-500ps",
+   "title": "Trace impedance HSDIFF_USB2HS_90D_500ps: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["U3_DM", "U3_DP"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm and 500 ps: USB 2.0, 480 Mb/s.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.hsdiff-usb3-90d-60ps",
+   "title": "Trace impedance HSDIFF_USB3_90D_60ps: 90 ohm differential",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "differential impedance",
+    "nets": ["U3_RX_N", "U3_RX_P", "U3_TXC_N", "U3_TXC_P", "U3_TX_N", "U3_TX_P"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 81, "nom": 90, "max": 99, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (90 ohm: USB 3.2 and block notes. NVIDIA DG-10931 table 7-6 asks for 85 ohm +-15 %. Rise time est. as 0.3 of the unit interval; the standard gives no single number.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.p5v",
+   "title": "+5V voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+5V"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.75, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.u3-en",
+   "title": "U3_EN: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["U3_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "v.node.u3-oc-n",
+   "title": "U3_OC_N: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["U3_OC_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: U AP22814A."
+  },
+  {
+   "id": "f.off",
+   "title": "VBUS off after start",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["U3_EN open, 1 kohm at U3_VBUS."],
+   "measure": {"quantity": "voltage", "nets": ["U3_VBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "R2 keeps the port off."}
+  },
+  {
+   "id": "f.on",
+   "title": "VBUS at 0.9 A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["U3_EN high, 0.9 A load."],
+   "measure": {"quantity": "voltage", "nets": ["U3_VBUS"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 4.45, "nom": 5, "max": 5.25, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "USB 3 asks for 4.45 V or more at the port."}
+  },
+  {
+   "id": "f.overload",
+   "title": "Overload report",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Load 4 A for less than 1 s."],
+   "measure": {"quantity": "logic", "nets": ["U3_OC_N", "U3_VBUS"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "The current is limited and U3_OC_N goes low.",
+   "basis": {"kind": "block-notes", "text": "Limit about 3 A."}
+  },
+  {
+   "id": "f.superspeed",
+   "title": "5 Gbit/s link",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Connect a USB 3 drive."],
+   "measure": {"quantity": "data", "instrument": "host firmware or a Linux command line"},
+   "expect": "\"lsusb -t\" shows the device at 5000M.",
+   "basis": {"kind": "block-notes", "text": "Gen 1 port. A bad pair falls back to 480M."}
+  },
+  {
+   "id": "f.speed",
+   "title": "Data rate",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Read 10 GB from a fast SSD."],
+   "measure": {"quantity": "data rate", "instrument": "host firmware or a Linux command line"},
+   "limits": {"min": 300, "nom": 400, "unit": "MB/s"},
+   "basis": {"kind": "rule-of-thumb", "text": "About 400 MB/s is usual at 5 Gbit/s."}
+  }
+ ]
+}

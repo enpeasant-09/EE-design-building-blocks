@@ -1,0 +1,138 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "FET_I2C_SHIFT",
+ "family": "Chinmay_MOSFET",
+ "description": "Bidirectional two-channel I2C level shifter with BSS138, 1.8-5 V. Power port GND is global: rename it per instance.",
+ "status": "draft",
+ "model": {"supplies": {"LV_VA": {"min": 1.8, "nom": 3.3, "max": 3.6, "limit_ma": 20}, "LV_VB": {"min": 3.0, "nom": 5, "max": 5.5, "limit_ma": 20}}},
+ "tests": [
+  {
+   "id": "z.rail.lv-va",
+   "title": "LV_VA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LV_VA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.lv-vb",
+   "title": "LV_VB is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LV_VB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.lv-scl-a",
+   "title": "LV_SCL_A and 1 more to LV_VA: 4.7 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LV_SCL_A", "LV_SDA_A"], "reference": "LV_VA", "instrument": "multimeter"},
+   "limits": {"min": 2350, "nom": 4700, "max": 4935, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.lv-scl-b",
+   "title": "LV_SCL_B and 1 more to LV_VB: 4.7 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LV_SCL_B", "LV_SDA_B"], "reference": "LV_VB", "instrument": "multimeter"},
+   "limits": {"min": 2350, "nom": 4700, "max": 4935, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["LV_SCL_A", "LV_SCL_B", "LV_SDA_A", "LV_SDA_B"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.lv-va",
+   "title": "LV_VA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LV_VA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1.8, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.lv-vb",
+   "title": "LV_VB voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LV_VB"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.a-to-b",
+   "title": "Low level from A to B",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull LV_SDA_A low with 0 ohm. Read LV_SDA_B. Repeat with SCL."],
+   "measure": {"quantity": "voltage", "nets": ["LV_SDA_B", "LV_SCL_B"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 0.4, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "I2C low level at 3 mA or less."}
+  },
+  {
+   "id": "f.b-to-a",
+   "title": "Low level from B to A",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull LV_SDA_B low with 0 ohm. Read LV_SDA_A. Repeat with SCL."],
+   "measure": {"quantity": "voltage", "nets": ["LV_SDA_A", "LV_SCL_A"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"max": 0.4, "unit": "V"},
+   "basis": {"kind": "data-sheet", "text": "The body diode starts the MOSFET, and the channel then takes over."}
+  },
+  {
+   "id": "f.rise",
+   "title": "Rise time",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["100 kHz, 100 pF on each side. 30 % to 70 %."],
+   "measure": {"quantity": "time", "nets": ["LV_SDA_A", "LV_SDA_B"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"nom": 0.42, "max": 0.6, "unit": "us"},
+   "basis": {"kind": "simulated", "text": "0.42 us in simulation. I2C at 100 kHz allows 1 us; 400 kHz allows 0.3 us and needs 2.2 kohm pull-ups."}
+  },
+  {
+   "id": "f.bus",
+   "title": "Real traffic",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Put an I2C device on side B. Read it 10 000 times from side A."],
+   "measure": {"quantity": "data", "nets": ["LV_SDA_A", "LV_SDA_B", "LV_SCL_A", "LV_SCL_B"], "instrument": "host firmware"},
+   "limits": {"nom": 0, "max": 0, "unit": "errors"},
+   "basis": {"kind": "rule-of-thumb", "text": "No missing ACK."}
+  }
+ ]
+}

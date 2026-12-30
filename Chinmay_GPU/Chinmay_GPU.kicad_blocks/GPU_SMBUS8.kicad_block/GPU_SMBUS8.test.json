@@ -1,0 +1,265 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "GPU_SMBUS8",
+ "family": "Chinmay_GPU",
+ "description": "Eight-channel SMBus switch with presence and power-good inputs for GPU cards. Supply ports and GND are global nets: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"+3V3": {"min": 3.135, "nom": 3.3, "max": 3.465, "limit_ma": 100}}},
+ "tests": [
+  {
+   "id": "z.rail.p3v3",
+   "title": "+3V3 is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.sm-int-n",
+   "title": "SM_INT_N and 1 more to +3V3: 10 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["SM_INT_N", "SM_RST_N"], "reference": "+3V3", "instrument": "multimeter"},
+   "limits": {"min": 5000, "nom": 10000, "max": 10500, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.sm-scl",
+   "title": "SM_SCL and 17 more to +3V3: 4.7 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "SM_SCL",
+     "SM_SCL0",
+     "SM_SCL1",
+     "SM_SCL2",
+     "SM_SCL3",
+     "SM_SCL4",
+     "SM_SCL5",
+     "SM_SCL6",
+     "SM_SCL7",
+     "SM_SDA",
+     "SM_SDA0",
+     "SM_SDA1",
+     "SM_SDA2",
+     "SM_SDA3",
+     "SM_SDA4",
+     "SM_SDA5",
+     "SM_SDA6",
+     "SM_SDA7"
+    ],
+    "reference": "+3V3",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 2350, "nom": 4700, "max": 4935, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "SM_INT_N",
+     "SM_PRSNT0_N",
+     "SM_PRSNT1_N",
+     "SM_PRSNT2_N",
+     "SM_PRSNT3_N",
+     "SM_PRSNT4_N",
+     "SM_PRSNT5_N",
+     "SM_PRSNT6_N",
+     "SM_PRSNT7_N",
+     "SM_PWROK0",
+     "SM_PWROK1",
+     "SM_PWROK2",
+     "SM_PWROK3",
+     "SM_PWROK4",
+     "SM_PWROK5",
+     "SM_PWROK6",
+     "SM_PWROK7",
+     "SM_RST_N",
+     "SM_SCL",
+     "SM_SCL0",
+     "SM_SCL1",
+     "SM_SCL2",
+     "SM_SCL3",
+     "SM_SCL4",
+     "SM_SCL5",
+     "SM_SCL6",
+     "SM_SCL7",
+     "SM_SDA",
+     "SM_SDA0",
+     "SM_SDA1",
+     "SM_SDA2",
+     "SM_SDA3",
+     "SM_SDA4",
+     "SM_SDA5",
+     "SM_SDA6",
+     "SM_SDA7"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.p3v3",
+   "title": "+3V3 voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["+3V3"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3.135, "nom": 3.3, "max": 3.465, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.sm-a0",
+   "title": "SM_A0: pulled down, 0 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["SM_A0"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"nom": 0, "max": 0.3, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to GND."}
+  },
+  {
+   "id": "v.node.sm-int-n",
+   "title": "SM_INT_N: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["SM_INT_N"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: U TCA9555."
+  },
+  {
+   "id": "v.node.sm-rst-n",
+   "title": "SM_RST_N and 1 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["SM_RST_N", "SM_SCL"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."}
+  },
+  {
+   "id": "v.node.sm-sda",
+   "title": "SM_SDA: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["SM_SDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: U TCA9548A, U TCA9555."
+  },
+  {
+   "id": "v.node.sm-sda0",
+   "title": "SM_SDA0 and 7 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {
+    "quantity": "voltage",
+    "nets": ["SM_SDA0", "SM_SDA1", "SM_SDA2", "SM_SDA3", "SM_SDA4", "SM_SDA5", "SM_SDA6", "SM_SDA7"],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to +3V3 3.3 V."},
+   "note": "With the pin released: U TCA9548A."
+  },
+  {
+   "id": "f.address",
+   "title": "Both ICs answer",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Scan the bus."],
+   "measure": {"quantity": "data", "nets": ["SM_SCL", "SM_SDA"], "instrument": "logic analyser or host firmware"},
+   "expect": "ACK at 0x70 and 0x20.",
+   "basis": {"kind": "block-notes", "text": "Addresses with R1 fitted."}
+  },
+  {
+   "id": "f.channels",
+   "title": "Each channel reaches its own card",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Move one I2C device from channel to channel. Select each channel in turn."],
+   "measure": {
+    "quantity": "data",
+    "nets": [
+     "SM_SCL0",
+     "SM_SDA0",
+     "SM_SCL1",
+     "SM_SDA1",
+     "SM_SCL2",
+     "SM_SDA2",
+     "SM_SCL3",
+     "SM_SDA3",
+     "SM_SCL4",
+     "SM_SDA4",
+     "SM_SCL5",
+     "SM_SDA5",
+     "SM_SCL6",
+     "SM_SDA6",
+     "SM_SCL7",
+     "SM_SDA7"
+    ],
+    "instrument": "logic analyser or host firmware"
+   },
+   "expect": "A test device answers on the selected channel only.",
+   "basis": {"kind": "block-notes", "text": "U1 gives each card its own channel."}
+  },
+  {
+   "id": "f.inputs",
+   "title": "Presence inputs",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull each line low in turn. Read U2."],
+   "measure": {
+    "quantity": "data",
+    "nets": ["SM_PRSNT0_N", "SM_PRSNT1_N", "SM_PRSNT2_N", "SM_PRSNT3_N", "SM_PRSNT4_N", "SM_PRSNT5_N", "SM_PRSNT6_N", "SM_PRSNT7_N"],
+    "instrument": "logic analyser or host firmware"
+   },
+   "expect": "One bit of the input register changes for each line, and SM_INT_N goes low.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  },
+  {
+   "id": "f.reset",
+   "title": "Reset disconnects the channels",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Select a channel. Pull SM_RST_N low for 1 ms. Scan."],
+   "measure": {"quantity": "data", "nets": ["SM_RST_N"], "instrument": "logic analyser or host firmware"},
+   "expect": "No device answers behind the switch.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  }
+ ]
+}

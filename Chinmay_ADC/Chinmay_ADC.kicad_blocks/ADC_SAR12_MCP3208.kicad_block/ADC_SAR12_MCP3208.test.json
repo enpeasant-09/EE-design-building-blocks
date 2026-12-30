@@ -1,0 +1,143 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "ADC_SAR12_MCP3208",
+ "family": "Chinmay_ADC",
+ "description": "8-channel 12-bit SAR ADC with SPI, RC filter per channel, supply or external reference. Power ports VDDA and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDDA": {"min": 2.7, "nom": 3.3, "max": 5.5, "limit_ma": 20}, "M8_VREF": {"source": "block", "note": "From VDDA through 0 ohm."}}},
+ "tests": [
+  {
+   "id": "z.rail.vdda",
+   "title": "VDDA is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.m8-vref",
+   "title": "M8_VREF is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["M8_VREF"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {
+    "quantity": "resistance",
+    "nets": [
+     "M8_A0",
+     "M8_A1",
+     "M8_A2",
+     "M8_A3",
+     "M8_A4",
+     "M8_A5",
+     "M8_A6",
+     "M8_A7",
+     "M8_CS_N",
+     "M8_IN0",
+     "M8_IN1",
+     "M8_IN2",
+     "M8_IN3",
+     "M8_IN4",
+     "M8_IN5",
+     "M8_IN6",
+     "M8_IN7",
+     "M8_MISO",
+     "M8_MOSI",
+     "M8_SCLK"
+    ],
+    "reference": "GND",
+    "instrument": "multimeter"
+   },
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.trace.se-spi-50s-3ns",
+   "title": "Trace impedance SE_SPI_50S_3ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["M8_MISO", "M8_MOSI", "M8_SCLK", "MCP3208.Dout"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Up to 80 MHz, edge est. 3 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vdda",
+   "title": "VDDA voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDA"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.7, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "f.mid",
+   "title": "Code at half scale",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply half of M8_VREF to one input at a time, from two equal 1 kohm resistors of 0.1 %.", "Read single-ended at 1 MHz SPI clock, average of 16."],
+   "measure": {
+    "quantity": "code",
+    "nets": ["M8_IN0", "M8_IN1", "M8_IN2", "M8_IN3", "M8_IN4", "M8_IN5", "M8_IN6", "M8_IN7"],
+    "reference": "GND",
+    "instrument": "host firmware"
+   },
+   "limits": {"min": 2036, "nom": 2048, "max": 2060, "unit": "counts"},
+   "basis": {"kind": "calculated", "text": "4096 / 2, with offset, gain and linearity errors."}
+  },
+  {
+   "id": "f.zero",
+   "title": "Code at 0 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Tie the inputs to GND."],
+   "measure": {"quantity": "code", "nets": ["M8_IN0", "M8_IN7"], "reference": "GND", "instrument": "host firmware"},
+   "limits": {"min": 0, "max": 6, "unit": "counts"},
+   "basis": {"kind": "data-sheet", "text": "Offset error."}
+  },
+  {
+   "id": "f.channels",
+   "title": "Every channel reads its own input",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 1 V to one input at a time, the others to GND."],
+   "measure": {
+    "quantity": "code",
+    "nets": ["M8_IN0", "M8_IN1", "M8_IN2", "M8_IN3", "M8_IN4", "M8_IN5", "M8_IN6", "M8_IN7"],
+    "reference": "GND",
+    "instrument": "host firmware"
+   },
+   "expect": "Only the channel with the voltage shows it, the others stay below 6 counts.",
+   "basis": {"kind": "rule-of-thumb", "text": "Finds swapped and shorted inputs."}
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "TMR_VCO_LTC6990",
+ "family": "Chinmay_TIMER",
+ "description": "Voltage-controlled oscillator, 10-124 kHz for 0-2 V, falling slope. Power ports VDD and GND are global: rename them per instance.",
+ "status": "draft",
+ "model": {"supplies": {"VDD": {"min": 2.25, "nom": 3.3, "max": 5.5, "limit_ma": 30}}},
+ "tests": [
+  {
+   "id": "z.rail.vdd",
+   "title": "VDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "Short check. The fitted resistors alone give 1.28 Mohm, and the ICs can only lower that. Write down the reading of the first good board and use it as the reference for the next ones."
+   },
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.res.vo-ctrl",
+   "title": "VO_CTRL to GND: 203 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VO_CTRL"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 101600, "nom": 203100, "max": 213300, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.res.vo-en",
+   "title": "VO_EN to VDD: 101 kohm",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VO_EN"], "reference": "VDD", "instrument": "multimeter"},
+   "limits": {"min": 50500, "nom": 101000, "max": 106000, "unit": "ohm"},
+   "basis": {
+    "kind": "calculated",
+    "text": "From the fitted resistors, with every path included. IC pins and diodes can lower the reading, so the lower limit is wide. A reading above the upper limit means a missing or wrong resistor."
+   }
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VO_EN", "VO_OUT"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "v.rail.vdd",
+   "title": "VDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.25, "nom": 3.3, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.node.ltc6990-div",
+   "title": "LTC6990.DIV: divider, 721.9 mV",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LTC6990.DIV"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 0.6798, "nom": 0.7219, "max": 0.7489, "unit": "V"},
+   "basis": {
+    "kind": "calculated",
+    "text": "Calculated from the fitted resistors and VDD 3.3 V. Limits: worst case of the resistor and supply tolerance, without pin current."
+   },
+   "note": "Source resistance 218.8 kohm: a 10 Mohm meter reads about 706.4 mV. The lower limit allows for it."
+  },
+  {
+   "id": "v.node.ltc6990-oe",
+   "title": "LTC6990.OE and 1 more: pulled up, 3.3 V",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["LTC6990.OE", "VO_EN"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 2.97, "nom": 3.3, "max": 3.399, "unit": "V"},
+   "basis": {"kind": "calculated", "text": "A resistor pulls the net to VDD 3.3 V."}
+  },
+  {
+   "id": "f.zero",
+   "title": "Frequency at 0 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 0.000 V to VO_CTRL."],
+   "measure": {"quantity": "frequency", "nets": ["VO_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 118, "nom": 124, "max": 130, "unit": "kHz"},
+   "basis": {"kind": "calculated", "text": "Formula in the notes. Limits: IC and 1 % resistors."}
+  },
+  {
+   "id": "f.one-volt",
+   "title": "Frequency at 1 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 1.000 V."],
+   "measure": {"quantity": "frequency", "nets": ["VO_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 64, "nom": 67, "max": 70, "unit": "kHz"},
+   "basis": {"kind": "calculated", "text": "Formula in the notes."}
+  },
+  {
+   "id": "f.two-volt",
+   "title": "Frequency at 2 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 2.000 V."],
+   "measure": {"quantity": "frequency", "nets": ["VO_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "limits": {"min": 8, "nom": 10, "max": 12.5, "unit": "kHz"},
+   "basis": {"kind": "calculated", "text": "Difference of two currents, so the relative error is larger."}
+  },
+  {
+   "id": "f.enable",
+   "title": "VO_EN stops the output",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Pull VO_EN low."],
+   "measure": {"quantity": "logic", "nets": ["VO_EN", "VO_OUT"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "No clock at VO_OUT.",
+   "basis": {"kind": "block-notes", "text": "Function in the notes."}
+  }
+ ]
+}

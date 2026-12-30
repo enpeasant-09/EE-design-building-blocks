@@ -1,0 +1,161 @@
+{
+ "format": "blocktest/1",
+ "kind": "block",
+ "name": "ADC_ISO_AMC1306",
+ "family": "Chinmay_ADC",
+ "description": "Isolated delta-sigma modulator for shunt current, +-250 mV, dual-sourced. Power ports VDDD, VDD_ISO, GND and GND_ISO are global: rename them per instance.",
+ "status": "draft",
+ "model": {
+  "supplies": {
+   "VDDD": {"min": 3.0, "nom": 3.3, "max": 3.6, "limit_ma": 20},
+   "VDD_ISO": {"min": 4.5, "nom": 5, "max": 5.5, "limit_ma": 20, "reference": "GND_ISO", "note": "From an isolated supply."}
+  }
+ },
+ "tests": [
+  {
+   "id": "z.rail.vddd",
+   "title": "VDDD is not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.rail.vdd-iso",
+   "title": "VDD_ISO is not shorted to GND_ISO",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["VDD_ISO"], "reference": "GND_ISO", "instrument": "multimeter"},
+   "limits": {"min": 100, "unit": "ohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Short check. Write down the reading of the first good board and use it as the reference for the next ones."},
+   "note": "Red lead on the rail. Wait until the capacitors have charged."
+  },
+  {
+   "id": "z.signals",
+   "title": "Signals are not shorted to GND",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "nets": ["IM_CLK", "IM_DATA", "IM_SH_N", "IM_SH_P"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 1000, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No fitted resistor joins these nets to ground, so a low reading points to a solder bridge. Red lead on the signal."
+   }
+  },
+  {
+   "id": "z.pairs",
+   "title": "Differential pairs are not shorted",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "unpowered",
+   "measure": {"quantity": "resistance", "across": [["AMC1306M25.AINP", "AMC1306M25.AINN"], ["IM_SH_P", "IM_SH_N"]], "instrument": "multimeter"},
+   "limits": {"min": 40, "unit": "ohm"},
+   "basis": {
+    "kind": "rule-of-thumb",
+    "text": "No termination is fitted on this side. A receiver with a built-in termination reads 80 to 120 ohm. Unplug the cable first."
+   }
+  },
+  {
+   "id": "z.trace.se-clk-50s-2ns",
+   "title": "Trace impedance SE_CLK_50S_2ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {"quantity": "trace impedance", "nets": ["IM_CLK"], "instrument": "TDR on the test coupon, or the impedance report of the board house"},
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm, 27 ohm series resistor at the oscillator. Edge est. 2 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "z.trace.se-spi-50s-3ns",
+   "title": "Trace impedance SE_SPI_50S_3ns: 50 ohm single-ended",
+   "type": "impedance",
+   "origin": "auto",
+   "state": "bare-board",
+   "measure": {
+    "quantity": "trace impedance",
+    "nets": ["AMC1306M25.DOUT", "IM_DATA"],
+    "instrument": "TDR on the test coupon, or the impedance report of the board house"
+   },
+   "limits": {"min": 45, "nom": 50, "max": 55, "unit": "ohm"},
+   "basis": {
+    "kind": "net-class",
+    "text": "Target of the net class (50 ohm. Up to 80 MHz, edge est. 3 ns.). The usual tolerance of a controlled-impedance order is 10 %. Needs a stack-up that was calculated for this target."
+   }
+  },
+  {
+   "id": "v.rail.vddd",
+   "title": "VDDD voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDDD"], "reference": "GND", "instrument": "multimeter"},
+   "limits": {"min": 3, "nom": 3.3, "max": 3.6, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "Applied from outside. Measure at the block, not at the supply."
+  },
+  {
+   "id": "v.rail.vdd-iso",
+   "title": "VDD_ISO voltage",
+   "type": "voltage",
+   "origin": "auto",
+   "state": "powered",
+   "measure": {"quantity": "voltage", "nets": ["VDD_ISO"], "reference": "GND_ISO", "instrument": "multimeter"},
+   "limits": {"min": 4.5, "nom": 5, "max": 5.5, "unit": "V"},
+   "basis": {"kind": "block-notes", "text": "Supply range of the block, from the model in this file."},
+   "note": "From an isolated supply."
+  },
+  {
+   "id": "f.zero",
+   "title": "Ones density at 0 V",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Feed a 10 MHz clock to IM_CLK. Short IM_SH_P and IM_SH_N to GND_ISO.", "Count the ones in 1 million clocks, or read the sinc3 filter."],
+   "measure": {"quantity": "ones density", "nets": ["IM_DATA"], "reference": "GND", "instrument": "logic analyser or host firmware"},
+   "limits": {"min": 49.9, "nom": 50, "max": 50.1, "unit": "%"},
+   "basis": {"kind": "calculated", "text": "Density = 50 % + V / 640 mV."}
+  },
+  {
+   "id": "f.gain",
+   "title": "Ones density at +100 mV",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Apply 100.0 mV between IM_SH_P and IM_SH_N."],
+   "measure": {"quantity": "ones density", "nets": ["IM_DATA"], "reference": "GND", "instrument": "precision voltage source and multimeter"},
+   "limits": {"min": 65.3, "nom": 65.63, "max": 65.9, "unit": "%"},
+   "basis": {"kind": "calculated", "text": "Density = 50 % + V / 640 mV, with 1 % for the modulator and the source. For the ADuM7701 the formula is the same."}
+  },
+  {
+   "id": "f.fail-safe",
+   "title": "Missing isolated supply",
+   "type": "functional",
+   "origin": "manual",
+   "state": "running",
+   "steps": ["Switch VDD_ISO off."],
+   "measure": {"quantity": "logic", "nets": ["IM_DATA"], "reference": "GND", "instrument": "oscilloscope"},
+   "expect": "IM_DATA stays at a constant level, and the software reports a fault.",
+   "basis": {"kind": "data-sheet", "text": "The modulator has a fail-safe output."}
+  },
+  {
+   "id": "f.isolation",
+   "title": "Insulation between the two sides",
+   "type": "functional",
+   "origin": "manual",
+   "state": "unpowered",
+   "steps": ["Take the block out of the board or disconnect both sides.", "Join all pins on each side. Measure at 500 V DC for 10 s."],
+   "measure": {"quantity": "insulation resistance", "nets": ["GND_ISO"], "reference": "GND", "instrument": "insulation tester"},
+   "limits": {"min": 1000, "unit": "Mohm"},
+   "basis": {"kind": "rule-of-thumb", "text": "Usual minimum for a clean board. The test voltage for approval comes from your safety standard."},
+   "hazard": "500 V during the test."
+  }
+ ]
+}
