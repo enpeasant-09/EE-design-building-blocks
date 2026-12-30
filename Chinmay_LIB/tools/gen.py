@@ -1,5 +1,6 @@
 import uuid, json, base64, io, re, os
 from PIL import Image
+from urllib.parse import quote
 import calc, parts as PS
 
 OUT = '/home/claude/buck/out'
@@ -67,7 +68,8 @@ def lib_symbol(name, prefix=True):
     return '\n'.join(out)
 
 def fet_lib(prefix=True):
-    """SiS468DN: Device:Q_NMOS graphics with PowerPAK 1212-8 numbering (S=1,2,3  G=4  D=5..8)"""
+    """SiS468DN: Device:Q_NMOS graphics with PowerPAK 1212-8 numbering (S=1,2,3  G=4  D=5).
+    Leads 5 to 8 share one pad, number 5, in the PowerPAK footprint, so the symbol has one drain pin like KiCad's own PowerPAK parts."""
     base = LIBS['Device:Q_NMOS']
     full = 'Chinmay_Buck:SiS468DN' if prefix else 'SiS468DN'
     s = base.replace('(symbol "Device:Q_NMOS"', f'(symbol {q(full)}', 1)
@@ -79,8 +81,6 @@ def fet_lib(prefix=True):
     extra = ''
     for n in (2, 3):
         extra += f'(pin passive line (at 2.54 -5.08 90) (length 2.54) (hide yes) (name "S" {FONT}) (number "{n}" {FONT}))\n'
-    for n in (6, 7, 8):
-        extra += f'(pin passive line (at 2.54 5.08 270) (length 2.54) (hide yes) (name "D" {FONT}) (number "{n}" {FONT}))\n'
     k = s.rfind('"SiS468DN_1_1"')
     j = s.find('\n', k)
     s = s[:j + 1] + extra + s[j + 1:]
@@ -109,8 +109,8 @@ def r_codes(v):
     return yageo, pana
 
 def bomfields(mfr, mpn1, mfr2, mpn2, cost='TBD'):
-    dk = f'https://www.digikey.in/en/products/result?keywords={mpn1}'
-    mo = f'https://www.mouser.in/c/?q={mpn1}'
+    dk = f'https://www.digikey.in/en/products/result?keywords={quote(mpn1, safe="")}'
+    mo = f'https://www.mouser.in/c/?q={quote(mpn2 or mpn1, safe="")}'
     return [('Manufacturer', mfr), ('MPN1', mpn1), ('MFR2', mfr2), ('MPN2', mpn2),
             ('Procurement', dk), ('Procurement2', mo), ('Cost', cost)]
 
@@ -267,7 +267,7 @@ def build_block(name, page, sheet_uuid):
                 sh.label(p['n2'], cx, cy + 5.08, 270)
         else:  # Q : D=SW top, G=DLG left, S=GND bottom
             c = PS.CAT['SiS468DN']
-            sh.symbol('Chinmay_Buck:SiS468DN', r, 'SiS468DN', cx, cy, [str(i) for i in range(1, 9)],
+            sh.symbol('Chinmay_Buck:SiS468DN', r, 'SiS468DN', cx, cy, [str(i) for i in range(1, 6)],
                       fields=bomfields(c[1], c[2], c[3], c[4]), fp=c[0], desc=c[5], refpos=(cx + 5.08, cy - 1.27), valpos=(cx + 5.08, cy + 1.27))
             sh.wire(cx + 2.54, cy - 5.08, cx + 2.54, cy - 7.62); sh.label('SW', cx + 2.54, cy - 7.62, 90)
             sh.wire(cx - 5.08, cy, cx - 7.62, cy); sh.label('DLG', cx - 7.62, cy, 180)
