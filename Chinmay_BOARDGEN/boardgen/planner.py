@@ -21,7 +21,9 @@ SHORT = {'processor': 'MCU', 'can': 'CAN', 'rs485': 'RS485_', 'ethernet': 'ETH',
          'adc': 'ADC', 'voltage_input': 'VIN_SENSE', 'loop_4_20ma': 'LOOP', 'thermocouple': 'TC', 'rtd': 'RTD', 'bridge': 'BRIDGE',
          'current_high_side': 'ISENSE_HI', 'current_low_side': 'ISENSE_LO', 'photodiode': 'PHOTO', 'metering_adc': 'METER',
          'low_side_switch': 'LSW', 'high_side_switch': 'HSW', 'h_bridge': 'HBRIDGE', 'gate_driver': 'GATE', 'i2c_header': 'HDR_I2C',
-         'uart_header': 'HDR_UART', 'spi_header': 'HDR_SPI', 'gpio_header': 'HDR_GPIO', 'adc_header': 'HDR_AIN'}
+         'uart_header': 'HDR_UART', 'spi_header': 'HDR_SPI', 'gpio_header': 'HDR_GPIO', 'adc_header': 'HDR_AIN',
+         'lin': 'LIN', 'fram': 'FRAM', 'psram': 'PSRAM', 'imu': 'IMU', 'angle_sensor': 'ANGLE', 'distance': 'TOF', 'load_cell_adc': 'CELL',
+         'thermistor': 'NTC', 'analog_mux': 'AMUX', 'stepper': 'STEP', 'bldc': 'BLDC', 'pwm_expander': 'PWM', 'power_led': 'LED', 'haptic': 'HAPTIC'}
 KIND = {'in': 'int', 'out': 'gpio', 'od': 'gpio', 'io': 'gpio', 'pwm': 'pwm'}
 SPI, I2C, UART, CAN = ('SCK', 'MOSI', 'MISO'), ('SCL', 'SDA'), ('TX', 'RX'), ('TX', 'RX')
 
